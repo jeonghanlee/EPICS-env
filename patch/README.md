@@ -17,7 +17,7 @@ The patch tracks and file kinds are:
 | Carry patch, linStat | `<linstat_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.linStat.commit.apply`, ascending `NN` = upstream merge order | linStat pin 1.2.1; five post-release commits carried |
 | Site patch, linStat | `<linstat_version>-site<NN>-<slug>.p0.patch` | `patch.linStat.commit.apply`, same version glob after the carries | linStat pin 1.2.1; RTC parse and DST correction |
 | Site patch, lua | `<lua_version>-site<NN>-<slug>.p0.patch` | `patch.lua.commit.apply`, version glob | lua pin 01aa7a1; one patch for the database hook |
-| Carry patch, modbus | `<modbus_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.modbus.commit.apply`, ascending `NN` = upstream merge order | modbus pin R3-4, version 3.4.0; one post-release commit carried, curated |
+| Carry patch, modbus | `<modbus_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.modbus.commit.apply`, ascending `NN` = upstream merge order | modbus pin R3-5, version 3.5.0; no post-release commit carried |
 | Carry patch, sscan | `<sscan_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.sscan.commit.apply`, ascending `NN` = upstream merge order | sscan pin ce9660c; one post-pin commit carried |
 | Carry patch, ADCore | `<adcore_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.ADCore.commit.apply`, ascending `NN` = upstream merge order | ADCore pin ee039d2; one post-pin commit carried |
 | Carry patch, pyDevSup | `<pydevsup_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.pyDevSup.commit.apply`, ascending `NN` = upstream merge order | pyDevSup pin 2.1.0; two post-release commits carried |
@@ -39,6 +39,7 @@ The full score tables, the swept and deferred fixes, and the maintainer
 decisions are in [`docs/archive/base-carry-1.3.0.md`](../docs/archive/base-carry-1.3.0.md);
 the table below summarizes the outcome per file. The retired pvxs carry patches
 keep their record in [`docs/archive/pvxs-carry-1.3.0.md`](../docs/archive/pvxs-carry-1.3.0.md).
+The retired modbus carry patch keeps its record in [`docs/archive/modbus-carry-1.5.0.md`](../docs/archive/modbus-carry-1.5.0.md).
 The current pvxs selection, including the Maintainer-requested sixth
 assessment, is recorded in
 [`docs/archive/pvxs-carry-1.5.0.md`](../docs/archive/pvxs-carry-1.5.0.md).
@@ -146,27 +147,6 @@ tests or a missing target. The remaining `8e6d08a` filesystem refactor (25)
 is excluded. The OPI requires the RTC producer; RTC does not require the
 excluded filesystem refactor. Full module/IOC and visual acceptance remain
 for the module cycle. Re-examine both carries and the site patch on a pin change.
-
-## modbus R3-4 carry (1)
-
-File prefix `3.4.0` is `SRC_VER_MODBUS` for `tags/R3-4`. The apply glob
-`$(SRC_VER_MODBUS)-*.p0.patch` follows filename order; revert reverses it.
-Totals are per-axis medians from five independent reviewers. The
-[decision record](../docs/archive/modbus-carry-1.5.0.md) preserves the complete set.
-
-| File | Upstream | Total /80 | Basis | Record |
-| :-- | :-- | :--: | :-- | :-- |
-| `3.4.0-01-4e39e7a-readfloat64array-debug-loop` | commit `4e39e7a` curated: Windows min/max guard, Float64 debug-loop removal, explicit cast; the two size_t-to-int bound changes are omitted | 36 | bug, safety, urgency; maintainer (curated: both size_t-to-int bound changes omitted) | 1.5.0 initial run |
-
-Of 16 post-pin commits, four documentation-only changes were excluded, three
-merge commits were represented by their constituents, and the remaining nine
-were scored. The other eight scored commits are not carried; all miss the
-rule. The omitted bound changes narrow a `size_t` capacity to `int`; at capacities
-above 2147483647 the request or the reported element count is wrong for five
-of six tested values (see the decision record). The score rates the
-whole upstream commit, not the curated file. None was removed at the
-applicability gate. Build and IOC functional acceptance remain for the module
-cycle. Re-examine the carry on a pin change.
 
 ## sscan ce9660c carry (1)
 

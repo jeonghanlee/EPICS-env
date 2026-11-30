@@ -44,7 +44,7 @@ The placeholders in the names mean:
   `<pydevsup_version>` and `<stream_version>` are the values of `SRC_VER_BASE`,
   `SRC_VER_PVXS`, `SRC_VER_AUTOSAVE`, `SRC_VER_LINSTAT`, `SRC_VER_MODBUS`,
   `SRC_VER_SSCAN`, `SRC_VER_ADCORE`, `SRC_VER_PYDEVSUP` and `SRC_VER_STREAM`,
-  such as `7.0.10`, `1.5.3`, `6.0.0`, `1.2.1`, `3.4.0`, `ce9660c`, `ee039d2`,
+  such as `7.0.10`, `1.5.3`, `6.0.0`, `1.2.1`, `3.5.0`, `ce9660c`, `ee039d2`,
   `2.1.0` and `2.8.26`.
 - `<NNNN>` is the number of the upstream pull request (PR) that merged the
   fix, written with four digits.
@@ -56,7 +56,7 @@ For the pins in `configure/RELEASE`, `patch/` holds 18 EPICS base carry
 patches for `7.0.10` and two pvxs carry patches for `1.5.3`: an unmarked
 single-PUT value guard and a TCP listener backlog increase. It also holds
 two autosave carry patches for `6.0.0`, five linStat carry patches and one
-linStat site patch for `1.2.1`, one modbus carry patch for `3.4.0`, one sscan
+linStat site patch for `1.2.1`, one sscan
 carry patch for `ce9660c`, one ADCore carry patch for `ee039d2`, two pyDevSup carry patches for `2.1.0`, and one StreamDevice carry patch for `2.8.26`. A site patch
 holds a fix for a bug in the module itself that no upstream release contains
 yet, and its name has no pull request number and no commit. An EPICS base site

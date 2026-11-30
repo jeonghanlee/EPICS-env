@@ -104,10 +104,10 @@ SRC_TAG_LUA:=01aa7a1
 SRC_VER_LUA:=01aa7a1
 
 ## https://github.com/epics-modules/modbus
-## 2024-12-01
+## 2026-11-05
 SRC_NAME_MODBUS:=modbus
-SRC_TAG_MODBUS:=tags/R3-4
-SRC_VER_MODBUS:=3.4.0
+SRC_TAG_MODBUS:=tags/R3-5
+SRC_VER_MODBUS:=3.5.0
 
 ## https://github.com/epics-modules/std
 ## 2025-05-15
