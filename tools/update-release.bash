@@ -16,7 +16,6 @@
 #  this program. If not, see https://www.gnu.org/licenses/gpl-2.0.txt
 #
 #  author  : Jeong Han Lee
-#  email   : jeonghan.lee@gmail.com
 #  version : 0.0.21
 
 # -----------------------------------------------------------------------------
