@@ -698,7 +698,7 @@ Status: Not started
 
 ##### Summary
 
-The pin of modbus is `tags/R3-4` (version 3.4.0, `4a1276b`). The tag `R3-5` (`47d9c40`), the head of the upstream `master` on 2026-11-11, is 17 commits ahead. They add a `ResetStatistics` record, an optional `PINI`, `DESC` fields with empty defaults in the templates, and output of the expected and actual values of a CRC error, print the debug address in decimal, fix `std::min` on Windows, and update the asyn and base entries of the module's `configure/RELEASE`. modbus carries no downstream patch. The module `motor` names `build.modbus` in its `_DEPS` line and is rebuilt with it.
+The pin of modbus is `tags/R3-4` (version 3.4.0, `4a1276b`). The tag `R3-5` (`47d9c40`), the head of the upstream `master` on 2026-11-11, is 17 commits ahead. They add a `ResetStatistics` record, an optional `PINI`, `DESC` fields with empty defaults in the templates, and output of the expected and actual values of a CRC error, print the debug address in decimal, fix `std::min` on Windows, and update the asyn and base entries of the module's `configure/RELEASE`. modbus carries one downstream patch, `patch/3.4.0-01-4e39e7a-readfloat64array-debug-loop.p0.patch`, whose subject is the upstream commit `4e39e7a`. R3-5 contains that commit (observed 2026-11-29: the patch reverses on an export of R3-5 and no longer applies forward), so the bump retires the patch. The module `motor` names `build.modbus` in its `_DEPS` line and is rebuilt with it, and it is the only dependent in the source. The survey of the module bump procedure (stages 1 to 4, 2026-11-29) finds R3-5 equal to the upstream `master`, additions only in the public header `drvModbusAsyn.h` and no change of a symbol or signature, and the asyn and base entries of its `configure/RELEASE` equal to the asyn pin `tags/R4-46` and the Base pin `tags/R7.0.10` of this repository. The decision IN or HOLD (stage 5) is the owner's.
 
 ##### Scope
 
@@ -723,7 +723,7 @@ Superseded Plan Artifacts: none
 
 1. Verify the repository-side claims: the pin, the version value, the dependents, and the library stems.
 2. Judge the 17 commits against the asyn and the Base pin `tags/R7.0.10` (D50) and record IN or HOLD.
-3. Edit the pin and version value in `configure/RELEASE` and run the cycle with `tools/module-check/cycle.bash`.
+3. Edit the pin and version value in `configure/RELEASE`, retire the carry patch and bring the documents that name the old pin or the patch to the new state, as stage 2 and stage 6 of `docs/procedures/module-bump-procedure.md` say, and run the cycle with `tools/module-check/cycle.bash`.
 
 ##### Test Plan
 
