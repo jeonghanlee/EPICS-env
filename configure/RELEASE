@@ -161,8 +161,8 @@ SRC_VER_SNMP:=1.1.0.4ja
 ## https://github.com/epics-modules/opcua
 ## 2025-11-17
 SRC_NAME_OPCUA:=opcua
-SRC_TAG_OPCUA:=tags/v0.11.2
-SRC_VER_OPCUA:=0.11.2
+SRC_TAG_OPCUA:=fe20f08
+SRC_VER_OPCUA:=fe20f08
 #OPEN62541_PATH=$(INSTALL_LOCATION_EPICS)/vendor
 OPEN62541_PATH=/usr/local
 ## Tag of https://github.com/jeonghanlee/open62541-env that builds the open62541 library

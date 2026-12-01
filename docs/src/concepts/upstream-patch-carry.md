@@ -164,20 +164,19 @@ The `patch` aggregate applies every family in a fixed order, and
 2. `patch.mca.apply`
 3. `patch.measComp.apply`
 4. `patch.opcua.apply`
-5. `patch.opcua.export.apply`
-6. `patch.feed-core.apply`
-7. `patch.QPC.apply`
-8. `patch.pvxs.commit.apply`
-9. `patch.autosave.commit.apply`
-10. `patch.linStat.commit.apply`
-11. `patch.lua.commit.apply`
-12. `patch.modbus.commit.apply`
-13. `patch.sscan.commit.apply`
-14. `patch.ADCore.commit.apply`
-15. `patch.pyDevSup.commit.apply`
-16. `patch.StreamDevice.commit.apply`
-17. `patch.StreamDevice.apply`
-18. `patch.StreamDevice.dbd-tab.apply`
+5. `patch.feed-core.apply`
+6. `patch.QPC.apply`
+7. `patch.pvxs.commit.apply`
+8. `patch.autosave.commit.apply`
+9. `patch.linStat.commit.apply`
+10. `patch.lua.commit.apply`
+11. `patch.modbus.commit.apply`
+12. `patch.sscan.commit.apply`
+13. `patch.ADCore.commit.apply`
+14. `patch.pyDevSup.commit.apply`
+15. `patch.StreamDevice.commit.apply`
+16. `patch.StreamDevice.apply`
+17. `patch.StreamDevice.dbd-tab.apply`
 
 ## Module patches with their own target
 
@@ -198,7 +197,6 @@ The local build patches are:
 | --- | --- | --- |
 | `measComp-CONFIG_MEASCOMP.p0.patch` | `patch.measComp` | Installs `cfg/CONFIG_MEASCOMP`, so a module that names `MEASCOMP` inherits `ULDAQ_DIR` |
 | `opcua-CONFIG_OPCUA.p0.patch` | `patch.opcua` | Derives the open62541 library and include directories from `OPEN62541` in the installed `CONFIG_OPCUA` |
-| `opcua-anon-ns-export.p0.patch` | `patch.opcua.export` | Moves exported registration blocks out of unnamed namespaces, which the GNU Compiler Collection (GCC) 15 needs to link them |
 | `feed-core-libonly.p0.patch` | `patch.feed-core` | Trims the build to the library and drops the `busy`, `asyn`, and `autosave` references of the unused bundled application |
 | `QPC-dataonly.p0.patch` | `patch.QPC` | Removes module references from the unbuilt example application `Makefile` |
 | `StreamDevice-no-vxi11.p0.patch` | `patch.StreamDevice` | Removes the vxi11 driver registration, which asyn builds only with `DRV_VXI11=YES` |
