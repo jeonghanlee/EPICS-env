@@ -1983,27 +1983,31 @@ Out of scope: a patch of this repository for the exit crash, a report to `epics-
 - At least 30 runs of the opcua fixture test on each test machine end with exit status 0 and leave no core file, and the whole loader suite passes on both.
 - The limitation paragraph of the README of the opcua fixture is removed.
 
-These criteria describe the retained outcome; detailed acceptance methods require a plan before activation.
-
 ##### Dependencies And Decisions
 
 D38, D39 and D40 apply. It does not wait for M7 or M8, as M9 does not (D50), because the module bump runs on the tree of the Base pin of the release, which stays `tags/R7.0.10`. D40 defers the item until the release starts, and a new dated decision then returns it to Not started. D49 started the release on 2026-11-28 and returned the item to Not started.
 
 ##### Implementation Plan
 
-Plan Status: draft
-Plan Acceptance: none
-Implementation Authorization: none
+Plan Status: accepted
+Plan Acceptance: 2026-12-01
+Implementation Authorization: 2026-12-01
 Superseded Plan Artifacts: none
 
-Define the implementation sequence when this item is activated with the module bump.
+1. Verify the repository-side claims: the pin, the version value, the dependents, the library stems, the two patches and their rules in `configure/RULES_PATCH` and `configure/RULES_SRC`, and every document that names the pin `tags/v0.11.2`, the version `0.11.2` or the patch `opcua-anon-ns-export`.
+2. Judge the 81 commits of the upstream `master` since `v0.11.2` against the asyn, the Base pin `tags/R7.0.10` (D50) and the open62541 library of the pin `VENDOR_OPEN62541_TAG`, with the header diff of stage 4 of `docs/procedures/module-bump-procedure.md`, and record the decision IN or HOLD. The commit to pin is the head of the upstream `master` when the pin is edited (`d928241` at the time of this plan), and the version value is its abbreviated commit, as for the other module pins that name a commit.
+3. Edit the pin and the version value in `configure/RELEASE`, retire `patch/opcua-anon-ns-export.p0.patch` with its `patch.opcua.export.*` rules and its entries in `configure/RULES_SRC` (`git rm` for the patch), keep `opcua-CONFIG_OPCUA`, and bring `docs/src/reference/module-pins.md`, `patch/README.md` and the other documents of step 1 to the new state, as stage 2 and stage 6 of the procedure say. Push the commit, because the cycle checks out the candidate from origin.
+4. Run the module cycle with `tools/module-check/cycle.bash` on both test machines (T1).
+5. Run the repeated runs of the opcua fixture test on both test machines (T2).
+6. Remove the limitation paragraph of `examples/iocsh/opcua-IOC-demo/README.md` after T2 passed (T3).
 
 ##### Test Plan
 
-No accepted test plan is recorded for this item. Define checks using the real implementation and required environment before execution.
-
 | Label | Layer | Method | Environment | Expected Result |
 | --- | --- | --- | --- | --- |
+| T1 | Module cycle | `tools/module-check/cycle.bash opcua OPCUA <candidate> <site checkout>` | Debian 13 and Rocky Linux 8.10 test machines | every row passes with `rc=0`, including the patch round trip with `opcua-CONFIG_OPCUA` applied and the retired patch absent, the module scripts of the loader suite with `verify_fixture_opcua` among them, `make check.deps`, `make check.env` and the reverse-dependency search |
+| T2 | Repeated fixture runs | at least 30 consecutive runs of `verify_fixture_opcua` through `guest-suite.bash` with the scripts argument `verify_fixture_opcua` on the installed tree of T1, each run with a log directory of its own, started in a shell that runs `ulimit -c unlimited` first, because both machines start with `ulimit -c` 0 and no core can be written under that limit; after each run the directory `fixture_opcua-<time>` of that log directory (about 473 MiB with the simulator and the open62541 build; the directory `fixture_opcua` and the logs stay) is removed, because `guest-suite.bash` refuses to start below `GUEST_SUITE_MIN_FREE_KB` 6291456 KB free and the free space of the machines (Debian 13 16212780 KB, Rocky Linux 8.10 10329800 KB when read) would stop 30 runs after about 21 and about 9 runs, and the removal is a deletion outside `work/` that runs only with the owner's approval of each named path; of each run the last line `ioc sim exit status` of `verify_fixture_opcua.log` is read, because the log holds two such lines and the last is the IOC that lived through the server restart; after the last run a search for `core*` in the directory `fixture_opcua` of every log directory is read on Debian 13, where the core is written to the working directory of the IOC, and `coredumpctl list` is read on Rocky Linux 8.10, because Debian 13 has no `coredumpctl`; the form of the loop is tried with one run on one machine before the 30 runs, together with a `sleep` process killed by `SEGV` in the same shell form, which must leave a core file on Debian 13 and an entry of `coredumpctl list` on Rocky Linux 8.10 | Debian 13 and Rocky Linux 8.10 test machines | the last `ioc sim exit status` line of every run is 0, no run prints `FAIL`, and no core file of the runs is found on Debian 13 and no core dump of the runs is listed on Rocky Linux 8.10 |
+| T3 | Document | `git grep -n 'Limitation: the IOC' examples/iocsh/opcua-IOC-demo/README.md` after the edit, and the loader suite run on both machines with the edited tree | Debian 13 and Rocky Linux 8.10 test machines | the search prints nothing, and the whole loader suite prints `FAIL lines: 0` on both |
 
 ##### Verification Results
 
