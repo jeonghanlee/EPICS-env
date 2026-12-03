@@ -103,7 +103,7 @@ The `RUNPATH` of a library that lies in the tree names exact installed directori
 | Exact module directory | `$ORIGIN/../../../asyn-4.46.0/lib/linux-x86_64` | libraries that need another module |
 | EPICS base | `$ORIGIN/../../../../base/lib/linux-x86_64` | the libraries of modules that need EPICS base; the directory is `base` and has no version |
 | The directory of the file | `$ORIGIN/.` | most libraries |
-| Vendor directory | `$ORIGIN/../../../../vendor/lib` | `libmeasComp.so` and `libopcua.so.0.11` |
+| Vendor directory | `$ORIGIN/../../../../vendor/lib` | `libmeasComp.so` and `libopcua.so.0.12` |
 | Library directory of the own module, from a subdirectory | `$ORIGIN/../../../lib/linux-x86_64` | the pyDevSup Python extensions |
 | System library directory, absolute | `/usr/lib/x86_64-linux-gnu` on Debian, `/usr/lib64` on Rocky Linux | `libpowerPmacAsynPort.so` and the pyDevSup library and extensions |
 
