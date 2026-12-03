@@ -229,3 +229,23 @@ patch.StreamDevice.dbd-tab.apply:
 
 patch.StreamDevice.dbd-tab.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_STREAM)" "$(TOP)/patch/StreamDevice-dbd-tab.p0.patch"
+
+.PHONY: patch.opcua.disconnect-type-order.make patch.opcua.disconnect-type-order.apply patch.opcua.disconnect-type-order.revert
+
+## opcua session disconnect: SessionOpen62541::disconnect() frees the custom
+## type descriptions before it deletes the subscriptions, an order that came
+## with the upstream commit 4b7954f. Deleting the subscriptions still receives,
+## and a data notification for an item whose cached value has a custom
+## structure type then reads a freed description, so the IOC can end with a
+## segmentation fault at exit. The patch clears the types after the session
+## is closed. Record in issue #147.
+patch.opcua.disconnect-type-order.make:
+	$(QUIET) mkdir -p $(TOP)/patch
+	$(QUIET) cd $(SRC_PATH_OPCUA) && git diff --no-prefix -- devOpcuaSup/open62541/SessionOpen62541.cpp > $(TOP)/patch/opcua-disconnect-type-order.p0.patch
+
+patch.opcua.disconnect-type-order.apply:
+	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_OPCUA)" "opcua-disconnect-type-order.p0.patch";
+	$(QUIET) patch -d $(SRC_PATH_OPCUA) --ignore-whitespace -p0 < $(TOP)/patch/opcua-disconnect-type-order.p0.patch;
+
+patch.opcua.disconnect-type-order.revert:
+	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_OPCUA)" "$(TOP)/patch/opcua-disconnect-type-order.p0.patch"

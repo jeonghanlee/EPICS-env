@@ -1,0 +1,24 @@
+diff --git devOpcuaSup/open62541/SessionOpen62541.cpp devOpcuaSup/open62541/SessionOpen62541.cpp
+index 8a3c53d..dbcc880 100644
+--- devOpcuaSup/open62541/SessionOpen62541.cpp
++++ devOpcuaSup/open62541/SessionOpen62541.cpp
+@@ -839,7 +839,6 @@ SessionOpen62541::disconnect ()
+     {
+         Guard G(clientlock);
+         if (client) {
+-            clearCustomTypeDictionaries();
+             // Delete the subscriptions while the session is still alive.
+             // Closing the session implicitly deletes them on the server, but
+             // leaves the publish requests that are queued there orphaned -
+@@ -847,6 +846,11 @@ SessionOpen62541::disconnect ()
+             if (isConnected())
+                 deleteAllSubscriptions();
+             UA_Client_disconnect(client);
++            // Clear the custom types only after the last data notification
++            // was processed: deleting the subscriptions and closing the
++            // session still receive, and the cached data of the items
++            // refers to these types when it is replaced.
++            clearCustomTypeDictionaries();
+             UA_Client_delete(client); // This also deletes all open62541 subscriptions
+             client = nullptr;
+         }

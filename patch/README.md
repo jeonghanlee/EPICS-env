@@ -378,6 +378,26 @@ patch does not apply to the changed source.
 | Tested | `make patch.revert`, `make patch`, a second `make patch.revert` returning every source tree to its pin, and `make build.StreamDevice` with status 0, on Debian 13 and Rocky Linux 8.10 with base R7.0.11 and on Debian 13 with base R7.0.10, 2026-10-27. |
 | Upstream | Fixed by StreamDevice commit `f473f4d6d` (2026-05-08, "fix wrong (non-tab) indent in Makefile"), which is 18 commits after the 2.8.26 tag and in no release tag; the patch stays until the pin includes that commit. |
 
+## opcua fe20f08 site patches (1)
+
+The patch is applied by its own rule, `patch.opcua.disconnect-type-order.apply`.
+When the opcua pin moves, the rule fails `make patch` wherever the
+patch does not apply to the changed source.
+
+### opcua-disconnect-type-order
+
+`opcua-disconnect-type-order.p0.patch` changes `devOpcuaSup/open62541/SessionOpen62541.cpp`.
+
+| Item | Content |
+| :-- | :-- |
+| Case | An IOC with the opcua module at `fe20f08` and open62541 1.3.15 exits while a session is connected and has a monitored item whose value has a custom structure type. `SessionOpen62541::disconnect()` calls `clearCustomTypeDictionaries()`, which frees the member arrays of the custom type descriptions, and then `deleteAllSubscriptions()`, which still processes every response that arrives. The order exists since the upstream commit `4b7954f`, which added the call `deleteAllSubscriptions()`. |
+| Effect without the patch | A data notification for such an item that arrives while the subscriptions are deleted makes `UA_Variant_clear` in `DataElementOpen62541Node::setIncomingData` read the freed type description, and the IOC can end with a segmentation fault in `clearStructure` (`ua_types.c`) of open62541. A notification for an item of a built-in type does no harm. |
+| Reproduction | Consecutive runs of `examples/iocsh/tests/verify_fixture_opcua.bash`. On Rocky Linux 8.10, 3 of 30 runs ended with exit status 139 of the IOC and the same backtrace; on Debian 13, 30 of 30 ended with status 0 (2026-12-01). Under Valgrind 3.22.0 on Rocky Linux 8.10, 1 of 100 runs had a notification for the structure item in that window and reported invalid reads at `ua_types.c:1209` and `ua_types.c:1210` inside blocks that `clearCustomTypeDictionaries()` freed; 11 runs had notifications only for items of built-in types and no error (2026-12-02). |
+| Change | `clearCustomTypeDictionaries()` moves after `deleteAllSubscriptions()` and `UA_Client_disconnect(client)`, before `UA_Client_delete(client)`, with a comment that says why. Not covered: `clearCustomTypeDictionaries()` is also called when the connection becomes inactive and when the session state returns to created. The cached values keep their type pointers there too; these paths were not examined and the patch does not change them. |
+| Result with the patch | With the change applied to the source by hand, 30 of 30 runs on Rocky Linux 8.10 and 30 of 30 runs on Debian 13 ended with status 0 and without a core dump (2026-12-02). |
+| Tested | The patch file applies to a fresh checkout of opcua `fe20f08` with `--fuzz=0`, before and after `opcua-CONFIG_OPCUA` (2026-12-03). The runs above used a module built from the changed source on both systems. |
+| Upstream | The tip of `epics-modules/opcua`, `fe20f08`, read on 2026-12-02, holds the unpatched order. No upstream submission is claimed. |
+
 ## Local build patches
 
 | File | Target | Purpose | Rule |

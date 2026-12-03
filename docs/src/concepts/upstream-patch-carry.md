@@ -72,7 +72,10 @@ EPICS base, `makeRPath.py`, with a Perl script, so a build needs no Python.
 The module site patch
 `StreamDevice-dbd-tab.p0.patch` indents three recipe lines of StreamDevice
 with a tab. Without it the StreamDevice build leaves three dependency files
-empty on EPICS base 7.0.10 and stops on 7.0.11. `patch/README.md` records each
+empty on EPICS base 7.0.10 and stops on 7.0.11. The module site patch
+`opcua-disconnect-type-order.p0.patch` makes the opcua module clear its custom
+type descriptions after the session is closed, so a data notification that
+arrives at IOC exit does not read a freed description. `patch/README.md` records each
 case, the reproduction, and the tested versions.
 
 ## Version-anchored names that drop on a bump
@@ -177,6 +180,7 @@ The `patch` aggregate applies every family in a fixed order, and
 15. `patch.StreamDevice.commit.apply`
 16. `patch.StreamDevice.apply`
 17. `patch.StreamDevice.dbd-tab.apply`
+18. `patch.opcua.disconnect-type-order.apply`
 
 ## Module patches with their own target
 
@@ -190,6 +194,7 @@ The module site patches are:
 | File | Target | Change |
 | --- | --- | --- |
 | `StreamDevice-dbd-tab.p0.patch` | `patch.StreamDevice.dbd-tab` | Indents three dependency-file recipes of `src/Makefile` with a tab; without it the build leaves three dependency files empty on EPICS base 7.0.10 and stops on 7.0.11, which writes a `.dbd.d` file only when its recipe succeeds |
+| `opcua-disconnect-type-order.p0.patch` | `patch.opcua.disconnect-type-order` | Clears the custom type descriptions in `SessionOpen62541::disconnect()` after the subscriptions are deleted and the session is closed; without it a data notification for a structure item that arrives at IOC exit reads a freed description and the IOC can end with a segmentation fault |
 
 The local build patches are:
 
