@@ -1,5 +1,5 @@
 diff --git devOpcuaSup/open62541/DataElementOpen62541.h devOpcuaSup/open62541/DataElementOpen62541.h
-index 900b39d..5a69b1c 100644
+index 5b7516e..b437499 100644
 --- devOpcuaSup/open62541/DataElementOpen62541.h
 +++ devOpcuaSup/open62541/DataElementOpen62541.h
 @@ -135,6 +135,15 @@ public:
@@ -19,7 +19,7 @@ index 900b39d..5a69b1c 100644
       * @brief Move the contents of the current outgoing data.
       *
 diff --git devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp
-index 29b0033..c318738 100644
+index 877700b..8233281 100644
 --- devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp
 +++ devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp
 @@ -154,6 +154,17 @@ DataElementOpen62541Leaf::setIncomingEvent (ProcessReason reason)
@@ -97,10 +97,10 @@ index efb912d..da8c527 100644
  
  private:
 diff --git devOpcuaSup/open62541/ItemOpen62541.cpp devOpcuaSup/open62541/ItemOpen62541.cpp
-index 89fc447..e718e9d 100644
+index e050656..6d31b28 100644
 --- devOpcuaSup/open62541/ItemOpen62541.cpp
 +++ devOpcuaSup/open62541/ItemOpen62541.cpp
-@@ -150,6 +150,15 @@ ItemOpen62541::copyAndClearOutgoingData(UA_WriteValue &wvalue)
+@@ -164,6 +164,15 @@ ItemOpen62541::copyAndClearOutgoingData(UA_WriteValue &wvalue)
      dataTreeDirty = false;
  }
  
@@ -117,10 +117,10 @@ index 89fc447..e718e9d 100644
  ItemOpen62541::uaToEpicsTime (const UA_DateTime &dt, const UA_UInt16 pico10)
  {
 diff --git devOpcuaSup/open62541/ItemOpen62541.h devOpcuaSup/open62541/ItemOpen62541.h
-index ce8d319..f7fa3e8 100644
+index 4cee23d..d5920a7 100644
 --- devOpcuaSup/open62541/ItemOpen62541.h
 +++ devOpcuaSup/open62541/ItemOpen62541.h
-@@ -151,6 +151,14 @@ public:
+@@ -171,6 +171,14 @@ public:
       */
      void copyAndClearOutgoingData(UA_WriteValue &wvalue);
  
@@ -136,10 +136,10 @@ index ce8d319..f7fa3e8 100644
       * @brief Push an incoming data value down the root element.
       *
 diff --git devOpcuaSup/open62541/SessionOpen62541.cpp devOpcuaSup/open62541/SessionOpen62541.cpp
-index dbcc880..dfa5fec 100644
+index 68ee66a..c97511c 100644
 --- devOpcuaSup/open62541/SessionOpen62541.cpp
 +++ devOpcuaSup/open62541/SessionOpen62541.cpp
-@@ -2004,6 +2004,9 @@ SessionOpen62541::clearCustomTypeDictionaries()
+@@ -2134,6 +2134,9 @@ SessionOpen62541::clearCustomTypeDictionaries()
  {
      Guard G(clientlock);
      if (!client) return;
