@@ -249,3 +249,37 @@ patch.opcua.disconnect-type-order.apply:
 
 patch.opcua.disconnect-type-order.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_OPCUA)" "$(TOP)/patch/opcua-disconnect-type-order.p0.patch"
+
+.PHONY: patch.opcua.type-reload-cache.make patch.opcua.type-reload-cache.apply patch.opcua.type-reload-cache.revert
+
+## opcua cached item data: SessionOpen62541::clearCustomTypeDictionaries()
+## frees the custom type descriptions when the connection is lost, while the
+## data elements of the structure items keep their cached values, which point
+## to those descriptions. After a reconnection to a server whose custom types
+## changed, the first data clears the old value with a description that no
+## longer fits, or with freed memory. The patch makes every item discard its
+## cached data before the descriptions are freed. It applies after
+## opcua-disconnect-type-order.p0.patch, which changes SessionOpen62541.cpp
+## too: the .make target stages that patch in the index of the source tree,
+## writes the difference of the working tree from the index, and unstages it.
+OPCUA_TYPE_RELOAD_FILES := devOpcuaSup/open62541/DataElementOpen62541.h
+OPCUA_TYPE_RELOAD_FILES += devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp
+OPCUA_TYPE_RELOAD_FILES += devOpcuaSup/open62541/DataElementOpen62541Leaf.h
+OPCUA_TYPE_RELOAD_FILES += devOpcuaSup/open62541/DataElementOpen62541Node.cpp
+OPCUA_TYPE_RELOAD_FILES += devOpcuaSup/open62541/DataElementOpen62541Node.h
+OPCUA_TYPE_RELOAD_FILES += devOpcuaSup/open62541/ItemOpen62541.cpp
+OPCUA_TYPE_RELOAD_FILES += devOpcuaSup/open62541/ItemOpen62541.h
+OPCUA_TYPE_RELOAD_FILES += devOpcuaSup/open62541/SessionOpen62541.cpp
+
+patch.opcua.type-reload-cache.make:
+	$(QUIET) mkdir -p $(TOP)/patch
+	$(QUIET) cd $(SRC_PATH_OPCUA) && git apply --cached -p0 $(TOP)/patch/opcua-disconnect-type-order.p0.patch && \
+	{ git diff --no-prefix -- $(OPCUA_TYPE_RELOAD_FILES) > $(TOP)/patch/opcua-type-reload-cache.p0.patch; \
+	  status=$$?; git reset -q -- devOpcuaSup/open62541/SessionOpen62541.cpp; exit $$status; }
+
+patch.opcua.type-reload-cache.apply:
+	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_OPCUA)" "opcua-type-reload-cache.p0.patch";
+	$(QUIET) patch -d $(SRC_PATH_OPCUA) --ignore-whitespace -p0 < $(TOP)/patch/opcua-type-reload-cache.p0.patch;
+
+patch.opcua.type-reload-cache.revert:
+	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_OPCUA)" "$(TOP)/patch/opcua-type-reload-cache.p0.patch"

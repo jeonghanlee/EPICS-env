@@ -75,7 +75,11 @@ with a tab. Without it the StreamDevice build leaves three dependency files
 empty on EPICS base 7.0.10 and stops on 7.0.11. The module site patch
 `opcua-disconnect-type-order.p0.patch` makes the opcua module clear its custom
 type descriptions after the session is closed, so a data notification that
-arrives at IOC exit does not read a freed description. `patch/README.md` records each
+arrives at IOC exit does not read a freed description. The module site patch
+`opcua-type-reload-cache.p0.patch` makes every item of the opcua module discard
+its cached data before the custom type descriptions are freed, so a
+reconnection to a server whose custom types changed does not clear an old value
+with a wrong or freed description. `patch/README.md` records each
 case, the reproduction, and the tested versions.
 
 ## Version-anchored names that drop on a bump
@@ -181,6 +185,7 @@ The `patch` aggregate applies every family in a fixed order, and
 16. `patch.StreamDevice.apply`
 17. `patch.StreamDevice.dbd-tab.apply`
 18. `patch.opcua.disconnect-type-order.apply`
+19. `patch.opcua.type-reload-cache.apply`
 
 ## Module patches with their own target
 
@@ -195,6 +200,7 @@ The module site patches are:
 | --- | --- | --- |
 | `StreamDevice-dbd-tab.p0.patch` | `patch.StreamDevice.dbd-tab` | Indents three dependency-file recipes of `src/Makefile` with a tab; without it the build leaves three dependency files empty on EPICS base 7.0.10 and stops on 7.0.11, which writes a `.dbd.d` file only when its recipe succeeds |
 | `opcua-disconnect-type-order.p0.patch` | `patch.opcua.disconnect-type-order` | Clears the custom type descriptions in `SessionOpen62541::disconnect()` after the subscriptions are deleted and the session is closed; without it a data notification for a structure item that arrives at IOC exit reads a freed description and the IOC can end with a segmentation fault |
+| `opcua-type-reload-cache.p0.patch` | `patch.opcua.type-reload-cache` | Makes every item discard its cached data before `SessionOpen62541::clearCustomTypeDictionaries()` frees the custom type descriptions; without it the first data after a reconnection to a server whose custom types changed clears the old value with a wrong or freed description and the IOC can crash |
 
 The local build patches are:
 

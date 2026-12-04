@@ -1,0 +1,151 @@
+diff --git devOpcuaSup/open62541/DataElementOpen62541.h devOpcuaSup/open62541/DataElementOpen62541.h
+index 900b39d..5a69b1c 100644
+--- devOpcuaSup/open62541/DataElementOpen62541.h
++++ devOpcuaSup/open62541/DataElementOpen62541.h
+@@ -135,6 +135,15 @@ public:
+      */
+     virtual void clearOutgoingData() = 0;
+ 
++    /**
++     * @brief Discard the cached incoming and outgoing data of the element
++     * and of all sub-elements.
++     *
++     * Called holding the item's dataTreeWriteLock, before the session frees
++     * the custom type descriptions that the cached data refers to.
++     */
++    virtual void clearCachedData() = 0;
++
+     /**
+      * @brief Move the contents of the current outgoing data.
+      *
+diff --git devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp
+index 29b0033..c318738 100644
+--- devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp
++++ devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp
+@@ -154,6 +154,17 @@ DataElementOpen62541Leaf::setIncomingEvent (ProcessReason reason)
+         pconnector->requestRecordProcessing(reason);
+ }
+ 
++void
++DataElementOpen62541Leaf::clearCachedData ()
++{
++    UA_Variant_clear(&outgoingData);
++    // A member of a structure holds a view into the data of its parent;
++    // clearing the view frees nothing.
++    UA_Variant_clear(&incomingData);
++    // The choices belong to the enum types of the session.
++    enumChoices = nullptr;
++}
++
+ void
+ DataElementOpen62541Leaf::setState (const ConnectionStatus state)
+ {
+diff --git devOpcuaSup/open62541/DataElementOpen62541Leaf.h devOpcuaSup/open62541/DataElementOpen62541Leaf.h
+index d3eb3d5..f1c7e0e 100644
+--- devOpcuaSup/open62541/DataElementOpen62541Leaf.h
++++ devOpcuaSup/open62541/DataElementOpen62541Leaf.h
+@@ -640,6 +640,12 @@ public:
+      */
+     virtual void clearOutgoingData() { UA_Variant_clear(&outgoingData); }
+ 
++    /**
++     * @brief Discard the cached incoming and outgoing data.
++     * See DevOpcua::DataElementOpen62541::clearCachedData
++     */
++    virtual void clearCachedData() override;
++
+     /**
+      * @brief Create processing requests for record(s) attached to this element.
+      * See DevOpcua::DataElement::requestRecordProcessing
+diff --git devOpcuaSup/open62541/DataElementOpen62541Node.cpp devOpcuaSup/open62541/DataElementOpen62541Node.cpp
+index 58ea09e..20e4564 100644
+--- devOpcuaSup/open62541/DataElementOpen62541Node.cpp
++++ devOpcuaSup/open62541/DataElementOpen62541Node.cpp
+@@ -406,6 +406,22 @@ DataElementOpen62541Node::clearOutgoingData ()
+     UA_Variant_clear(&outgoingData);
+ }
+ 
++void
++DataElementOpen62541Node::clearCachedData ()
++{
++    // The children hold views into the data of this element: clear them first.
++    for (const auto &it : elements) {
++        if (auto pelem = it.lock())
++            pelem->clearCachedData();
++    }
++    UA_Variant_clear(&outgoingData);
++    UA_Variant_clear(&incomingData);
++    // The map holds offsets and member types of the type description.
++    elementMap.clear();
++    timesrc = -1;
++    mapped = false;
++}
++
+ void
+ DataElementOpen62541Node::requestRecordProcessing (const ProcessReason reason) const
+ {
+diff --git devOpcuaSup/open62541/DataElementOpen62541Node.h devOpcuaSup/open62541/DataElementOpen62541Node.h
+index efb912d..da8c527 100644
+--- devOpcuaSup/open62541/DataElementOpen62541Node.h
++++ devOpcuaSup/open62541/DataElementOpen62541Node.h
+@@ -48,6 +48,7 @@ public:
+     virtual void setState(const ConnectionStatus state) override;
+     virtual const UA_Variant &getOutgoingData() override;
+     virtual void clearOutgoingData() override;
++    virtual void clearCachedData() override;
+     virtual void requestRecordProcessing(const ProcessReason reason) const override;
+ 
+ private:
+diff --git devOpcuaSup/open62541/ItemOpen62541.cpp devOpcuaSup/open62541/ItemOpen62541.cpp
+index 89fc447..e718e9d 100644
+--- devOpcuaSup/open62541/ItemOpen62541.cpp
++++ devOpcuaSup/open62541/ItemOpen62541.cpp
+@@ -150,6 +150,15 @@ ItemOpen62541::copyAndClearOutgoingData(UA_WriteValue &wvalue)
+     dataTreeDirty = false;
+ }
+ 
++void
++ItemOpen62541::clearCachedData()
++{
++    Guard G(dataTreeWriteLock);
++    if (auto pd = dataTree.root().lock())
++        pd->clearCachedData();
++    dataTreeDirty = false;
++}
++
+ epicsTime
+ ItemOpen62541::uaToEpicsTime (const UA_DateTime &dt, const UA_UInt16 pico10)
+ {
+diff --git devOpcuaSup/open62541/ItemOpen62541.h devOpcuaSup/open62541/ItemOpen62541.h
+index ce8d319..f7fa3e8 100644
+--- devOpcuaSup/open62541/ItemOpen62541.h
++++ devOpcuaSup/open62541/ItemOpen62541.h
+@@ -151,6 +151,14 @@ public:
+      */
+     void copyAndClearOutgoingData(UA_WriteValue &wvalue);
+ 
++    /**
++     * @brief Discard the cached data of the data tree.
++     *
++     * Called by the session before it frees the custom type descriptions
++     * that the cached data refers to. A pending write is dropped.
++     */
++    void clearCachedData();
++
+     /**
+      * @brief Push an incoming data value down the root element.
+      *
+diff --git devOpcuaSup/open62541/SessionOpen62541.cpp devOpcuaSup/open62541/SessionOpen62541.cpp
+index dbcc880..dfa5fec 100644
+--- devOpcuaSup/open62541/SessionOpen62541.cpp
++++ devOpcuaSup/open62541/SessionOpen62541.cpp
+@@ -2004,6 +2004,9 @@ SessionOpen62541::clearCustomTypeDictionaries()
+ {
+     Guard G(clientlock);
+     if (!client) return;
++    // The cached data of the items refers to these types: discard it first.
++    for (auto it : items)
++        it->clearCachedData();
+     UA_ClientConfig *config = UA_Client_getConfig(client);
+     UA_DataTypeArray *customTypesArray = const_cast<UA_DataTypeArray *>(config->customDataTypes);
+     if (customTypesArray) {
