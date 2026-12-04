@@ -147,17 +147,15 @@ there. Run every command from the top of the EPICS-env checkout.
 
     a. In [Upstream patch carry](../concepts/upstream-patch-carry.md), under
        "Module patches with their own target", add a row for the file and its
-       target to the table that follows "The module site patch is:". Then
-       change that sentence to "The module site patches are:".
+       target to the table that follows "The module site patches are:".
 
     b. In the same page, add `patch.<module>.<slug>.apply` at the end of the
        numbered list of apply targets, because step 6a added it at the end of
        the `patch:` line.
 
     c. In [Make targets](../reference/make-targets.md), in the
-       `patch.<name>.apply` row, add the target prefix to the clause that names
-       `measComp.tc32` for the module site patch, and change "the module site
-       patch" to "the module site patches".
+       `patch.<name>.apply` row, add `<module>.<slug>` to the clause that names
+       the module site patches.
 
 ## Verification
 
