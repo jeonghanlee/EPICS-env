@@ -2250,7 +2250,7 @@ The evidence is in `work/opcua-t2/` (local, not tracked): `opcua-disconnect-type
 - Rules of its own in `configure/RULES_PATCH` (`patch.opcua.disconnect-type-order.make`, `.apply` and `.revert`) and their entries in the `patch` and `patch.revert` lists of `configure/RULES_SRC`, placed as `docs/src/procedures/add-module-site-patch.md` says: the block at the end of `configure/RULES_PATCH`, the apply entry at the end of the `patch` list and the revert entry first in the `patch.revert` list.
 - Its section in `patch/README.md`, its places in `docs/src/concepts/upstream-patch-carry.md` (the apply order, the table of the module site patches and the paragraph that names them) and its name in the `patch.<name>.apply` row of `docs/src/reference/make-targets.md`. `docs/src/reference/module-pins.md` names no patch and does not change.
 
-Out of scope: the other callers of `clearCustomTypeDictionaries()` (when the connection becomes inactive and when the session state returns to created), where the cached values keep their type pointers too and which were not examined; the report to `epics-modules/opcua`, which D53 decides and which follows further tests of its own; the limitation paragraph of `examples/iocsh/opcua-IOC-demo/README.md`, which M27 / T3 removes; a change of the vendor library open62541; and a tracked tool for the repeated runs.
+Out of scope: the other callers of `clearCustomTypeDictionaries()` (when the connection becomes inactive, when the session state returns to created, and at the start of `readCustomTypeDictionaries()`), where the cached values keep their type pointers too and which this patch does not change and which M33 covers with a patch of its own; the report to `epics-modules/opcua`, which D53 decides and which follows further tests of its own; the limitation paragraph of `examples/iocsh/opcua-IOC-demo/README.md`, which M27 / T3 removes; a change of the vendor library open62541; and a tracked tool for the repeated runs.
 
 ##### Completion Criteria
 
@@ -2309,7 +2309,7 @@ GitHub Milestone: Backlog
 Observed State: closed (completed, 2026-12-03T07:42Z)
 Observed Labels: bug
 Observed Milestone: Backlog
-Last Compared: 2026-12-03 07:43 UTC, #147 closed
+Last Compared: 2026-12-04 17:55 UTC, #147 closed; title, label and milestone as above, the body edited at 2026-12-04T17:54Z (the first item of Out of Scope), and an earlier comment of 2026-12-03T23:12Z
 
 #### M32 - Report the use after free of the opcua module at session disconnect to the upstream project
 
