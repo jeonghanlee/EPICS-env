@@ -1,0 +1,2 @@
+# The test writes EPICS_BASE into configure/RELEASE.local.
+-include $(TOP)/configure/RELEASE.local

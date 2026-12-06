@@ -1,0 +1,6 @@
+include $(TOP)/configure/RELEASE
+RULES = $(EPICS_BASE)
+CONFIG = $(RULES)/configure
+include $(CONFIG)/CONFIG
+INSTALL_LOCATION = $(TOP)
+include $(TOP)/configure/CONFIG_SITE

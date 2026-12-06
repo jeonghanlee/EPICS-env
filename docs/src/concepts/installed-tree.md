@@ -35,6 +35,7 @@ One tree has this layout, shown for two of its modules:
 |-- .versions
 |-- base/
 |   |-- bin/linux-x86_64/
+|   |   |-- dev_iocsh.bash
 |   |   |-- iocsh.bash
 |   |   `-- iocsh_elf.bash
 |   `-- lib/linux-x86_64/
@@ -183,9 +184,10 @@ Reset removes the known executable and base library entries and unsets
 `EPICS_EXTENSIONS`, including when base is absent. Both scripts preserve
 independently configured CA settings and operate with Bash nounset enabled.
 
-`install.iocsh` copies `tools/iocsh.bash` and `tools/iocsh_elf.bash` into
-`base/bin/<arch>` with mode 0755, so the loader is on `PATH` wherever the
-setup script has been sourced and needs no entry of its own.
+`install.iocsh` copies `tools/iocsh.bash`, `tools/iocsh_elf.bash`, and
+`tools/dev_iocsh.bash` into `base/bin/<arch>` with mode 0755, so the loader
+and its development front end are on `PATH` wherever the setup script has
+been sourced and need no entry of their own.
 
 `src_version` writes `.versions` at the top of the tree. It records when the
 install ran and which EPICS-env commit it used. The `.versions` file of one

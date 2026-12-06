@@ -1,0 +1,3 @@
+CHECK_RELEASE = YES
+# The test writes INSTALL_LOCATION into configure/CONFIG_SITE.local.
+-include $(TOP)/configure/CONFIG_SITE.local

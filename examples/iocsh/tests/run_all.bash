@@ -8,7 +8,7 @@
 #   IOCSH_TEST_OUT   directory for the logs of this run
 # and may set IOCSH_TEST_SITE_REPO, the site module checkout whose modules are
 # installed in the tree, which verify_install_metadata.bash reads.
-# Each script writes IOCSH_TEST_OUT/<script>.log; the tree copies that four
+# Each script writes IOCSH_TEST_OUT/<script>.log; the tree copies that six
 # scripts make under IOCSH_TEST_OUT/copies move to IOCSH_TEST_OUT/trash when
 # the run ends, whatever the results. Earlier copies and selected logs move
 # there before a new run. Trash is retained for manual cleanup.
@@ -39,6 +39,7 @@ readonly ORDER=(
     verify_resolved_paths
     verify_failure_diagnostics
     verify_build_ids
+    verify_dev_loader
     verify_elf_inspection
     verify_docs_and_tools
     verify_shell_lifecycle

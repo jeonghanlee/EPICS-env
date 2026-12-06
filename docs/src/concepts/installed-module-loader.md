@@ -183,6 +183,70 @@ number. `softIocPVX` starts one `sh` when it registers the `system` command,
 so a start shows the lines of that process as well. The output is not
 filtered and carries no build-id.
 
+## Development loader for outside modules
+
+`dev_iocsh.bash` is a front end of the loader for development. It starts an
+IOC with modules and vendor libraries that are installed in directories
+outside the installed tree, and it changes neither the tree nor the loader:
+it writes a startup file and runs `iocsh.bash` on that file as a separate
+process. No symbolic link is made in or beside the tree.
+[Run an IOC with modules outside the installed tree](../procedures/run-ioc-with-outside-modules.md)
+describes how to use it.
+
+The option `-o <name>=<directory>` names a module from outside the tree, and
+`-V <file>` names a vendor library from outside the tree. An outside module
+replaces the installed module of the same name, or it is a module that the
+tree does not hold. Its entries come from `cfg/iocsh.conf` of its directory;
+when that file is absent, the entry names come from the installed module of
+the same name. EPICS base and `pvxs`, which `softIocPVX` links, cannot come
+from outside the tree.
+
+`dev_iocsh.bash` resolves the dependencies of the directives as the loader
+does and sorts each module into one of two groups:
+
+- A module that is outside the tree, whose library needs an outside vendor
+  library, or that depends on such a module. `dev_iocsh.bash` writes the
+  `dlload`, `dbLoadDatabase`, and `epicsEnvSet` lines of these modules itself,
+  in dependency order, followed by a second
+  `registerAllRecordDeviceDrivers(pdbbase)`. A comment line names each one.
+- Every other module. It stays a `module <name> <version>` line, which
+  `iocsh.bash` resolves, checks, and loads.
+
+The checks of `iocsh.bash` cover only the second group, because `iocsh.bash`
+does not see the modules of the first group. For the first group,
+`dev_iocsh.bash` runs its own checks before it writes the startup, and ends
+with exit status 78 without starting an IOC in these cases:
+
+- An installed module needs a symbol that the outside build of a module, or
+  an outside vendor library, does not define. The installed build tells
+  which symbols the installed module takes from it.
+- A library of an outside module was built against another file than the one
+  this start loads: another build of a module, another vendor library, or
+  the libraries of another EPICS base. The RUNPATH of the library names what
+  its build saw.
+- An outside module or an outside vendor library is used by no module of the
+  startup file.
+- A library or a DBD file of a module that `dev_iocsh.bash` loads is missing,
+  or an outside module has no entries.
+- A library of an installed module that `dev_iocsh.bash` loads itself has
+  another build-id than `cfg/build-record` of that module names. For a build
+  record of format 1, which holds no build-id, `dev_iocsh.bash` prints one
+  line that names the module and goes on.
+- `readelf` is missing or cannot read a library.
+
+These limits apply to a start through `dev_iocsh.bash`:
+
+- For the installed modules that `dev_iocsh.bash` loads itself, the ELF
+  inspection and the vendor record comparison of `iocsh.bash` do not run.
+  Only the build-id comparison above covers them.
+- An outside vendor library is not compared with a vendor record, because
+  another build of the library is what the option asks for.
+- The IOC shell reports the line numbers of the written startup, not those
+  of the startup file that you passed.
+- A vendor library outside the tree that the dynamic loader finds through
+  `LD_LIBRARY_PATH`, without `-V`, counts as a system library for
+  `iocsh.bash`.
+
 ## How the metadata is made
 
 The build writes the metadata, not the loader. After a module builds,

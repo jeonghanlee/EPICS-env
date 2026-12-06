@@ -6,7 +6,7 @@ iocsh_test_require
 D="${IOCSH_TEST_OUT}/docs_and_tools"; iocsh_test_trash "${D}"; mkdir -p "${D}"; cd "${D}" || exit 2
 R="${IOCSH_TEST_SRC:-${IOCSH_TEST_REPO}}"
 iocsh_test_section "context"; date -u +'%Y-%m-%dT%H:%M:%SZ'; printf 'source %s\n' "${R}"
-FILES=("${R}"/tools/iocsh.bash "${R}"/tools/iocsh_elf.bash "${R}"/tools/iocsh_metadata.bash "${R}"/examples/iocsh/checkout_application.bash "${R}"/examples/iocsh/*/prepare.bash)
+FILES=("${R}"/tools/iocsh.bash "${R}"/tools/iocsh_elf.bash "${R}"/tools/iocsh_metadata.bash "${R}"/tools/dev_iocsh.bash "${R}"/examples/iocsh/checkout_application.bash "${R}"/examples/iocsh/*/prepare.bash)
 
 iocsh_test_section "bash syntax"
 for f in "${FILES[@]}"; do bash -n "${f}"; printf '%s bash -n %s\n' "$?" "${f#"${R}"/}"; done | tee "${D}/syntax"

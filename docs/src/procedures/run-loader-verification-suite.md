@@ -5,8 +5,11 @@ controllers (IOCs). The suite is the set of scripts under
 `examples/iocsh/tests`. It runs the loader through the show mode and in real
 starts, injects faults into a copy of the tree, and starts the three example
 fixtures against their simulators; the opcua fixture builds its simulator server
-from source. The scripts build nothing for the loader itself; they need an installed tree, which this procedure takes
-from a candidate installation.
+from source. `verify_dev_loader.bash` builds `asyn`, StreamDevice, and a small
+support module outside the tree, under the log directory, to check the
+development loader `dev_iocsh.bash`. The scripts build nothing for the loader
+itself; they need an installed tree, which this procedure takes from a
+candidate installation.
 [Set up a shell with the environment](set-up-shell.md) describes the loader
 that the suite checks, and the
 [`README.md` of the suite](https://github.com/jeonghanlee/EPICS-env/blob/master/examples/iocsh/tests/README.md)

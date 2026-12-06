@@ -131,6 +131,7 @@ make install.base > "${D}/install-base.out" 2>&1; s=$?; printf 'make install.bas
 iocsh_test_check "repeated make install.base succeeded" iocsh_test_eq "${s}" 0
 iocsh_test_check "wrapper is present and equals the source after base installation" cmp "${S}/tools/iocsh.bash" "${T}/base/bin/${ARCH}/iocsh.bash"
 iocsh_test_check "ELF tool is present and equals the source after base installation" cmp "${S}/tools/iocsh_elf.bash" "${T}/base/bin/${ARCH}/iocsh_elf.bash"
+iocsh_test_check "development loader is present and equals the source after base installation" cmp "${S}/tools/dev_iocsh.bash" "${T}/base/bin/${ARCH}/dev_iocsh.bash"
 content > "${D}/content.after3"
 diff "${D}/content.before" "${D}/content.after3" | head -n 10
 iocsh_test_check "content is unchanged after the repeated base installation" diff -q "${D}/content.before" "${D}/content.after3"

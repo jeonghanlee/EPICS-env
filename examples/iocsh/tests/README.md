@@ -2,8 +2,8 @@
 
 Scripts that check the `iocsh.bash` loader against one installed tree: the
 installation and metadata, the directive forms, the dependency graph, the
-refusals, the ELF inspection, the shell lifecycle, and the three example
-fixtures under `examples/iocsh/`. The book page
+refusals, the ELF inspection, the shell lifecycle, the development loader
+`dev_iocsh.bash`, and the three example fixtures under `examples/iocsh/`. The book page
 [Run the loader verification suite](../../../docs/src/procedures/run-loader-verification-suite.md)
 lists the prerequisites and the steps that build a candidate installation.
 
@@ -45,11 +45,13 @@ name the architecture `linux-x86_64` and need an x86_64 host. They source
 `run_all.bash` can run again on the same installation: each script restores
 what it changed, and the counts below hold on every run. Earlier selected
 script logs, scratch directories, and files displaced for a test move into
-`<log_dir>/trash`. Five scripts copy the tree under `<log_dir>/copies`. One
+`<log_dir>/trash`. Six scripts copy the tree under `<log_dir>/copies`. One
 whole run lowered the free space of the volume of the log directory by about
 6.5 GB on Debian 13 and 8.7 GB on Rocky Linux 8.10 (the tree copies, the run
-directory of the opcua fixture, the logs and the trash), so the volume needs
-that space free; the runner moves the copies into trash when the run ends,
+directory of the opcua fixture, the logs and the trash) for the scripts without
+`verify_dev_loader.bash`, which needs about 1 GB more on Debian 13 for its copy
+of the tree (0.8 GB) and its outside builds (0.2 GB), so the volume needs that
+space free; the runner moves the copies into trash when the run ends,
 whatever the results. Each move uses a unique UTC-stamped directory with `entry`
 (the preserved artifact) and `source-path` (its original absolute path).
 Trash remains for manual cleanup, consumes disk space, and is never pruned
@@ -75,6 +77,7 @@ scripts check the loader itself and run once per release, on the final tree.
 | `verify_resolved_paths.bash` | A default link changed after resolution does not change the running startup |
 | `verify_failure_diagnostics.bash` | The 35 refusal cases below |
 | `verify_build_ids.bash` | The build-id comparison before a start, in a copy of the tree: the record, each injected fault, the exit statuses, the loader option and the vendor libraries |
+| `verify_dev_loader.bash` | The development loader `dev_iocsh.bash` with builds outside the tree that the script makes under `<log_dir>` from the module sources of the checkout and from `devloaderDemo`: five starts, the show mode, the kept startup, the refusals, a library of another build in a copy of the tree, and the usage errors |
 | `verify_elf_inspection.bash` | ELF classes, environment candidates, injected faults, a damaged DBD, truncated libraries, generator rejections |
 | `verify_docs_and_tools.bash` | Syntax and ShellCheck of the tools and the documented examples |
 | `verify_shell_lifecycle.bash` | Environment switching, reset, signals, terminal input, native errors |
@@ -87,6 +90,9 @@ scripts check the loader itself and run once per release, on the final tree.
 66bafcd that `verify_multiple_versions.bash` installs, so that script runs
 before them; a run of one of the three on a new tree names it first.
 `common.bash` holds the shared functions; every script sources it.
+`devloaderDemo` is the source of a support module with one device support
+for the `ai` record, which `verify_dev_loader.bash` builds outside the tree as
+a module that the tree does not hold.
 
 ## Expected results
 
@@ -95,7 +101,7 @@ installed. Historical run logs retain the counts of the suite revision used.
 
 | Script | Passing checks, Debian 13 | Passing checks, Rocky Linux 8.10 |
 | --- | --- | --- |
-| `verify_install_metadata.bash` | 12 | 12 |
+| `verify_install_metadata.bash` | 13 | not run |
 | `verify_directives.bash` | 15 | 15 |
 | `verify_dependency_graph.bash` | 18 | 18 |
 | `verify_relocated_tree.bash` | 7 | 7 |
@@ -106,6 +112,7 @@ installed. Historical run logs retain the counts of the suite revision used.
 | `verify_resolved_paths.bash` | 11 | 11 |
 | `verify_failure_diagnostics.bash` | 37 | 37 |
 | `verify_build_ids.bash` | 44 | 44 |
+| `verify_dev_loader.bash` | 138 | not run |
 | `verify_elf_inspection.bash` | 31 | 31 |
 | `verify_docs_and_tools.bash` | 6 | 6 |
 | `verify_shell_lifecycle.bash` | 45 | 45 |
