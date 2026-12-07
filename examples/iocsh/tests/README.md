@@ -46,11 +46,10 @@ name the architecture `linux-x86_64` and need an x86_64 host. They source
 what it changed, and the counts below hold on every run. Earlier selected
 script logs, scratch directories, and files displaced for a test move into
 `<log_dir>/trash`. Six scripts copy the tree under `<log_dir>/copies`. One
-whole run lowered the free space of the volume of the log directory by about
-6.5 GB on Debian 13 and 8.7 GB on Rocky Linux 8.10 (the tree copies, the run
-directory of the opcua fixture, the logs and the trash) for the scripts without
-`verify_dev_loader.bash`, which needs about 1 GB more on Debian 13 for its copy
-of the tree (0.8 GB) and its outside builds (0.2 GB), so the volume needs that
+whole run, with every script, lowered the free space of the volume of the log
+directory by about 6.8 GB on Debian 13 and 8.7 GB on Rocky Linux 8.10 (the tree
+copies, the run directory of the opcua fixture, the outside builds of
+`verify_dev_loader.bash`, the logs and the trash), so the volume needs that
 space free; the runner moves the copies into trash when the run ends,
 whatever the results. Each move uses a unique UTC-stamped directory with `entry`
 (the preserved artifact) and `source-path` (its original absolute path).
@@ -101,7 +100,7 @@ installed. Historical run logs retain the counts of the suite revision used.
 
 | Script | Passing checks, Debian 13 | Passing checks, Rocky Linux 8.10 |
 | --- | --- | --- |
-| `verify_install_metadata.bash` | 13 | not run |
+| `verify_install_metadata.bash` | 13 | 13 |
 | `verify_directives.bash` | 15 | 15 |
 | `verify_dependency_graph.bash` | 18 | 18 |
 | `verify_relocated_tree.bash` | 7 | 7 |
@@ -112,7 +111,7 @@ installed. Historical run logs retain the counts of the suite revision used.
 | `verify_resolved_paths.bash` | 11 | 11 |
 | `verify_failure_diagnostics.bash` | 37 | 37 |
 | `verify_build_ids.bash` | 44 | 44 |
-| `verify_dev_loader.bash` | 138 | not run |
+| `verify_dev_loader.bash` | 138 | 138 |
 | `verify_elf_inspection.bash` | 31 | 31 |
 | `verify_docs_and_tools.bash` | 6 | 6 |
 | `verify_shell_lifecycle.bash` | 45 | 45 |
