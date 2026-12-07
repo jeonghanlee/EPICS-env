@@ -1,4 +1,8 @@
 
+### Unreleased
+
+* Add `dev_iocsh.bash`, a front end of `iocsh.bash` that starts an IOC with modules and vendor libraries built outside the installed tree; it writes the startup for the outside modules and the installed modules that depend on them, checks their symbols, build files, and build-ids, and refuses an unusable start with status 78; `install.iocsh` installs it (#143)
+
 ### 1.5.0 2026-11-04 Jeong Han Lee <jeonghan.lee@gmail.com>
 
 * Add `iocsh.bash` to run an IOC from installed `softIocPVX` and module directives without compiling an IOC executable; resolve dependency versions from installed metadata and reject stale metadata, version conflicts, dependency cycles, and invalid ELF dependencies before startup (#93)
