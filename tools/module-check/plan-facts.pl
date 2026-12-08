@@ -264,7 +264,7 @@ sub plan_block {
         . 'scripts of The checks, item 3), `make check.deps` and `make check.env` on both, and '
         . "the search for the reverse dependencies of $m in the installed tree over "
         . "`\$(make -s print-INSTALL_LOCATION_EPICS)/modules` $by, as Stage 3 sets out, with the result "
-        . "in `work/$m-bump/reverse-deps.md`; $good The 38 count of the suite is read on each machine with "
+        . "in `work/$m-bump/reverse-deps.md`; $good The 39 count of the suite is read on each machine with "
         . "`grep -a \"modules inspected\\|modules agree\" ~/sandbox/iocsh-tests/$m/verify_install_metadata.log` "
         . "(label `metadata-lines`). The checks are run by `tools/module-check/cycle.bash $m $key <candidate> "
         . '~/sandbox/alsu-site-modules`, which runs every command through `tools/module-check/guest-run.bash` with '
@@ -293,8 +293,8 @@ sub plan_block {
     push @lines, "| `patch-round-trip`: `init rc=0`, `patch rc=0`, `Patching $m-src lines: $count`, "
         . '`revert rc=0`, `status lines in all trees: 0` | not run | Debian 13 | pending | none |';
     push @lines, '| `consumers` with the site checkout: `minimal IOC exit=0`, `iocRun lines: 1`, `FAIL lines: 0`, '
-        . "`run_all rc=0` over $scripts, `records listed: 322`; `metadata-lines`: `OK 38 modules inspected`, "
-        . "`OK 38 modules agree with the effective configuration` | not run | $both | pending | none |";
+        . "`run_all rc=0` over $scripts, `records listed: 322`; `metadata-lines`: `OK 39 modules inspected`, "
+        . "`OK 39 modules agree with the effective configuration` | not run | $both | pending | none |";
     my $names = @deps ? 'names no module outside ' . join(', ', @deps) : 'names no module';
     push @lines, '| `installed-tree-deps` and `installed-tree-env` end with `rc=0`; `reverse-deps` '
         . "$names | not run | $both | pending | none |";
