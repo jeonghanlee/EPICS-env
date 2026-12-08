@@ -86,6 +86,14 @@ readonly -a cases=(
     "read-error|120s|temperature|"
     "temperature-array|120s|temperature|"
     "temperature-diagnostics|120s|temperature|"
+    "temperature-sensor|120s|temperature|"
+    "temperature-reapply-offline|120s|temperature|"
+    "temperature-reapply-cycle|120s|temperature|"
+    "etc-connect|120s|temperature|"
+    "etc-sensor|120s|temperature|"
+    "etc-reapply-offline|120s|temperature|"
+    "etc-calibration|120s|temperature|"
+    "etc-calibration-cycle|120s|temperature|"
 )
 readonly attempts=3
 readonly exit_loop_case=endpoint-same-ip
