@@ -357,6 +357,8 @@ conf.pmac:
 	@echo "SSH = YES"                                  >> $(TOP)/$(SRC_PATH_PMAC)/configure/CONFIG_SITE
 ifneq ($(wildcard /usr/lib/x86_64-linux-gnu/.*),)
 	@echo "SSH_LIB = /usr/lib/x86_64-linux-gnu"        >> $(TOP)/$(SRC_PATH_PMAC)/configure/CONFIG_SITE
+else ifneq ($(wildcard /usr/lib/aarch64-linux-gnu/.*),)
+	@echo "SSH_LIB = /usr/lib/aarch64-linux-gnu"       >> $(TOP)/$(SRC_PATH_PMAC)/configure/CONFIG_SITE
 else
 	@echo "SSH_LIB = /usr/lib64"                       >> $(TOP)/$(SRC_PATH_PMAC)/configure/CONFIG_SITE
 endif
