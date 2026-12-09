@@ -1,0 +1,47 @@
+---
+name: macOS EPICS Base
+
+on:
+  push:
+    branches: [feature/macos-install]
+  pull_request:
+    paths:
+      - '.github/workflows/macos-base.yml'
+      - 'configure/**'
+      - 'patch/**'
+      - 'scripts/setEpicsEnv.bash'
+      - 'Makefile'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  base:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select GNU Make and GNU patch
+        run: |
+          brew install make gpatch
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gpatch)/libexec/gnubin" >> "$GITHUB_PATH"
+      - name: Build and install EPICS Base
+        run: |
+          make init.base
+          make patch.base.pr.apply
+          make conf.base
+          make build.base
+          make install.base
+      - name: Start the installed IOC
+        shell: bash
+        run: |
+          tree=$(make -s print-INSTALL_LOCATION_EPICS)
+          source "$tree/setEpicsEnv.bash" disable
+          test "$(command -v softIoc)" = "$EPICS_BASE/bin/$EPICS_HOST_ARCH/softIoc"
+          cd "$RUNNER_TEMP"
+          echo 'record(ai, "MACOS:TEST") {}' > test.db
+          printf 'dbl\nexit\n' | softIoc -d test.db > ioc.log 2>&1 || { cat ioc.log; exit 1; }
+          cat ioc.log
+          grep -F 'iocRun: All initialization complete' ioc.log
+          grep -Fx 'MACOS:TEST' ioc.log
