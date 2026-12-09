@@ -1,0 +1,55 @@
+---
+name: Rocky 8 (ARM)
+
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'site-template/**'
+      - 'LICENSE'
+      - '.github/workflows/linter.yml'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/debian12.yml'
+      - '.github/workflows/debian13.yml'
+      - '.github/workflows/rocky10.yml'
+      - '.github/workflows/ubuntu24.yml'
+      - '.github/workflows/ubuntu26.yml'
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+jobs:
+  Rocky8:
+    runs-on: ubuntu-24.04-arm
+    container: rockylinux/rockylinux:8
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+      - name: Use the primary Rocky package server
+        run: sed -i 's/^mirrorlist=/#mirrorlist=/; s/^#baseurl=/baseurl=/' /etc/yum.repos.d/Rocky-*.repo
+      - name: Install required packages
+        run: |
+          set -e
+          dnf update -y
+          dnf install -y git tree make sudo bash wget unzip
+          git clone --depth 1 https://github.com/jeonghanlee/pkg_automation
+          bash pkg_automation/pkg_automation.bash -y
+          dnf install -y python3-numpy python3-nose libusbx-devel
+          VENDOR_PATH="$(make print-INSTALL_LOCATION_EPICS)/vendor"
+          echo "VENDOR_ULDAQ_PATH=${VENDOR_PATH}" > configure/RELEASE.local
+          echo 'OPEN62541_PATH=\$$\$$\(\_OPEN62541_CONFIG_OPCUA\)/../../../vendor' >> configure/RELEASE.local
+          bash tools/vendor-checkout.bash uldaq-env ../uldaq-env
+          echo "INSTALL_LOCATION=${VENDOR_PATH}" > ../uldaq-env/configure/CONFIG_SITE.local
+          make -C ../uldaq-env/ init conf.rocky8 build install
+          bash tools/vendor-checkout.bash open62541-env ../open62541-env
+          echo "INSTALL_LOCATION=${VENDOR_PATH}" > ../open62541-env/configure/CONFIG_SITE.local
+          make -C ../open62541-env/ init conf.rocky8 build install
+      - name: EPICS installation
+        run: |
+          make github.check
+          make install
+      - name: EPICS Environment Check
+        run: |
+          make exist
+          make check.env
+          make check.deps
