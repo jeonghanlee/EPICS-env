@@ -11,15 +11,21 @@ on:
       - '.github/workflows/linter.yml'
       - '.github/workflows/docs.yml'
       - '.github/workflows/debian12.yml'
+      - '.github/workflows/debian12-arm.yml'
       - '.github/workflows/debian13.yml'
+      - '.github/workflows/debian13-arm.yml'
+      - '.github/workflows/rocky8.yml'
       - '.github/workflows/rocky10.yml'
+      - '.github/workflows/rocky10-arm.yml'
       - '.github/workflows/ubuntu24.yml'
+      - '.github/workflows/ubuntu24-arm.yml'
       - '.github/workflows/ubuntu26.yml'
+      - '.github/workflows/ubuntu26-arm.yml'
   pull_request:
     branches: [master]
   workflow_dispatch:
 jobs:
-  Rocky8:
+  Rocky8-arm:
     runs-on: ubuntu-24.04-arm
     container: rockylinux/rockylinux:8
     steps:
@@ -46,8 +52,8 @@ jobs:
           make -C ../open62541-env/ init conf.rocky8 build install
       - name: EPICS installation
         run: |
-          make github.check
-          make install
+          make github.check MODS_DEFAULT_EXCLUDES_RULES=ADVimba
+          make install MODS_DEFAULT_EXCLUDES_RULES=ADVimba
       - name: EPICS Environment Check
         run: |
           make exist
