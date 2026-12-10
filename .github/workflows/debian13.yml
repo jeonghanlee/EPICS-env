@@ -11,21 +11,28 @@ on:
       - '.github/workflows/linter.yml'
       - '.github/workflows/docs.yml'
       - '.github/workflows/debian12.yml'
-      - '.github/workflows/debian12-arm.yml'
-      - '.github/workflows/debian13-arm.yml'
       - '.github/workflows/rocky8.yml'
-      - '.github/workflows/rocky8-arm.yml'
       - '.github/workflows/rocky10.yml'
-      - '.github/workflows/rocky10-arm.yml'
       - '.github/workflows/ubuntu24.yml'
-      - '.github/workflows/ubuntu24-arm.yml'
       - '.github/workflows/ubuntu26.yml'
-      - '.github/workflows/ubuntu26-arm.yml'
   pull_request:
     branches: [master]
+  schedule:
+    # The aarch64 entry of the matrix runs once a month and on a manual run.
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
 jobs:
   Debian13:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # x86_64 and aarch64 for the schedule, a manual run and a push to a
+        # branch other than master; x86_64 only for every other event.
+        arch: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/') && github.ref != 'refs/heads/master')) && '["x86_64", "aarch64"]' || '["x86_64"]') }}
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    env:
+      # ADVimba installs x86_64-only vendor libraries.
+      ARCH_MAKE_ARGS: ${{ matrix.arch == 'aarch64' && 'MODS_DEFAULT_EXCLUDES_RULES=ADVimba' || '' }}
     container: debian:trixie-slim
     steps:
       - name: checkout
@@ -48,8 +55,8 @@ jobs:
           make -C ../open62541-env/ github
       - name: EPICS installation
         run: |
-          make github.check
-          make install
+          make github.check $ARCH_MAKE_ARGS
+          make install $ARCH_MAKE_ARGS
       - name: EPICS Environment Check
         run: |
           make exist

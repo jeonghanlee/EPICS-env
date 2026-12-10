@@ -4,8 +4,11 @@ EPICS-env builds the Experimental Physics and Industrial Control System (EPICS)
 base and modules on six Linux operating systems (OS). Each OS has one
 continuous integration (CI) workflow in `.github/workflows/` that builds and
 checks the whole environment in a container. Two more workflows lint the Bash
-sources and publish this book. Every workflow runs on a GitHub Actions
-`ubuntu-latest` runner.
+sources and publish this book. These two run on a GitHub Actions
+`ubuntu-latest` runner. Each OS workflow runs on `ubuntu-latest` for `x86_64`
+and, for some events, also on `ubuntu-24.04-arm` for `aarch64`, as
+[Architectures in the OS workflows](#architectures-in-the-os-workflows)
+describes.
 
 ## Supported operating systems and containers
 
@@ -21,6 +24,29 @@ badge for each of them and one for the Linter Run workflow.
 | Ubuntu 24.04 | `ubuntu24.yml` | Ubuntu 24.04 | `ubuntu:24.04` |
 | Ubuntu 26.04 | `ubuntu26.yml` | Ubuntu 26.04 | `ubuntu:26.04` |
 
+## Architectures in the OS workflows
+
+Each OS workflow has one job with a matrix over the architecture. The event
+that starts the workflow selects the matrix entries:
+
+| Event | Architectures |
+| --- | --- |
+| Pull request to `master` | `x86_64` |
+| Push to `master` | `x86_64` |
+| Push of a tag | `x86_64` |
+| Push to any other branch | `x86_64`, `aarch64` |
+| Schedule, 06:00 UTC on the first day of each month | `x86_64`, `aarch64` |
+| Manual run (`workflow_dispatch`) | `x86_64`, `aarch64` |
+
+The `x86_64` entry runs on `ubuntu-latest` and the `aarch64` entry on
+`ubuntu-24.04-arm`, each in the container of its OS. The `aarch64` entry adds
+`MODS_DEFAULT_EXCLUDES_RULES=ADVimba` to `make github.check` and
+`make install` in the Debian and Rocky 8 workflows, and to `make build`,
+`make install`, and `make symlinks` in the Rocky 10 and Ubuntu workflows,
+because ADVimba installs vendor libraries for `x86_64` only; its installed
+tree has no ADVimba. The matrix sets `fail-fast: false`, so one entry runs to
+its end when the other fails.
+
 ## Package setup in the OS workflows
 
 Each OS workflow prepares its container in the `Install required packages`
@@ -31,8 +57,8 @@ step:
   `tree`.
 - It clones `pkg_automation` from `https://github.com/jeonghanlee` and runs
   `pkg_automation.bash -y` to install the build dependencies.
-- The Rocky 8 workflow then installs `python3-pip` and `libusbx-devel`, and
-  installs `numpy` and `nose` with `pip3`.
+- The Rocky 8 workflow then installs `python3-numpy`, `python3-nose`, and
+  `libusbx-devel`.
 - The Ubuntu workflows set the time zone to `America/Los_Angeles` and export
   `LC_CTYPE` and `LC_ALL` as `C.UTF-8`.
 
@@ -100,11 +126,11 @@ trigger, with no path filter. The push triggers of the OS workflows and Linter
 Run have no branch or tag filter, so a tag push also runs them; GitHub Actions
 does not apply path filters to tag pushes.
 
-| Workflow | Push trigger | Pull request trigger | Manual run |
-| --- | --- | --- | --- |
-| Each OS workflow | Any branch or tag; `paths-ignore` on branch pushes: `**.md`, `docs/**`, `site-template/**`, `LICENSE`, `linter.yml`, `docs.yml`, and the five other OS workflow files | Pull requests to `master` | No |
-| Linter Run (`linter.yml`) | Any branch or tag; `paths-ignore` on branch pushes: `docs/**` and `ChangeLog.md` | Pull requests to `master` | No |
-| Deploy Docs (`docs.yml`) | `master` only; `paths`: `docs/src/**`, `docs/book.toml`, and `.github/workflows/docs.yml` | None | Yes, through `workflow_dispatch` |
+| Workflow | Push trigger | Pull request trigger | Schedule | Manual run |
+| --- | --- | --- | --- | --- |
+| Each OS workflow | Any branch or tag; `paths-ignore` on branch pushes: `**.md`, `docs/**`, `site-template/**`, `LICENSE`, `linter.yml`, `docs.yml`, and the five other OS workflow files | Pull requests to `master` | `0 6 1 * *` | Yes, through `workflow_dispatch` |
+| Linter Run (`linter.yml`) | Any branch or tag; `paths-ignore` on branch pushes: `docs/**` and `ChangeLog.md` | Pull requests to `master` | None | No |
+| Deploy Docs (`docs.yml`) | `master` only; `paths`: `docs/src/**`, `docs/book.toml`, and `.github/workflows/docs.yml` | None | None | Yes, through `workflow_dispatch` |
 
 The workflow file names in the OS filters are paths under
 `.github/workflows/`. An OS workflow does not ignore its own file, so a push
