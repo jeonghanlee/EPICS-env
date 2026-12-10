@@ -53,9 +53,9 @@ the installed-tree confirmation follows when the test machines are ready.
 
 ## Build
 
-Build site modules during step 6, in the dependency order of step 5, on each release test machine. Use the sandbox and user that built the shared tree. `<sandbox>/EPICS-env` holds its EPICS-env checkout; `<tree>` is the installed tree it reports. Prepare `<sandbox>/<repository_name>` at the site candidate recorded in the module plan, reusing a matching checkout or cloning it when absent. Set the installation path according to that candidate's README and verify that its `INSTALL_LOCATION_EPICS` resolves to `<tree>`; do not infer its input convention from another revision. The tree-based convention in `docs/src/procedures/add-site-modules.md` uses `INSTALL_LOCATION=<tree>` in `configure/CONFIG_SITE.local`.
+Build site modules during step 6, in the dependency order of step 5, on each release test machine. Use the sandbox and user that built the shared tree. `<sandbox>/EPICS-env` holds its EPICS-env checkout; `<tree>` is the installed tree it reports. Prepare `<sandbox>/<repository_name>` at the site candidate recorded in the module plan, reusing a matching checkout or cloning it when absent. Set the installation path according to that candidate's README and verify that its `INSTALL_LOCATION_EPICS` resolves to `<tree>`; do not infer its input convention from another revision. The tree-based convention in `docs/maintainer/procedures/add-site-modules.md` uses `INSTALL_LOCATION=<tree>` in `configure/CONFIG_SITE.local`.
 
-For initial installation of the site modules as consumers, the book page gives
+For initial installation of the site modules as consumers, the maintainer guide gives
 the following sequence from the site checkout. Their own cycles then use the
 module-specific rebuild and dependent checks of `module-bump-procedure.md`,
 Stage 6, in the owning checkout; installation alone does not complete a cycle.

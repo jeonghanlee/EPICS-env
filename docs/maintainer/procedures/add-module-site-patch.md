@@ -25,7 +25,7 @@ there. Run every command from the top of the EPICS-env checkout.
    ```
 
    `<module_key>` is the upper-case key of the module, such as `SSCAN`. The
-   `Key` column of [Module pins and dependencies](../reference/module-pins.md)
+   `Key` column of [Module pins and dependencies](../../src/reference/module-pins.md)
    lists it, and the `Module` column lists `<module>`, the name that the make
    targets of the module use, such as `sscan`. The command prints the
    directory:
@@ -153,7 +153,7 @@ there. Run every command from the top of the EPICS-env checkout.
        numbered list of apply targets, because step 6a added it at the end of
        the `patch:` line.
 
-    c. In [Make targets](../reference/make-targets.md), in the
+    c. In [Make targets](../../src/reference/make-targets.md), in the
        `patch.<name>.apply` row, add `<module>.<slug>` to the clause that names
        the module site patches.
 

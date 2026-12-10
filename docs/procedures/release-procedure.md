@@ -144,7 +144,7 @@ mode does not remove this decision or the later approvals required below.
 
       Continue in each prepared site checkout with the installation steps of
       [Site modules, Build](site-modules-procedure.md#build) and
-      [Add the site modules to an installed tree](../src/procedures/add-site-modules.md).
+      [Add the site modules to an installed tree](../maintainer/procedures/add-site-modules.md).
       Use the same user and installed EPICS-env tree. For a tree-based site
       candidate, its `INSTALL_LOCATION` names that complete tree, whereas
       EPICS-env's `INSTALL_LOCATION` names the root above the release directory.
@@ -160,7 +160,7 @@ mode does not remove this decision or the later approvals required below.
       installed site directories and links. Source the installed tree's
       `setEpicsEnv.bash`, then perform the representative IOC startup and
       generated-startup checks outside the source checkouts, following
-      [Add the site modules, Verification](../src/procedures/add-site-modules.md#verification).
+      [Add the site modules, Verification](../maintainer/procedures/add-site-modules.md#verification).
       Require the IOC initialization-complete message, exit status 0, and the
       selected module versions in the generated startup. Record both repository
       commits, installed site versions, the module-entry count after site

@@ -1,11 +1,12 @@
 # Scripts
 
-The scripts in this directory are described in the EPICS-env book,
-published at <https://jeonghanlee.github.io/EPICS-env/>:
+The scripts in this directory are described in the EPICS-env book
+(published at <https://jeonghanlee.github.io/EPICS-env/>) and the
+repository maintainer guides:
 
 - [Set up a shell with the environment](../docs/src/procedures/set-up-shell.md):
   `setEpicsEnv.bash` and `resetEpicsEnv.bash`.
-- [Tools and scripts reference](../docs/src/reference/tools-and-scripts.md):
+- [Tools and scripts reference](../docs/maintainer/reference/tools-and-scripts.md):
   every script in this directory except the two Libera scripts, its use, and
   whether `make install` installs it.
 

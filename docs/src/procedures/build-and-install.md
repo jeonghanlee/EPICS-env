@@ -162,7 +162,7 @@ then `make install`. `github.check` runs steps 5 through 9, step 11, and the
 steps one by one.
 
 For a release that includes site modules, continue with
-[Add the site modules to an installed tree](add-site-modules.md) before
+[Add the site modules to an installed tree](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/procedures/add-site-modules.md) before
 the combined-tree verification and full loader suite. Prepare both source
 checkouts before the build. Install EPICS-env first, then the site modules
 into that same tree, following their dependency order.
@@ -232,5 +232,5 @@ into that same tree, following their dependency order.
    0
    ```
 
-   [Run the verification gates](run-verification-gates.md) explains each gate
+   [Run the verification gates](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/procedures/run-verification-gates.md) explains each gate
    and its report.

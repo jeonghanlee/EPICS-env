@@ -17,7 +17,7 @@
 #
 # Install the site modules of a site checkout into the installed tree of a
 # sandbox EPICS-env checkout on a test machine, the sequence of
-# docs/src/procedures/add-site-modules.md as the cycle of EPICS base ran it
+# docs/maintainer/procedures/add-site-modules.md as the cycle of EPICS base ran it
 # (release-procedure.md, step 6, part B).
 #
 # Writes INSTALL_LOCATION of the tree into configure/CONFIG_SITE.local of the

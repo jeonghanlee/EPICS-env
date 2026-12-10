@@ -12,7 +12,7 @@ patch and a version bump are separate changes.
 [Add a module site patch](../procedures/add-module-site-patch.md) adds a site patch to a module,
 [Verify a fix against an installed tree](../procedures/verify-fix-against-installed-tree.md)
 tests one, and
-[Upstream patch targets](../reference/make-targets.md#upstream-patch-targets)
+[Upstream patch targets](../../src/reference/make-targets.md#upstream-patch-targets)
 lists the targets.
 
 ## Patch file families and names

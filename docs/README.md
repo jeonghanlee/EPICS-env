@@ -24,6 +24,12 @@ serve it instead and open <http://localhost:3000>:
 docker run --rm -it -u "$(id -u):$(id -g)" -p 3000:3000 -v "$PWD:/work" -w /work jeonghanlee/mdbook mdbook serve docs -n 0.0.0.0
 ```
 
+## Maintainer and operations guides
+
+`maintainer/` holds repository maintenance, IOC operations, patch carry,
+and verification suite guides kept outside the published mdBook site; see
+[`maintainer/README.md`](maintainer/README.md).
+
 ## Procedures
 
 `procedures/` holds the procedures of the work on this repository. Each
@@ -43,11 +49,11 @@ book pages under `src/` cover the commands of the same work.
   the pin become carry patches, and how carry patches and site patches, the
   downstream patches of a module, are named, wired, verified, and re-examined
   at a bump. The summary of the patch set is
-  [`patch/README.md`](../patch/README.md). The book pages that cover the
+  [`patch/README.md`](../patch/README.md). The maintainer guides that cover the
   commands are
-  [`src/procedures/carry-upstream-fix.md`](src/procedures/carry-upstream-fix.md)
+  [`maintainer/procedures/carry-upstream-fix.md`](maintainer/procedures/carry-upstream-fix.md)
   for a carry patch and
-  [`src/procedures/add-module-site-patch.md`](src/procedures/add-module-site-patch.md)
+  [`maintainer/procedures/add-module-site-patch.md`](maintainer/procedures/add-module-site-patch.md)
   for a site patch of a module.
 - `upstream-fix-verification-procedure.md`: verify a fixed module against a
   production installation before adoption.

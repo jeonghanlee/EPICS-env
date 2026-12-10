@@ -6,7 +6,7 @@ as macros in the second argument of `iocshLoad`. An input/output controller
 `IOCSH_TOP` to `modules/commonIocsh` and loads a fragment as
 `iocshLoad("$(IOCSH_TOP)/iocsh/<fragment>.iocsh", "<macros>")`.
 A default in the tables below applies when the IOC does not pass the macro.
-[Common iocsh fragments](../concepts/common-iocsh-fragments.md) explains the
+[Common iocsh fragments](../../src/concepts/common-iocsh-fragments.md) explains the
 macro sources and the load order.
 
 ## Module and database definition requirements
@@ -80,7 +80,7 @@ empty switch value turns the service on and `#--` turns it off. The file passes
 no macro to the services: they read the macros that the IOC gives to
 `global.iocsh` and the environment of the IOC, so the macros of each service
 are the ones in its own section of this page. [Common iocsh
-fragments](../concepts/common-iocsh-fragments.md) explains the defaults and
+fragments](../../src/concepts/common-iocsh-fragments.md) explains the defaults and
 what stays outside the file.
 
 | Switch | Default | Loads | Macros the IOC passes when it is on |

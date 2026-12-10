@@ -9,7 +9,7 @@ failure code on a finding. Both forms exit with a failure code on a usage
 error or a missing tool. The strict form is the gate.
 [Run the verification gates](../procedures/run-verification-gates.md) runs
 them, and
-[Verification and inspection targets](../reference/make-targets.md#verification-and-inspection-targets)
+[Verification and inspection targets](../../src/reference/make-targets.md#verification-and-inspection-targets)
 lists the targets.
 
 ## Gates and the stage each one guards
@@ -100,7 +100,7 @@ It counts three defects:
   library found in the tree. The scan calls this a lost runpath.
 
 A system library directory in a search path prints a note and is not a
-defect. [Installed tree and relocation](installed-tree.md#why-the-tree-can-be-moved)
+defect. [Installed tree and relocation](../../src/concepts/installed-tree.md#why-the-tree-can-be-moved)
 explains why these defects break relocation.
 
 An empty installed-tree path, a path that is not a directory, or a failed
@@ -153,5 +153,5 @@ The workflows for Rocky Linux 10, Ubuntu 24.04, and Ubuntu 26.04 run the
 stages one by one, with `make check.module-deps` immediately before
 `make build`, after patching and configuration. An audit failure stops
 the installation step before compilation.
-[Supported platforms and CI](../reference/supported-platforms-and-ci.md)
+[Supported platforms and CI](../../src/reference/supported-platforms-and-ci.md)
 lists the workflows.

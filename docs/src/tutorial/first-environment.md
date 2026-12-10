@@ -489,11 +489,11 @@ a value with a running IOC over both protocols.
   repeats the build as a task with its verification.
 - [Set up a shell with the environment](../procedures/set-up-shell.md)
   lists every variable the environment script sets.
-- [Run the verification gates](../procedures/run-verification-gates.md)
+- [Run the verification gates](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/procedures/run-verification-gates.md)
   checks the tree you built.
 - [Uninstall and clean](../procedures/uninstall-and-clean.md) removes the tree
   and the sources.
 - [The installed tree](../concepts/installed-tree.md) explains the layout.
-- [Run an IOC from installed modules](../procedures/run-ioc-from-installed-modules.md)
+- [Run an IOC from installed modules](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/procedures/run-ioc-from-installed-modules.md)
   runs an IOC from the installed `softIocPVX` and the modules that its startup
   file names, without compiling an IOC executable.

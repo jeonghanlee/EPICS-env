@@ -3,8 +3,8 @@
 Scripts that check the `iocsh.bash` loader against one installed tree: the
 installation and metadata, the directive forms, the dependency graph, the
 refusals, the ELF inspection, the shell lifecycle, the development loader
-`dev_iocsh.bash`, and the three example fixtures under `examples/iocsh/`. The book page
-[Run the loader verification suite](../../../docs/src/procedures/run-loader-verification-suite.md)
+`dev_iocsh.bash`, and the three example fixtures under `examples/iocsh/`. The repository maintainer guide
+[Run the loader verification suite](../../../docs/maintainer/procedures/run-loader-verification-suite.md)
 lists the prerequisites and the steps that build a candidate installation.
 
 ## Run

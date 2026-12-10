@@ -6,13 +6,13 @@ built against an installed tree. The IOC application in these steps is
 named `demo`. It loads the iocLog, serial, caPutLog, autosave, reccaster, and
 linStat fragments, and leaves out iocStatsAdmin, whose records collide with
 linStat; see
-[Common iocsh fragments](../concepts/common-iocsh-fragments.md#iocstatsadmin-and-linstat-record-name-collisions).
+[Common iocsh fragments](../../src/concepts/common-iocsh-fragments.md#iocstatsadmin-and-linstat-record-name-collisions).
 
 ## Prerequisites
 
 - An installed tree built with `make install`, which holds the fragments in
   `modules/commonIocsh/iocsh`; see
-  [Build and install the environment](build-and-install.md).
+  [Build and install the environment](../../src/procedures/build-and-install.md).
 - An IOC application whose `iocBoot/<ioc_name>` directory has a `Makefile`
   that writes `envPaths`, such as one that `makeBaseApp.pl -i` creates.
 - For `iocLog.iocsh` and `caPutLog.iocsh`: a log server, such as

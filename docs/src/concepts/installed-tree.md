@@ -109,7 +109,7 @@ edit of that one file; it does not detect an edit that also replaces the
 digest. `iocsh.bash` reads `cfg/build-record` in the same way: it compares
 the file with its digest, then compares the build-id of each module library
 it is about to load with the recorded one, and stops on a difference
-([Shared library identity](shared-library-identity.md)). The `cfg/iocsh.conf`
+([Shared library identity](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/concepts/shared-library-identity.md)). The `cfg/iocsh.conf`
 of StreamDevice reads:
 
 ```
@@ -125,7 +125,7 @@ lib=lib/linux-x86_64/libstream.so
 dbd=dbd/stream.dbd
 ```
 
-[Loader entries in CONFIG_MODS_IOCSH](module-set.md#loader-entries-in-config_mods_iocsh)
+[Loader entries in CONFIG_MODS_IOCSH](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/concepts/module-set.md#loader-entries-in-config_mods_iocsh)
 explains how the `lib` and `dbd` lines are chosen and checked.
 `cfg/iocsh.conf` is format 1. `cfg/build-record` is format 2, because it
 carries one `buildid=` line after the `artifact=` line of each library. The
@@ -206,7 +206,7 @@ no unversioned link. An input/output controller (IOC) sets `IOCSH_TOP` to
 its parent, `modules/commonIocsh`, and loads each fragment as
 `$(IOCSH_TOP)/iocsh/<fragment>.iocsh`.
 [Common iocsh fragments](common-iocsh-fragments.md) explains the fragments,
-and [Load common iocsh fragments in an IOC](../procedures/load-common-iocsh-fragments.md)
+and [Load common iocsh fragments in an IOC](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/procedures/load-common-iocsh-fragments.md)
 uses them.
 
 ## Vendor library directory
@@ -226,7 +226,7 @@ lists. The install step of each wrapper also writes
 `vendor/cfg/<library>/build-record` and its digest, and `iocsh.bash` compares
 the vendor libraries that a selected module needs with that record before it
 starts an IOC
-([Shared library identity](shared-library-identity.md#the-vendor-record)).
+([Shared library identity](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/concepts/shared-library-identity.md#the-vendor-record)).
 
 `vendor/` lies inside the tree, so `make uninstall` removes it with the rest
 of the tree.
@@ -315,7 +315,7 @@ Two properties make the tree independent of the directory it was built in:
 carries an `RPATH` entry or an absolute path outside the system library
 directories. It also fails on a shared library that needs a library of the
 tree but has no `$ORIGIN` entry.
-[Build and install verification gates](verification-gates.md) describes it.
+[Build and install verification gates](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/concepts/verification-gates.md) describes it.
 
 A search path can also name a system library directory, such as
 `/usr/lib/x86_64-linux-gnu` in the `pmac` and `pyDevSup` libraries. Such a

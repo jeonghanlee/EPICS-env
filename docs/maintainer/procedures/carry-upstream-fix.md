@@ -6,7 +6,7 @@ contain. Each fix is a carry patch, a patch file in `patch/`, which `make patch`
 applies after `make init` clones the sources. A carry patch that follows the
 naming below is applied without any Makefile change; a patch for any other
 module has its own targets, listed in
-[Upstream patch targets](../reference/make-targets.md#upstream-patch-targets).
+[Upstream patch targets](../../src/reference/make-targets.md#upstream-patch-targets).
 The example regenerates the EPICS base carry patch
 `7.0.10-01-b2d2758-putnotify-type-check.p0.patch` from upstream commit
 `b2d2758`, a fix of one file merged without a pull request.

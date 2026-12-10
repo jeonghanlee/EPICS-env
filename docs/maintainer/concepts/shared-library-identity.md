@@ -4,8 +4,8 @@ An installed shared library is identified by the module directory that holds it 
 fingerprint is the GNU build-id that the linker writes into the file. The `SONAME` of a library is left as the build made it
 and is not part of the identity. This page states the rules, the record that carries the fingerprint, the comparison that
 the loader makes before it starts an IOC, and how to see what the dynamic loader loads.
-[Installed tree and relocation](installed-tree.md) describes the directories, and
-[Installed module loader](installed-module-loader.md) describes the loader that selects the libraries.
+[Installed tree and relocation](../../src/concepts/installed-tree.md) describes the directories, and
+[Installed module loader](../../src/concepts/installed-module-loader.md) describes the loader that selects the libraries.
 
 ## What identifies a library
 
@@ -59,7 +59,7 @@ build-id returns a list of keys, and the key of a library stays its module direc
 ## The record
 
 The build record `cfg/build-record` of a module carries the fingerprint of each installed shared object
-([Loader metadata in each module](installed-tree.md#loader-metadata-in-each-module)):
+([Loader metadata in each module](../../src/concepts/installed-tree.md#loader-metadata-in-each-module)):
 
 ```
 artifact=lib/linux-x86_64/libdevIocStats.so <sha256>
@@ -115,7 +115,7 @@ library of another version that was loaded earlier satisfies the need.
 ## The comparison before a start
 
 `iocsh.bash` compares build-ids before it starts the IOC, at every start whose startup file names a module with a
-directive ([Installed module loader](installed-module-loader.md#checks-before-the-ioc-starts)).
+directive ([Installed module loader](../../src/concepts/installed-module-loader.md#checks-before-the-ioc-starts)).
 
 - The compared files are the libraries that the loader loads with `dlload` and the files of installed modules and of
   `vendor` that its static inspection resolves as their dependencies and as those of `softIocPVX`, each file once.
@@ -172,7 +172,7 @@ status as a start. It therefore serves as a check before a start.
 
 The comparison and the inspection are static. `iocsh.bash -l <startup_file>` sets `LD_DEBUG=libs` for the IOC process,
 and the dynamic loader then reports its own search on the standard error output; each `calling init:` line names the file
-of a loaded library. [Installed module loader](installed-module-loader.md#what-the-dynamic-loader-loads) describes the
+of a loaded library. [Installed module loader](../../src/concepts/installed-module-loader.md#what-the-dynamic-loader-loads) describes the
 output. It shows paths and no build-id, and nothing compares it with the record.
 
 ## Limits

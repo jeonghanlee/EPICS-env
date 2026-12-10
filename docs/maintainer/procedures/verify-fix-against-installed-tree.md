@@ -12,7 +12,7 @@ IOC named `sdemo`.
 ## Prerequisites
 
 - The installed tree `<tree>` holds `base/`, `modules/`, `vendor/`, and
-  `setEpicsEnv.bash`; see [the installed tree](../concepts/installed-tree.md).
+  `setEpicsEnv.bash`; see [the installed tree](../../src/concepts/installed-tree.md).
 - An EPICS-env checkout `<env_checkout>` at the release that `<tree>` was
   built from.
 - The fix as a patch with `a/` and `b/` path prefixes, such as the output of
@@ -34,7 +34,7 @@ IOC named `sdemo`.
 
    `<env_checkout>` is the path of the EPICS-env checkout, and `STREAM` is the
    module key, the `Key` column of
-   [Module pins and dependencies](../reference/module-pins.md#module-repositories-and-pins).
+   [Module pins and dependencies](../../src/reference/module-pins.md#module-repositories-and-pins).
 
 2. Write the configuration of the module in the checkout:
 
@@ -115,7 +115,7 @@ IOC named `sdemo`.
 
    The directory also holds files that no target applies on this platform,
    such as `mca-libnet.p0.patch`, which applies only on macOS.
-   [Upstream patch targets](../reference/make-targets.md#upstream-patch-targets)
+   [Upstream patch targets](../../src/reference/make-targets.md#upstream-patch-targets)
    lists the patch target of each module and the name pattern of each kind
    of patch.
 

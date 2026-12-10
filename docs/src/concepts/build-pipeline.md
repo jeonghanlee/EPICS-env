@@ -23,8 +23,8 @@ the stages in order.
 
 `init` skips a source tree that already exists, so it never replaces a
 checkout that `patch` has changed.
-[Upstream patch carry](upstream-patch-carry.md) explains the patch files, and
-[Module set and dependencies](module-set.md) explains the module site files
+[Upstream patch carry](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/concepts/upstream-patch-carry.md) explains the patch files, and
+[Module set and dependencies](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/concepts/module-set.md) explains the module site files
 that `conf` writes.
 [Installed tree and relocation](installed-tree.md) describes the tree that
 `build`, `install`, and `symlinks` produce.
@@ -102,7 +102,7 @@ carries no meaning.
 
 After the last module builds, `install.modules` runs `make install` in every
 module source tree.
-[Module set and dependencies](module-set.md#build-order-from-declared-dependencies)
+[Module set and dependencies](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/concepts/module-set.md#build-order-from-declared-dependencies)
 describes the `<module>_DEPS` graph.
 
 ## Install and link stages
@@ -144,7 +144,7 @@ after it.
 that audit reads the patched module sources and the `RELEASE.local` files
 that `conf` writes. The installed-tree checks `check.deps` and `check.env`
 need an installed tree, so neither aggregate runs them.
-[Build and install verification gates](verification-gates.md) explains each
+[Build and install verification gates](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/concepts/verification-gates.md) explains each
 check, and
 [Supported platforms and CI](../reference/supported-platforms-and-ci.md)
 lists which workflow runs which aggregate.

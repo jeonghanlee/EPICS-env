@@ -7,7 +7,7 @@ from a directory outside the installed tree, loads the other modules from the
 tree, and starts the IOC through the loader `iocsh.bash`. The module can
 replace an installed module of the same name or be one that the tree does not
 hold.
-[Installed module loader](../concepts/installed-module-loader.md#development-loader-for-outside-modules)
+[Installed module loader](../../src/concepts/installed-module-loader.md#development-loader-for-outside-modules)
 explains what `dev_iocsh.bash` writes and checks, and
 [Run an IOC from installed modules](run-ioc-from-installed-modules.md)
 describes the start with installed modules only. Do not use
@@ -16,10 +16,10 @@ describes the start with installed modules only. Do not use
 ## Prerequisites
 
 - An installed tree built with `make install` and `make symlinks`; see
-  [Build and install the environment](build-and-install.md).
+  [Build and install the environment](../../src/procedures/build-and-install.md).
 - The setup script of that tree sourced in the shell, which puts
   `dev_iocsh.bash` on `PATH`; see
-  [Set up a shell with the environment](set-up-shell.md). Without it, call
+  [Set up a shell with the environment](../../src/procedures/set-up-shell.md). Without it, call
   `<installed_tree>/base/bin/<arch>/dev_iocsh.bash` by its full path with the
   option `-e <installed_tree>`.
 - `readelf` on `PATH`, which the binutils package provides.
@@ -126,7 +126,7 @@ describes the start with installed modules only. Do not use
 
 When `dev_iocsh.bash` refuses the start, it prints the reason and ends with
 exit status 78 before an IOC starts.
-[Installed module loader](../concepts/installed-module-loader.md#development-loader-for-outside-modules)
+[Installed module loader](../../src/concepts/installed-module-loader.md#development-loader-for-outside-modules)
 lists the cases.
 
 ## Verification

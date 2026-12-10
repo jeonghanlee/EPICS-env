@@ -7,9 +7,9 @@ needs. No IOC executable is compiled. The loader resolves each named module
 and its dependencies from metadata that the build wrote into the installed
 tree, checks the files it is about to load, and starts the IOC with a
 generated startup that loads them.
-[Run an IOC from installed modules](../procedures/run-ioc-from-installed-modules.md)
+[Run an IOC from installed modules](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/procedures/run-ioc-from-installed-modules.md)
 describes how to use it, and the
-[Tools and scripts reference](../reference/tools-and-scripts.md#behavior-details-of-the-tools)
+[Tools and scripts reference](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/reference/tools-and-scripts.md#behavior-details-of-the-tools)
 lists the directive forms, the messages, and the exit statuses.
 
 ## Where the loader gets its information
@@ -26,7 +26,7 @@ digest of that file. It also carries `cfg/build-record`, which names the GNU
 build-id of each installed library, and `cfg/build-record.sha256`.
 [Loader metadata in each module](installed-tree.md#loader-metadata-in-each-module)
 describes the files, and
-[Loader entries in CONFIG_MODS_IOCSH](module-set.md#loader-entries-in-config_mods_iocsh)
+[Loader entries in CONFIG_MODS_IOCSH](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/concepts/module-set.md#loader-entries-in-config_mods_iocsh)
 explains how the build chooses the entries and what it rejects.
 
 ## Directives
@@ -155,7 +155,7 @@ A vendor file that no record names is passed, so a tree whose vendor
 libraries were installed without a record keeps starting. The loader reads
 the vendor records only when the inspection resolved a vendor file. Files of
 EPICS base and of the system are not compared.
-[Shared library identity](shared-library-identity.md) describes the record
+[Shared library identity](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/concepts/shared-library-identity.md) describes the record
 and the comparison.
 
 A stop in this section ends `iocsh.bash` with exit status 78 and starts no
@@ -190,7 +190,7 @@ IOC with modules and vendor libraries that are installed in directories
 outside the installed tree, and it changes neither the tree nor the loader:
 it writes a startup file and runs `iocsh.bash` on that file as a separate
 process. No symbolic link is made in or beside the tree.
-[Run an IOC with modules outside the installed tree](../procedures/run-ioc-with-outside-modules.md)
+[Run an IOC with modules outside the installed tree](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/procedures/run-ioc-with-outside-modules.md)
 describes how to use it.
 
 The option `-o <name>=<directory>` names a module from outside the tree, and

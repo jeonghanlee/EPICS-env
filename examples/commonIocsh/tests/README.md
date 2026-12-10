@@ -11,9 +11,9 @@ an IOC inside it, and checks the record list in the recceiver log. It needs `pod
 first run, access to Docker Hub; the verification procedure describes it under "reccaster
 delivery".
 
-- The EPICS-env book page
-  [Run the fragment verification suite](../../../docs/src/procedures/run-fragment-verification-suite.md),
-  published at <https://jeonghanlee.github.io/EPICS-env/>, lists the prerequisites, the environment variables,
+- The repository maintainer guide
+  [Run the fragment verification suite](../../../docs/maintainer/procedures/run-fragment-verification-suite.md)
+  lists the prerequisites, the environment variables,
   and the expected output.
 - Agents follow
   [`docs/procedures/commonIocsh-verification-procedure.md`](../../../docs/procedures/commonIocsh-verification-procedure.md),

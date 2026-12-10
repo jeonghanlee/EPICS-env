@@ -114,7 +114,7 @@ workflow, after the install:
 3. `make check.deps` fails the job on any runpath finding in the installed
    executables and shared libraries.
 
-[Tools and scripts reference](tools-and-scripts.md#programs-in-the-tools-directory)
+[Tools and scripts reference](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/reference/tools-and-scripts.md#programs-in-the-tools-directory)
 lists the exit status of each check.
 
 ## Workflow triggers and path filters

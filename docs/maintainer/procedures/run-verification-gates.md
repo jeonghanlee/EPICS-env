@@ -11,7 +11,7 @@ installed environment script adds no `LD_LIBRARY_PATH` entry under
   `make conf` for the module dependency gate.
 - An installed tree built with `make install` and `make symlinks` for the
   runpath and environment gates; see
-  [Build and install the environment](build-and-install.md).
+  [Build and install the environment](../../src/procedures/build-and-install.md).
 - `readelf` on `PATH` for the runpath gate.
 
 1. To compare each module's declared dependencies with the dependencies found
@@ -181,7 +181,7 @@ installed environment script adds no `LD_LIBRARY_PATH` entry under
   `make` stops at the first gate that fails, so `0` means that all three
   passed.
 
-[Make targets by purpose](../reference/make-targets.md#verification-and-inspection-targets)
+[Make targets by purpose](../../src/reference/make-targets.md#verification-and-inspection-targets)
 lists every verification target, and
-[Variables set on the command line](../reference/configuration-variables.md#variables-set-on-the-command-line)
+[Variables set on the command line](../../src/reference/configuration-variables.md#variables-set-on-the-command-line)
 lists `MODULE`, `FORMAT`, and `PLATFORM`.

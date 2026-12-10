@@ -10,7 +10,7 @@ support module outside the tree, under the log directory, to check the
 development loader `dev_iocsh.bash`. The scripts build nothing for the loader
 itself; they need an installed tree, which this procedure takes from a
 candidate installation.
-[Set up a shell with the environment](set-up-shell.md) describes the loader
+[Set up a shell with the environment](../../src/procedures/set-up-shell.md) describes the loader
 that the suite checks, and the
 [`README.md` of the suite](https://github.com/jeonghanlee/EPICS-env/blob/master/examples/iocsh/tests/README.md)
 lists every script, the expected counts, and the refusal cases.
@@ -18,7 +18,7 @@ lists every script, the expected counts, and the refusal cases.
 ## Prerequisites
 
 - A candidate installation on the selected
-  [supported operating system](../reference/supported-platforms-and-ci.md),
+  [supported operating system](../../src/reference/supported-platforms-and-ci.md),
   built in a clone of EPICS-env that only the suite uses, with a default route
   on the host. The
   suite modifies the tree and its source: it installs second versions of
@@ -56,14 +56,14 @@ lists every script, the expected counts, and the refusal cases.
 ## Steps
 
 1. Build the candidate installation with an install location of its own:
-   follow [Choose the install location and release](choose-install-location.md)
+   follow [Choose the install location and release](../../src/procedures/choose-install-location.md)
    to set `INSTALL_LOCATION` in the clone, then
-   [Build and install the environment](build-and-install.md) through
+   [Build and install the environment](../../src/procedures/build-and-install.md) through
    `make symlinks`, including its steps 1 through 4 for the vendor libraries,
    which the opcua fixture checks. On Rocky Linux the vendor builds use the
    configuration target `conf.rocky8` in place of `conf`, as in
    `make -C ../uldaq-env init conf.rocky8 build install`; the same holds for
-   `open62541-env`, and [Supported platforms and CI](../reference/supported-platforms-and-ci.md)
+   `open62541-env`, and [Supported platforms and CI](../../src/reference/supported-platforms-and-ci.md)
    lists the target and the extra packages of each operating system. The
    workflow of the operating system that you run, such as
    `.github/workflows/debian13.yml` or `rocky8.yml`, runs the same sequence

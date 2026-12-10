@@ -43,8 +43,8 @@ The EPICS-env book is published at
   the build as a task with its verification.
 * [Make targets by purpose](./docs/src/reference/make-targets.md), every make
   target.
-* [Tools and scripts reference](./docs/src/reference/tools-and-scripts.md), the
-  programs in `tools/` and `scripts/`.
+* [Tools and scripts reference](./docs/maintainer/reference/tools-and-scripts.md), the
+  programs in `tools/` and `scripts/` (in the repository maintainer guides).
 
 The procedures that agents follow and the work records live under
 [docs](./docs); see [docs/README.md](./docs/README.md).

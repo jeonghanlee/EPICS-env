@@ -3,7 +3,7 @@
 Start an Experimental Physics and Industrial Control System (EPICS)
 input/output controller (IOC) from the installed `softIocPVX`, with the
 installed modules that its startup file names, and without compiling an IOC
-executable. [Installed module loader](../concepts/installed-module-loader.md)
+executable. [Installed module loader](../../src/concepts/installed-module-loader.md)
 explains how the loader `iocsh.bash` works, and the
 [Tools and scripts reference](../reference/tools-and-scripts.md#behavior-details-of-the-tools)
 lists the directive forms and the messages.
@@ -11,17 +11,17 @@ lists the directive forms and the messages.
 the loader against running IOCs.
 
 For a complete first exercise, follow
-[Run your first IOC with the loader](../tutorial/first-loader-ioc.md):
+[Run your first IOC with the loader](../../src/tutorial/first-loader-ioc.md):
 write a database and `st.cmd`, inspect the startup, and read and write its PV.
-[Run a TCMD simulation with the loader](run-tc32-simulator.md) extends this
+[Run a TCMD simulation with the loader](../../src/procedures/run-tc32-simulator.md) extends this
 to a TCP simulator, temperature updates, and a PVA group.
 
 ## Prerequisites
 
 - An installed tree built with `make install` and `make symlinks`; see
-  [Build and install the environment](build-and-install.md).
+  [Build and install the environment](../../src/procedures/build-and-install.md).
 - The setup script of that tree sourced in the shell, which puts `iocsh.bash`
-  on `PATH`; see [Set up a shell with the environment](set-up-shell.md).
+  on `PATH`; see [Set up a shell with the environment](../../src/procedures/set-up-shell.md).
   Without it, call `<installed_tree>/base/bin/<arch>/iocsh.bash` by its full
   path with the option `-e <installed_tree>`.
 - `readelf` on `PATH`, which the binutils package provides. The loader
@@ -72,7 +72,7 @@ to a TCP simulator, temperature updates, and a PVA group.
 
    The loader prints how the files reach the IOC, the IOC reports its
    startup, and the IOC shell prompt appears. Type `exit` to leave. Step 5 of
-   [Set up a shell with the environment](set-up-shell.md) shows this output
+   [Set up a shell with the environment](../../src/procedures/set-up-shell.md) shows this output
    for the minimal example of the repository. The option `-e <installed_tree>`
    sources the setup script of that tree for this start, which is the way to
    run `iocsh.bash` by its full path from a shell that has not sourced it,
@@ -127,7 +127,7 @@ to a TCP simulator, temperature updates, and a PVA group.
    | Fixture | Application | Modules named | Needs |
    | --- | --- | --- | --- |
    | `examples/iocsh/st.cmd` | None; host and process statistics | `linStat` | Nothing else |
-   | [tc32sim](run-tc32-simulator.md) | <https://github.com/jeonghanlee/tc32sim> | `StreamDevice`, `linStat`, `retools`, `autosave`, `caPutLog` | The application's simulator and `iocLogServer` |
+   | [tc32sim](../../src/procedures/run-tc32-simulator.md) | <https://github.com/jeonghanlee/tc32sim> | `StreamDevice`, `linStat`, `retools`, `autosave`, `caPutLog` | The application's simulator and `iocLogServer` |
    | [`EPICS-IOC-Demo`](https://github.com/jeonghanlee/EPICS-env/blob/master/examples/iocsh/EPICS-IOC-Demo/README.md) | <https://github.com/jeonghanlee/EPICS-IOC-Demo> | `StreamDevice` | The application's simulator |
    | [`opcua-IOC-demo`](https://github.com/jeonghanlee/EPICS-env/blob/master/examples/iocsh/opcua-IOC-demo/README.md) | <https://github.com/jeonghanlee/opcua-server-sim> | `opcua` | The simulator server, which the fixture builds with open62541 |
 
@@ -169,8 +169,8 @@ file, and `<found>` and `<recorded>` are build-ids.
 | `Module <name> <version> has no build record` or `has no build record digest` | `cfg/build-record` or `cfg/build-record.sha256` is missing | Build the module again with `make build.<module>` |
 | `Build record of <name> <version> was changed after it was written` | `cfg/build-record` differs from its digest: it was edited | Build the module again with `make build.<module>`; do not edit the file |
 | `Unsupported build record format`, `Build record of <name> <version> claims format 1 beside a digest file`, `Unknown build record key in`, `Malformed build record line in`, `Malformed build-id entry in`, `Build record <path> names module`, `Build record <path> records version` | `cfg/build-record` is damaged, or was written by a newer tool than this loader | Use the loader and the tree of the same distribution, or build the module again |
-| `ERROR: <n> of <m> vendor libraries differ from their vendor record`, then `ERROR: vendor <path> build-id <found> recorded <recorded>` | A vendor library that a loaded module needs is another build than the one that its wrapper recorded at its install | Restore the vendor library from the distribution that the tree came from, or install it again as in steps 1, 3 and 4 of [Build and install the environment](build-and-install.md), in one shell from the top of the EPICS-env clone |
-| `Vendor record was changed after it was written`, `Vendor record has no digest`, `Unsupported vendor record format`, `Unknown vendor record key in`, `Malformed vendor record line in`, `Vendor record <record> names <path> twice`, `Vendor records <record> and <record> both name` | A file `vendor/cfg/<library>/build-record` was edited, is damaged, or has a format that this loader does not read | Restore the file from the distribution that the tree came from, or install that vendor library again as in steps 1, 3 and 4 of [Build and install the environment](build-and-install.md), in one shell from the top of the EPICS-env clone; do not edit the file |
+| `ERROR: <n> of <m> vendor libraries differ from their vendor record`, then `ERROR: vendor <path> build-id <found> recorded <recorded>` | A vendor library that a loaded module needs is another build than the one that its wrapper recorded at its install | Restore the vendor library from the distribution that the tree came from, or install it again as in steps 1, 3 and 4 of [Build and install the environment](../../src/procedures/build-and-install.md), in one shell from the top of the EPICS-env clone |
+| `Vendor record was changed after it was written`, `Vendor record has no digest`, `Unsupported vendor record format`, `Unknown vendor record key in`, `Malformed vendor record line in`, `Vendor record <record> names <path> twice`, `Vendor records <record> and <record> both name` | A file `vendor/cfg/<library>/build-record` was edited, is damaged, or has a format that this loader does not read | Restore the file from the distribution that the tree came from, or install that vendor library again as in steps 1, 3 and 4 of [Build and install the environment](../../src/procedures/build-and-install.md), in one shell from the top of the EPICS-env clone; do not edit the file |
 | `DBD of <name> <version> is missing` | A file that the metadata lists is absent | Install the module again with `make build.<module>` |
 | `iocsh_elf.bash: Cannot read object`, then `ELF inspection could not run` | A library that the metadata lists is absent | Install the module again with `make build.<module>` |
 | `iocsh_elf.bash: Not a readable ELF object`, then `ELF inspection could not run` | A library file is not an ELF file | Install the module again with `make build.<module>` |

@@ -6,13 +6,13 @@ controllers (IOCs). The suite has two parts in `examples/commonIocsh`:
 `verify_caputlog.pl` checks `caPutLog.iocsh` through an IOC that the installed
 `iocsh.bash` starts, and the scripts in `tests/` check every fragment through an external test IOC
 named tc32sim.
-[Common iocsh fragments](../concepts/common-iocsh-fragments.md) explains
+[Common iocsh fragments](../../src/concepts/common-iocsh-fragments.md) explains
 what each fragment does.
 
 ## Prerequisites
 
 - An installed tree built with `make install`; see
-  [Build and install the environment](build-and-install.md).
+  [Build and install the environment](../../src/procedures/build-and-install.md).
 - An EPICS-env clone, which holds the verifiers and the IOC startup file in
   `examples/commonIocsh`. No IOC has to be built.
 - Perl on `PATH`.

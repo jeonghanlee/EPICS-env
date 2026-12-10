@@ -168,5 +168,5 @@ loader's static inspection succeeded.
 
 Continue with [Run a TCMD simulation with the loader](../procedures/run-tc32-simulator.md)
 for a TCP device simulator, 32 temperature channels, and a PVAccess group.
-[Run an IOC from installed modules](../procedures/run-ioc-from-installed-modules.md)
+[Run an IOC from installed modules](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/procedures/run-ioc-from-installed-modules.md)
 explains other applications and loader refusal messages.

@@ -12,13 +12,13 @@ of `caPutLog`, which `configure/RELEASE` holds at `tags/R4.2`, to the commit
 ## Prerequisites
 
 - EPICS base is installed at the install location; see
-  [Build and install the environment](build-and-install.md).
+  [Build and install the environment](../../src/procedures/build-and-install.md).
 - `make init` and `make conf` have run in the checkout, so the source trees
   of the module's dependencies exist, and `make conf` has written
   `RELEASE.local` at the top of the checkout. That file differs from
   `configure/RELEASE.local`, which step 2 edits.
 - The module key, the module name, and the current pin of an existing module
-  are listed in [Module pins and dependencies](../reference/module-pins.md#module-repositories-and-pins).
+  are listed in [Module pins and dependencies](../../src/reference/module-pins.md#module-repositories-and-pins).
 
 1. Optional: To list the modules whose pin differs from the latest upstream
    tag or commit, survey the pins without changing any file:
@@ -269,7 +269,7 @@ of `caPutLog`, which `configure/RELEASE` holds at `tags/R4.2`, to the commit
 
     The configuration target is `conf.` followed by the source directory
     name, such as `conf.sequencer` for `sequencer`; see
-    [Source configuration targets](../reference/make-targets.md#source-configuration-targets).
+    [Source configuration targets](../../src/reference/make-targets.md#source-configuration-targets).
 
 12. Check the declared dependencies against the module source:
 
@@ -309,7 +309,7 @@ of `caPutLog`, which `configure/RELEASE` holds at `tags/R4.2`, to the commit
 15. If other modules list `build.<module>` in their `_DEPS`, reconfigure and
     rebuild them, because their configuration names the install directory
     of the pin they were built with; see
-    [Build and install the environment](build-and-install.md). Until such a
+    [Build and install the environment](../../src/procedures/build-and-install.md). Until such a
     module is rebuilt, its loader metadata records the replaced pin, so
     `iocsh.bash` loads it with the replaced version of this module, and
     `make install.<module>` for it stops with

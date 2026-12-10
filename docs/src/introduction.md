@@ -16,6 +16,27 @@ result. The three verification gates are make targets as well:
 `check.deps` and `check.env` check the library search paths and the
 environment script after the install.
 
+## Scope
+
+This book covers the EPICS-env architecture, concepts, source build and
+installation procedures, introductory examples, and core references.
+
+**Out of scope:**
+
+- Prebuilt binary distributions: install a prebuilt tree from
+  [EPICS-env-distribution](https://github.com/jeonghanlee/EPICS-env-distribution).
+- EPICS environment usage and hands-on training: follow
+  [epics-trainings](https://github.com/jeonghanlee/epics-trainings).
+- Repository maintenance, IOC operations, downstream patch carry, and
+  verification suites: read the repository guides under
+  [docs/maintainer](https://github.com/jeonghanlee/EPICS-env/tree/master/docs/maintainer)
+  and the workflow procedures under
+  [docs/procedures](https://github.com/jeonghanlee/EPICS-env/tree/master/docs/procedures).
+- Cross-building EPICS base and modules for a Libera target: see
+  `scripts/build_base_libera.bash`, `scripts/build_modules_libera.bash`, the
+  `conf.modules.libera` target, and
+  `configure/os/CONFIG_SITE.linux-x86_64.linux-arm`.
+
 ## Supported operating systems
 
 The environment builds on six Linux OSs, each with one continuous integration
@@ -36,22 +57,14 @@ The pages follow the order in which you meet the system:
   takes you from a fresh clone to a running IOC.
 - If the environment is already installed,
   [Run your first IOC with the loader](tutorial/first-loader-ioc.md) starts
-  with a small database and PV read/write exercise.
+  with a small database and PV read/write exercise, and
   [Run a TCMD simulation with the loader](procedures/run-tc32-simulator.md)
   adds a TCP device simulator and a PVA group.
-- The concept pages explain how the build pipeline, the module set, the
-  installed tree, the installed module loader, the verification gates, the
-  patch carry, and the iocsh fragments work.
-- The procedure pages each complete one task, such as a module bump or an
-  upstream fix carry.
-- The reference pages list exact values: make targets, variables, module
-  pins, fragment macros, tools, and platforms.
+- The concept pages explain how the build pipeline, the installed tree, the
+  installed module loader, and the common iocsh fragments work.
+- The procedure pages cover setting the install location, building and
+  installing the environment, setting up a shell, and uninstalling.
+- The reference pages list make targets, configuration variables, module pins,
+  and supported platforms.
 - The [glossary of EPICS-env terms](glossary.md) defines each term the pages
   use.
-
-## Topics outside this book
-
-The cross build of EPICS base and modules for a Libera target is outside this
-book. It consists of `scripts/build_base_libera.bash`,
-`scripts/build_modules_libera.bash`, the `conf.modules.libera` target, and
-`configure/os/CONFIG_SITE.linux-x86_64.linux-arm`.

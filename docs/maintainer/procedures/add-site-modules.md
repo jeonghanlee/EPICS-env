@@ -19,7 +19,7 @@ convention below before running its make targets.
 ## Prerequisites
 
 - An installed EPICS-env tree; see
-  [Build and install the environment](build-and-install.md). `<tree>` is its
+  [Build and install the environment](../../src/procedures/build-and-install.md). `<tree>` is its
   path, `<install_location>/<release>/<os_id>-<os_version>/<base_version>`,
   the directory that holds `base`, `modules`, and `setEpicsEnv.bash`.
   Resolve its path in the EPICS-env checkout after installation:
@@ -36,7 +36,7 @@ convention below before running its make targets.
 - `python3` and `readelf` on `PATH`.
 - For the IOC check of the Verification section, the setup script of the
   tree sourced in the shell, which puts `iocsh.bash` on `PATH`; see
-  [Set up a shell with the environment](set-up-shell.md).
+  [Set up a shell with the environment](../../src/procedures/set-up-shell.md).
 
 1. If the site checkout is absent on this machine, clone it; otherwise enter
    the matching checkout prepared earlier:
@@ -146,7 +146,7 @@ convention below before running its make targets.
 
    Each module installs into `<tree>/modules/<module>-<version>` as it builds,
    and the build writes the loader metadata `cfg/iocsh.conf` of the module;
-   see [Installed module loader](../concepts/installed-module-loader.md).
+   see [Installed module loader](../../src/concepts/installed-module-loader.md).
    `make install` repeats the install step of each module and exits 0, so
    that the sequence is that of the EPICS-env build.
 

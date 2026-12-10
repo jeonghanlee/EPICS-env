@@ -8,7 +8,7 @@ comes from, `configure/CONFIG_MODS_TYPES` declares each configuration type, and
 `configure/CONFIG_MODS_DEPS` records its build dependencies and optional
 configuration settings, and `configure/CONFIG_MODS_IOCSH` names the files
 that the `iocsh.bash` loader loads for it.
-[Module pins and dependencies](../reference/module-pins.md) lists the values
+[Module pins and dependencies](../../src/reference/module-pins.md) lists the values
 for every module, and
 [Add or bump a module](../procedures/add-or-bump-module.md) changes them.
 
@@ -27,7 +27,7 @@ The set holds every key whose `SRC_NAME_<MODULE_KEY>` variable a file
 defines; `SRC_NAME_BASE` names EPICS base and stays outside the set. A
 `SRC_NAME_<MODULE_KEY>` value from the environment or the make command line
 does not add a module. A `RELEASE.local` file can override a triple;
-[Configuration variables and override files](../reference/configuration-variables.md#override-files-and-read-order)
+[Configuration variables and override files](../../src/reference/configuration-variables.md#override-files-and-read-order)
 gives the read order.
 
 From the triple, make derives three names for each module:
@@ -112,9 +112,9 @@ asyn_DEPS:=null.base build.sequencer build.sscan build.calc
 
 Make turns each `<module>_DEPS` value into the prerequisites of
 `build.<module>`, which gives the dependency order of
-[the build stage](build-pipeline.md#module-builds-in-dependency-order).
+[the build stage](../../src/concepts/build-pipeline.md#module-builds-in-dependency-order).
 The `Depends on` column of
-[Module repositories and pins](../reference/module-pins.md#module-repositories-and-pins)
+[Module repositories and pins](../../src/reference/module-pins.md#module-repositories-and-pins)
 shows the same graph.
 
 `<module>_DEPS` is also the declared dependency list that `check.module-deps`
@@ -204,7 +204,7 @@ That runtime macro is separate from QPC's inherited, unversioned build setting.
 
 The `iocsh.bash` loader loads a module from its installed metadata,
 `cfg/iocsh.conf`, described in
-[Loader metadata in each module](installed-tree.md#loader-metadata-in-each-module).
+[Loader metadata in each module](../../src/concepts/installed-tree.md#loader-metadata-in-each-module).
 `tools/iocsh_metadata.bash` writes that file when the module is built or
 installed. It takes every dependency that `<module>_DEPS` declares, each
 with its pinned version, and writes them sorted by name. The loader loads
@@ -300,7 +300,7 @@ make build.measComp
 does not make the EPICS build link the library again; without it
 `build.<module>` stops with the same message. The `conf` target of every
 module is `conf.` followed by its source directory name; see
-[Source configuration targets](../reference/make-targets.md#source-configuration-targets). The message also prints the
+[Source configuration targets](../../src/reference/make-targets.md#source-configuration-targets). The message also prints the
 command that lists every undefined symbol.
 
 ## Sequencer installed as seq

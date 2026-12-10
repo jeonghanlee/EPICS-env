@@ -4,11 +4,11 @@ The common iocsh fragments are shell script files that set up site services
 in an Experimental Physics and Industrial Control System (EPICS)
 input/output controller (IOC). Each fragment takes its settings as macros,
 so every IOC loads the same file with its own values.
-[Load common iocsh fragments in an IOC](../procedures/load-common-iocsh-fragments.md)
+[Load common iocsh fragments in an IOC](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/procedures/load-common-iocsh-fragments.md)
 uses them,
-[Common iocsh fragment macros](../reference/common-iocsh-fragment-macros.md)
+[Common iocsh fragment macros](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/reference/common-iocsh-fragment-macros.md)
 lists every macro, and
-[Run the fragment verification suite](../procedures/run-fragment-verification-suite.md)
+[Run the fragment verification suite](https://github.com/jeonghanlee/EPICS-env/blob/master/docs/maintainer/procedures/run-fragment-verification-suite.md)
 checks them against running IOCs.
 
 ## Fragment files and their services
