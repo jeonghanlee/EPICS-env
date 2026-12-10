@@ -79,9 +79,12 @@ those patches.
 
 `check.deps` inspects the Executable and Linkable Format (ELF) files of the
 installed tree with `readelf -d`. It scans the executables under
-`base/bin/linux-x86_64` and `modules/*/bin/linux-x86_64`, and the shared
-libraries under `base/lib/linux-x86_64`, each module's `lib/linux-x86_64`,
-and `vendor/lib`.
+`base/bin/<host_arch>` and `modules/*/bin/<host_arch>`, and the shared
+libraries under `base/lib/<host_arch>`, each module's `lib/<host_arch>`,
+and `vendor/lib`. `<host_arch>` is `EPICS_HOST_ARCH` when it is set,
+otherwise the output of `base/lib/perl/EpicsHostArch.pl` of the installed
+tree. The check stops with exit status 2 when `base/bin/<host_arch>` or
+`base/lib/<host_arch>` does not exist.
 
 Executable paths are resolved to canonical paths before analysis. A versioned
 module directory and its unversioned link therefore contribute each executable

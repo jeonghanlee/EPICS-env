@@ -40,8 +40,8 @@ conf.base.site:
 # '=' after CONFIG_SITE.local; the flag must go in the host+target site file, which
 # base loads after gnuCommon. Each line self-guards on its own variable name so a
 # partial write self-heals on the next conf.
-	$(QUIET)grep -q '^SHRLIB_LDFLAGS.*enable-new-dtags' $(CONF_PATH_BASE)/os/CONFIG_SITE.linux-x86_64.linux-x86_64 || echo "SHRLIB_LDFLAGS += -Wl,--enable-new-dtags" >> $(CONF_PATH_BASE)/os/CONFIG_SITE.linux-x86_64.linux-x86_64
-	$(QUIET)grep -q '^LOADABLE_SHRLIB_LDFLAGS.*enable-new-dtags' $(CONF_PATH_BASE)/os/CONFIG_SITE.linux-x86_64.linux-x86_64 || echo "LOADABLE_SHRLIB_LDFLAGS += -Wl,--enable-new-dtags" >> $(CONF_PATH_BASE)/os/CONFIG_SITE.linux-x86_64.linux-x86_64
+	$(QUIET)grep -q '^SHRLIB_LDFLAGS.*enable-new-dtags' $(HOST_SITE_BASE) || echo "SHRLIB_LDFLAGS += -Wl,--enable-new-dtags" >> $(HOST_SITE_BASE)
+	$(QUIET)grep -q '^LOADABLE_SHRLIB_LDFLAGS.*enable-new-dtags' $(HOST_SITE_BASE) || echo "LOADABLE_SHRLIB_LDFLAGS += -Wl,--enable-new-dtags" >> $(HOST_SITE_BASE)
 # Override base default PYTHON = python; distributions since RHEL 8
 # and Debian 12 ship only python3 with no python symlink.
 	$(QUIET)echo "PYTHON = python3"                                              >> $(CONF_PATH_BASE)/CONFIG_SITE.local

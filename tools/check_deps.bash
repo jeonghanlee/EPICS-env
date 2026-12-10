@@ -50,9 +50,6 @@ declare -i so_abspath_count=0
 declare -i so_lostrunpath_count=0
 declare -A tree_libnames
 
-BIN_FOLDER="bin/linux-x86_64"
-SO_FOLDER="lib/linux-x86_64"
-
 while [[ "$1" =~ ^- ]]; do
   case $1 in
     -v | --verbose ) VERBOSE="YES" ;;
@@ -93,6 +90,18 @@ BASE_TARGET=${TARGET}/base
 MODS_TARGET=${TARGET}/modules
 VEND_TARGET=${TARGET}/vendor
 
+## Host architecture of the installed tree: EPICS_HOST_ARCH when set, otherwise
+## the value the tree's Base reports, as Base's configure/CONFIG resolves it.
+HOST_ARCH="${EPICS_HOST_ARCH:-}"
+if [[ -z "$HOST_ARCH" ]]; then
+    if ! HOST_ARCH=$(perl "${BASE_TARGET}/lib/perl/EpicsHostArch.pl") || [[ -z "$HOST_ARCH" ]]; then
+        printf '>> ERROR: cannot resolve the host architecture of %s; set EPICS_HOST_ARCH.\n' "$BASE_TARGET" >&2
+        exit 2
+    fi
+fi
+BIN_FOLDER="bin/${HOST_ARCH}"
+SO_FOLDER="lib/${HOST_ARCH}"
+
 if [[ "$VERBOSE" == "YES" ]]; then
     printf "%s\n" "${BASE_TARGET}"
     printf "%s\n" "${MODS_TARGET}"
@@ -119,7 +128,10 @@ VEND_SO_PATH=${VEND_TARGET}/lib
 if [ -d "$BASE_BIN_PATH" ]; then
     mapfile -t bin_files < <(find "${BASE_BIN_PATH}" -type f -print0 |xargs -0 --no-run-if-empty grep -IL .)
 else
-    echo ">> Directory '$BASE_BIN_PATH' does not exist."
+    ## Without the Base folder of the host architecture nothing is checked;
+    ## stop instead of reporting a clean tree.
+    printf ">> ERROR: Directory '%s' does not exist.\n" "$BASE_BIN_PATH" >&2
+    exit 2
 fi
 ## MODULES : exec files, exclude symlinks
 for path in "${MODS_BIN_PATHS[@]}"; do
@@ -148,7 +160,8 @@ bin_files=( "${canonical_bin_files[@]}" )
 if [ -d "$BASE_SO_PATH" ]; then
     mapfile -t so_files  < <(find -P "${BASE_SO_PATH}" -type f -name "*.so*")
 else
-    echo ">> Directory '$BASE_SO_PATH' does not exist."
+    printf ">> ERROR: Directory '%s' does not exist.\n" "$BASE_SO_PATH" >&2
+    exit 2
 fi
 ## MODULES : so files
 for path in "${MODS_SO_PATHS[@]}"; do

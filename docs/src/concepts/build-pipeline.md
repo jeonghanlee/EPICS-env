@@ -58,8 +58,9 @@ later `make conf` or `make build` replaces the earlier content. Some targets
 change files in other ways:
 
 - `conf.base.site` adds its two lines to the EPICS base file
-  `configure/os/CONFIG_SITE.linux-x86_64.linux-x86_64` only when each line is
-  absent.
+  `configure/os/CONFIG_SITE.<host_arch>.<host_arch>` only when each line is
+  absent. `<host_arch>` is the host architecture: `EPICS_HOST_ARCH` when set,
+  otherwise the output of `src/tools/EpicsHostArch.pl` of EPICS base.
 - `conf.calc`, `conf.lua`, and `conf.StreamDevice` edit module files in place
   with `sed`, and `conf.StreamDevice` and `conf.pmac` remove module files.
 - The `conf.gz.*` targets append compression flags to files that other

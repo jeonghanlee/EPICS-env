@@ -55,8 +55,9 @@ checkout.
 
    In `epics-base-src`, the command lists only the files that `make conf`
    writes: `configure/CONFIG_SITE_ENV`, and
-   `configure/os/CONFIG_SITE.linux-x86_64.linux-x86_64` when the two linker
-   lines were added to it. In `pvxs-src`, the command prints nothing.
+   `configure/os/CONFIG_SITE.<host_arch>.<host_arch>` (`linux-x86_64` on an
+   x86_64 host) when the two linker lines were added to it. In `pvxs-src`,
+   the command prints nothing.
 
 4. Update the clone with the upstream commits:
 

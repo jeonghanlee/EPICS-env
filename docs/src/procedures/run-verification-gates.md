@@ -112,8 +112,11 @@ installed environment script adds no `LD_LIBRARY_PATH` entry under
    caller to set `INSTALL_LOCATION_EPICS` or pass a valid `<installed_tree>`.
 
    The gate reads the dynamic section of the executables in
-   `bin/linux-x86_64` and the shared libraries in `lib/linux-x86_64` of base
-   and every module, and of the shared libraries in `vendor/lib`. Each row
+   `bin/<host_arch>` and the shared libraries in `lib/<host_arch>` of base
+   and every module, and of the shared libraries in `vendor/lib`.
+   `<host_arch>` is `EPICS_HOST_ARCH` when it is set, otherwise the output of
+   `base/lib/perl/EpicsHostArch.pl` of the installed tree; a missing
+   `base/bin/<host_arch>` or `base/lib/<host_arch>` exits 2. Each row
    counts one defect:
 
    - `RPATH`: the file carries a run-time search path (`RPATH`), which the

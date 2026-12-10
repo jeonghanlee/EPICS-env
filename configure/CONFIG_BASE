@@ -1,6 +1,13 @@
 
 CONF_PATH_BASE:=$(TOP)/$(SRC_PATH_BASE)/configure
 
+# Host architecture that Base builds for: EPICS_HOST_ARCH when set, otherwise
+# the value the Base source reports, as Base's configure/CONFIG resolves it.
+# Empty while the Base source is absent, so listings before init stay quiet.
+EPICS_HOST_ARCH_PL_BASE=$(wildcard $(TOP)/$(SRC_PATH_BASE)/src/tools/EpicsHostArch.pl)
+HOST_ARCH_BASE=$(if $(EPICS_HOST_ARCH),$(EPICS_HOST_ARCH),$(if $(EPICS_HOST_ARCH_PL_BASE),$(shell perl $(EPICS_HOST_ARCH_PL_BASE))))
+HOST_SITE_BASE=$(CONF_PATH_BASE)/os/CONFIG_SITE.$(HOST_ARCH_BASE).$(HOST_ARCH_BASE)
+
 CROSS_COMPILER_TARGET_ARCHS?=
 CROSS_COMPILER_HOST_ARCHS?=
 

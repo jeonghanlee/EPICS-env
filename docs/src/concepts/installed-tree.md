@@ -258,7 +258,7 @@ option to every kind of link:
 | Where the configuration sets it | Variable | Links |
 | --- | --- | --- |
 | EPICS base `configure/CONFIG_SITE.local` | `PROD_LDFLAGS_DEFAULT` | Executables of EPICS base and of every module, because EPICS base installs this file and its `configure/CONFIG_SITE` reads it |
-| EPICS base `configure/os/CONFIG_SITE.linux-x86_64.linux-x86_64` | `SHRLIB_LDFLAGS`, `LOADABLE_SHRLIB_LDFLAGS` | Shared libraries of EPICS base and of every module, because EPICS base installs this file |
+| EPICS base `configure/os/CONFIG_SITE.<host_arch>.<host_arch>`, where `<host_arch>` is the host architecture (`linux-x86_64` on an x86_64 host) | `SHRLIB_LDFLAGS`, `LOADABLE_SHRLIB_LDFLAGS` | Shared libraries of EPICS base and of every module, because EPICS base installs this file |
 | `CONFIG_SITE.local` at the repository top | `PROD_LDFLAGS` | Executables of the modules that read this file |
 
 The EPICS base `configure/CONFIG_SITE.local` also adds

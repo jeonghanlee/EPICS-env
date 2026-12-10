@@ -77,7 +77,7 @@ platform-inactive targets succeed without changes.
 | Target | Effect |
 | --- | --- |
 | `conf.base` | `conf.base.site` and `conf.base.env` |
-| `conf.base.site` | Removes `epics-base-src/configure/CONFIG_SITE_ENV`, which `conf.base.env` writes again, adds two linker lines to `configure/os/CONFIG_SITE.linux-x86_64.linux-x86_64` when absent, and writes `epics-base-src/configure/CONFIG_SITE.local`: install location, linking with a run-time library search path (RUNPATH) relative to `$ORIGIN`, site version, and `PYTHON = python3` |
+| `conf.base.site` | Removes `epics-base-src/configure/CONFIG_SITE_ENV`, which `conf.base.env` writes again, adds two linker lines to `configure/os/CONFIG_SITE.<host_arch>.<host_arch>` when absent, where `<host_arch>` is `EPICS_HOST_ARCH` when set, otherwise the output of `epics-base-src/src/tools/EpicsHostArch.pl`, and writes `epics-base-src/configure/CONFIG_SITE.local`: install location, linking with a run-time library search path (RUNPATH) relative to `$ORIGIN`, site version, and `PYTHON = python3` |
 | `conf.base.env` | Writes `epics-base-src/configure/CONFIG_SITE_ENV`: time zone, Network Time Protocol (NTP) server, iocsh prompt and history, and input/output controller (IOC) log settings |
 | `conf.modules` | `conf.release.modules`, `conf.modules.zero`, and `conf.modules.one` |
 | `conf.release.modules` | Writes the `RELEASE.local` and `CONFIG_SITE.local` files that every module reads from the repository top |
