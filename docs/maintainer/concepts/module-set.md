@@ -286,8 +286,9 @@ EPICS build has already installed the new files. `iocsh.bash` refuses the
 module and `symlink.<module>` does not publish it until a later build
 succeeds. The failure message states this and names the `build.<module>`
 target to run again. For an undefined symbol, name the missing library in
-the `conf` rule of the module in `configure/RULES_MODS_CONFIG`, as
-`conf.measComp` does with `measComp_LIBS_Linux += uldaq`. Then run three
+the `conf` rule of the module in `configure/RULES_MODS_CONFIG`, as a line
+`<library>_LIBS_Linux += <name>` that the rule writes into the
+`CONFIG_SITE.local` of the module. Then run three
 targets in this order, shown for measComp:
 
 ```bash

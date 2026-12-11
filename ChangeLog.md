@@ -1,6 +1,7 @@
 
 ### Unreleased
 
+* Update measComp to `c5f4c30`, which fills the records processed once at the IOC start when the TC32 first connects, shows an alarm on the bank settings until the unit reports them, links the support library to ULDAQ itself, and takes the start values of the thermocouple type and open detection from the database (the shipped template gives type J with the detection disabled); `conf.measComp` no longer adds the ULDAQ link line, and the reconnection check of `tools/module-check` runs the nine new cases of the fork
 * Update measComp to `f95e8a3`, which sends the saved thermocouple type again after a sensor write, processes the type and open detection records again when the TC32 connects through the new template `measCompTemperatureInReconnect.template`, and reads the E-TC channels in one request; add the eight new cases of the fork to the reconnection check of `tools/module-check`
 * Add `dev_iocsh.bash`, a front end of `iocsh.bash` that starts an IOC with modules and vendor libraries built outside the installed tree; it writes the startup for the outside modules and the installed modules that depend on them, checks their symbols, build files, and build-ids, and refuses an unusable start with status 78; `install.iocsh` installs it (#143)
 

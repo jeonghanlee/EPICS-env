@@ -94,6 +94,15 @@ readonly -a cases=(
     "etc-reapply-offline|120s|temperature|"
     "etc-calibration|120s|temperature|"
     "etc-calibration-cycle|120s|temperature|"
+    "temperature-cold-start-reapply|150s|temperature|"
+    "temperature-cold-start-values|150s|temperature|"
+    "temperature-cold-start-online|150s|temperature|"
+    "temperature-first-start-on|120s|temperature|"
+    "temperature-first-start-on-reapply|120s|temperature|"
+    "temperature-first-start-off-reapply|120s|temperature|"
+    "temperature-first-start-default|120s|temperature|"
+    "temperature-calibration-reported|100s|temperature|"
+    "etc-calibration-reported|100s|temperature|"
 )
 readonly attempts=3
 readonly exit_loop_case=endpoint-same-ip
