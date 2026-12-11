@@ -1,5 +1,5 @@
 ---
-name: macOS EPICS Base
+name: macOS installed IOC
 
 on:
   push:
@@ -9,7 +9,11 @@ on:
       - '.github/workflows/macos-base.yml'
       - 'configure/**'
       - 'patch/**'
-      - 'scripts/setEpicsEnv.bash'
+      - 'scripts/**'
+      - 'tools/**'
+      - 'examples/iocsh/**'
+      - 'site-template/**'
+      - 'docs/src/tutorial/first-loader-ioc.md'
       - 'Makefile'
   workflow_dispatch:
 
@@ -17,31 +21,34 @@ permissions:
   contents: read
 
 jobs:
-  base:
+  installed-ioc:
     runs-on: macos-15
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
-      - name: Select GNU Make and GNU patch
+      - name: Prepare the pinned Darwin sources
         run: |
-          brew install make gpatch
-          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix gpatch)/libexec/gnubin" >> "$GITHUB_PATH"
-      - name: Build and install EPICS Base
+          printf 'INSTALL_LOCATION:=%s/install\n' "$RUNNER_TEMP" > configure/CONFIG_SITE.local
+          bash scripts/install-macos.bash prepare
+      - name: Install Base and Darwin modules
         run: |
-          make init.base
-          make patch.base.pr.apply
-          make conf.base
-          make build.base
-          make install.base
-      - name: Start the installed IOC
-        shell: bash
+          bash scripts/install-macos.bash install
+          tree=$("$(brew --prefix make)/libexec/gnubin/make" -s print-INSTALL_LOCATION_EPICS)
+          echo "IOCSH_TEST_TREE=$tree" >> "$GITHUB_ENV"
+          echo "IOCSH_TEST_REPO=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          echo "IOCSH_TEST_OUT=$RUNNER_TEMP/loader-logs" >> "$GITHUB_ENV"
+      - name: Run installed loader and simulator tests
+        run: bash examples/iocsh/tests/run_all.bash
+      - name: Move the installation and acquire a frame over Channel Access
         run: |
-          tree=$(make -s print-INSTALL_LOCATION_EPICS)
-          source "$tree/setEpicsEnv.bash" disable
-          test "$(command -v softIoc)" = "$EPICS_BASE/bin/$EPICS_HOST_ARCH/softIoc"
-          cd "$RUNNER_TEMP"
-          echo 'record(ai, "MACOS:TEST") {}' > test.db
-          printf 'dbl\nexit\n' | softIoc -d test.db > ioc.log 2>&1 || { cat ioc.log; exit 1; }
-          cat ioc.log
-          grep -F 'iocRun: All initialization complete' ioc.log
-          grep -Fx 'MACOS:TEST' ioc.log
+          moved="$RUNNER_TEMP/relocated tree"
+          mv "$IOCSH_TEST_TREE" "$moved"
+          bash scripts/install-macos.bash verify "$moved"
+          IOCSH_TEST_TREE="$moved" IOCSH_TEST_OUT="$RUNNER_TEMP/moved-logs" \
+            bash examples/iocsh/tests/run_all.bash verify_elf_inspection
+      - name: Print failed loader checks
+        if: failure()
+        run: |
+          if [[ -d "$IOCSH_TEST_OUT" ]]; then
+            grep -nE 'FAIL|failed|refused|timed out' "$IOCSH_TEST_OUT"/*.log || true
+          fi

@@ -12,16 +12,17 @@ REVERT_PATCH = bash "$(TOP)/tools/revert_patch.bash"
 # base bump (the glob finds nothing at the new version), forcing the
 # base-bump re-examination. `|| exit 1` fails the target on any mid-stack
 # miss instead of masking it behind a later success.
+base_patches = $(sort $(wildcard $(TOP)/patch/$(SRC_VER_BASE)-*.p0.patch) $(if $(filter Darwin,$(UNAME_S)),$(wildcard $(TOP)/patch/darwin/$(SRC_VER_BASE)-*.p0.patch)))
 define base_pr_patch_src
-@for i in $(sort $(wildcard $(TOP)/patch/$(SRC_VER_BASE)-*.p0.patch)); do\
+@for i in $(base_patches); do\
 	printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_BASE)" "$$i";\
 	patch -d $(SRC_PATH_BASE) --ignore-whitespace -p0 < $$i || exit 1;\
 done
 endef
 
 define base_pr_revert_patch_src
-@for i in $$(printf '%s\n' $(sort $(wildcard $(TOP)/patch/$(SRC_VER_BASE)-*.p0.patch)) | sort -r); do\
-	$(REVERT_PATCH) --prerequisites "$(SRC_PATH_BASE)" "$$i" $(sort $(wildcard $(TOP)/patch/$(SRC_VER_BASE)-*.p0.patch)) || exit 1;\
+@for i in $$(printf '%s\n' $(base_patches) | sort -r); do\
+	$(REVERT_PATCH) --prerequisites "$(SRC_PATH_BASE)" "$$i" $(base_patches) || exit 1;\
 done
 endef
 

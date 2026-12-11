@@ -82,6 +82,10 @@ declare -g MACRO=""
 declare -g TARGET=""
 declare -g METADATA_CLEARED="NO"
 declare -g ARCH=""
+LIB_SUFFIX=so
+if [[ ${OSTYPE} == darwin* ]]; then
+    LIB_SUFFIX=dylib
+fi
 declare -g LIBS=""
 declare -g DBDS=""
 declare -g LIBS_GIVEN="NO"
@@ -254,7 +258,7 @@ function list_artifacts {
 
     {
         if [[ -d "${lib_dir}" ]]; then
-            for path in "${lib_dir}"/*.so "${lib_dir}"/*.so.*; do
+            for path in "${lib_dir}"/*."${LIB_SUFFIX}" "${lib_dir}"/*."${LIB_SUFFIX}".*; do
                 [[ -f "${path}" ]] || continue
                 printf 'lib/%s/%s\n' "${ARCH}" "${path##*/}"
             done
@@ -622,7 +626,15 @@ function collect_provided {
     while IFS= read -r symbol; do
         [[ -n "${symbol}" ]] || continue
         PROVIDED["${symbol}"]="${library}"
-    done < <(nm -D --defined-only -- "${library}" 2>/dev/null | awk '$3 ~ /^pvar_/ { print $3 }')
+    done < <(provided_symbols "${library}")
+}
+
+function provided_symbols {
+    if [[ ${LIB_SUFFIX} == dylib ]]; then
+        /usr/bin/nm -gjU "$1" | sed -n 's/^_\(pvar_.*\)$/\1/p'
+    else
+        nm -D --defined-only -- "$1" 2>/dev/null | awk '$3 ~ /^pvar_/ { print $3 }'
+    fi
 }
 
 function collect_provided_dir {
@@ -630,7 +642,7 @@ function collect_provided_dir {
     local library=""
 
     [[ -d "${directory}" ]] || return 0
-    for library in "${directory}"/*.so; do
+    for library in "${directory}"/*."${LIB_SUFFIX}"; do
         [[ -f "${library}" ]] || continue
         collect_provided "${library}"
     done
@@ -853,7 +865,7 @@ function verify_undefined {
     for library in "$@"; do
         arguments+=(--object "${INSTALL_DIR}/${library}")
     done
-    for library in "${BASE_DIR}/lib/${ARCH}"/*.so "${DEP_LIB_PATHS[@]}"; do
+    for library in "${BASE_DIR}/lib/${ARCH}"/*."${LIB_SUFFIX}" "${DEP_LIB_PATHS[@]}"; do
         [[ -f "${library}" ]] || continue
         arguments+=(--provider "${library}")
     done
@@ -953,7 +965,7 @@ function do_generate {
     fi
     for stem in "${stems[@]}"; do
         [[ "${stem}" =~ ^[A-Za-z0-9_.+-]+$ ]] || die "Invalid library stem: ${stem}"
-        library="lib/${ARCH}/lib${stem}.so"
+        library="lib/${ARCH}/lib${stem}.${LIB_SUFFIX}"
         [[ -s "${INSTALL_DIR}/${library}" ]] || die "Library entry for ${MODULE} is absent: ${INSTALL_DIR}/${library}; declare <module>_IOCSH_LIBS for it in configure/CONFIG_MODS_IOCSH, keyed by the source module name"
         lib_paths+=("${library}")
     done

@@ -60,6 +60,10 @@
 
 set -euo pipefail
 
+if [[ ${OSTYPE} == darwin* ]]; then
+    exec perl "${BASH_SOURCE[0]%/*}/iocsh_macho.pl" "$@"
+fi
+
 export LC_ALL=C
 
 readonly SCRIPT_NAME="${0##*/}"

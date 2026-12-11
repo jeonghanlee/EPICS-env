@@ -12,9 +12,34 @@ System (EPICS) base, modules, and tools.
   that `make symlinks` creates.
 - `perl` on `PATH` for automatic architecture detection, or a fallback
   architecture supplied as described in step 3.
-- For step 5 only: `readelf` on `PATH`, which the binutils package
+- On Linux, for step 5 only: `readelf` on `PATH`, which the binutils package
   provides. The loader inspects the libraries it is about to load and stops
   before the IOC starts when `readelf` is missing.
+
+On macOS, first complete the `prepare` step of
+[Install EPICS on macOS](install-macos.md) to install the Homebrew dependencies.
+In every terminal, select those tools and start Homebrew Bash before step 1.
+
+```bash
+brew_root=$(brew --prefix)
+for tool in coreutils findutils gawk gnu-sed make gpatch; do PATH="$brew_root/opt/$tool/libexec/gnubin:$PATH"; done
+export PATH="$brew_root/opt/bash/bin:$brew_root/opt/python@3.11/libexec/bin:$brew_root/opt/openssl@3/bin:$PATH"
+export PKG_CONFIG_PATH="$brew_root/opt/libxml2/lib/pkgconfig:$brew_root/opt/openssl@3/lib/pkgconfig"
+exec "$brew_root/opt/bash/bin/bash"
+```
+
+The `exec` command starts Bash in the current terminal. Confirm the current
+shell and the GNU tools before continuing.
+
+```bash
+printf '%s\n' "$BASH_VERSION"
+readlink -e .
+make --version
+```
+
+Expect Bash 5 or later, the current directory's absolute path, and GNU Make
+4 or later. Use this preparation for manual Make commands and fixture builds
+as well as IOC starts.
 
 1. Source the script of the installed tree:
 

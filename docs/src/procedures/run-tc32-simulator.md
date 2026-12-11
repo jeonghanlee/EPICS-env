@@ -11,6 +11,10 @@ database and uses its protocol, templates, and group definition. It loads
 StreamDevice, linStat, retools, autosave, and caPutLog from the installed
 tree. No application executable or application registrar is compiled.
 
+On macOS, complete the [Bash and GNU tool preparation](set-up-shell.md#prerequisites)
+in all four terminals before step 1.
+The prepared startup uses iocStats for host statistics.
+
 ## Prerequisites
 
 - An installed EPICS-env tree with those modules and their dependencies;
@@ -60,7 +64,7 @@ tree. No application executable or application registrar is compiled.
 3. In terminal 1, start one simulated device:
 
    ```bash
-   bash "$TC32SIM_RUN/src/simulator/tc32_emulator.bash" --port 9400
+   bash "$TC32SIM_RUN/tc32_emulator.bash" --port 9400
    ```
 
    Wait for `Emulator running on port 9400` and leave it running.
@@ -78,7 +82,7 @@ tree. No application executable or application registrar is compiled.
 
    ```bash
    cd "$TC32SIM_RUN"
-   iocsh.bash -n "$EPICS_ENV_REPO/examples/iocsh/tc32sim/st.cmd"
+   iocsh.bash -n "$TC32SIM_RUN/st.cmd"
    ```
 
    The generated startup includes the five requested modules and their
@@ -89,7 +93,7 @@ tree. No application executable or application registrar is compiled.
 6. In terminal 3, start the IOC:
 
    ```bash
-   iocsh.bash "$EPICS_ENV_REPO/examples/iocsh/tc32sim/st.cmd"
+   iocsh.bash "$TC32SIM_RUN/st.cmd"
    ```
 
    Wait for `iocRun: All initialization complete`, then allow 10 seconds

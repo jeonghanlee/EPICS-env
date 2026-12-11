@@ -22,6 +22,7 @@
 
 - [Choose the install location and release](procedures/choose-install-location.md)
 - [Build and install the environment](procedures/build-and-install.md)
+- [Install EPICS on macOS](procedures/install-macos.md)
 - [Set up a shell with the environment](procedures/set-up-shell.md)
 - [Run an IOC from installed modules](procedures/run-ioc-from-installed-modules.md)
 - [Run an IOC with modules outside the installed tree](procedures/run-ioc-with-outside-modules.md)

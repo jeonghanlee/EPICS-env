@@ -1,0 +1,68 @@
+--- scripts/vendor-record.bash
++++ scripts/vendor-record.bash
+@@ -59,5 +59,5 @@
+     local missing=0
+ 
+-    for tool in readelf sha256sum uname grep sort mv cat; do
++    for tool in perl sha256sum uname grep sort mv cat; do
+         if ! command -v "${tool}" > /dev/null 2>&1; then
+             printf "error: required command not found: %s\n" "${tool}" >&2
+@@ -66,5 +66,4 @@
+     done
+     if [[ "${missing}" -ne 0 ]]; then
+-        printf "%s\n" "readelf belongs to the binutils package" >&2
+         exit 1
+     fi
+@@ -71,16 +70,12 @@
+ }
+ 
+-# Prints the GNU build-id of a file as lower-case hex, or none.
+-function build_id {
+-    local file="$1"
+-    local notes
+-
+-    notes="$(readelf -n "${file}")" || die "readelf failed: ${file}"
+-    if [[ "${notes}" =~ Build\ ID:\ ([0-9a-f]+) ]]; then
+-        printf "%s\n" "${BASH_REMATCH[1]}"
+-    else
+-        printf "%s\n" none
+-    fi
+-}
++# Use the same UUID representation as the installed IOC loader.
++function build_id {
++    local result id
++    result=$(perl "${IOCSH_MACHO_TOOL}" buildid --object "$1") || die "cannot inspect $1"
++    id=${result%%$'\t'*}
++    [[ ${id} =~ ^[0-9a-f]{32}$ ]] || die "missing Mach-O UUID: $1"
++    printf '%s\n' "${id}"
++}
+ 
+ # Prints the tag= and source= lines of the checkout of this repository. Any git fact
+@@ -172,8 +167,5 @@
+     local -a rels=()
+ 
+-    if [[ "$(uname -s)" != Linux ]]; then
+-        printf "%s\n" "notice: vendor record skipped: GNU build-id records apply to Linux only"
+-        return 0
+-    fi
++    [[ "$(uname -s)" == Darwin ]] || die "Darwin vendor record requires macOS"
+     require_tools
+     if [[ ! "${name}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+@@ -195,8 +187,9 @@
+         fi
+         case "${line##*/}" in
+-            *.so | *.so.*) rels+=("${line#"${prefix}"/}") ;;
++            *.dylib) rels+=("${line#"${prefix}"/}") ;;
+             *) ;;
+         esac
+     done < "${manifest}"
++    (( ${#rels[@]} )) || die "no installed dylib in ${manifest}"
+     if [[ "${#rels[@]}" -gt 0 ]]; then
+         while IFS= read -r rel; do
+@@ -218,5 +211,5 @@
+         printf "%s\n" "upstream=${src_tag#tags/}"
+         patch_line "${top}" "${src}" "${top}/${patch_rel}"
+-        printf "%s\n" "arch=linux-$(uname -m)"
++        printf "%s\n" "arch=${EPICS_HOST_ARCH}"
+         printf "%s" "${artifact_lines}"
+     } | write_atomic "${dir}/build-record"

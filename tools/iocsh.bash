@@ -55,6 +55,10 @@ readonly NATIVE_MODULE="pvxs"
 readonly CONF_FILE="cfg/iocsh.conf"
 readonly DIGEST_FILE="cfg/iocsh.conf.sha256"
 readonly ELF_TOOL_NAME="iocsh_elf.bash"
+OBJECT_FORMAT=ELF
+if [[ ${OSTYPE} == darwin* ]]; then
+    OBJECT_FORMAT=Mach-O
+fi
 readonly RECORD_FILE="cfg/build-record"
 readonly RECORD_DIGEST_FILE="cfg/build-record.sha256"
 readonly VENDOR_NAME="vendor"
@@ -148,7 +152,7 @@ function usage {
         '  -S, --non-interactive   Disable the interactive IOC shell.' \
         '  -v, --verbose           Display softIocPVX startup commands.' \
         '  -l, --loader-debug      Show the library search of the dynamic loader' \
-        '                          for the IOC process (LD_DEBUG=libs).' \
+        '                          for the IOC process.' \
         '  -h, --help              Print this help and exit.' \
         '' \
         'Without --environment, use the EPICS environment already selected.' \
@@ -489,8 +493,8 @@ function inspect_elf {
     output=$(bash "${tool}" inspect "${arguments[@]}") || status=$?
     case "${status}" in
         0) ;;
-        1) die "ELF inspection refused a selected or needed library; see the messages above." ;;
-        *) die "ELF inspection could not run; see the messages above." ;;
+        1) die "${OBJECT_FORMAT} inspection refused a selected or needed library; see the messages above." ;;
+        *) die "${OBJECT_FORMAT} inspection could not run; see the messages above." ;;
     esac
     [[ -z "${output}" ]] || mapfile -t ELF_REPORT <<< "${output}"
 }
@@ -850,12 +854,12 @@ function show_commands {
     local -A seen=()
 
     printf '# %s: generated startup for %s (runs as /dev/fd/3)\n' "${SCRIPT_NAME}" "${STARTUP}"
-    printf '# %s: static ELF inspection of %d dependency edges; resolved files as class, owner, file\n' "${SCRIPT_NAME}" "${#ELF_REPORT[@]}"
+    printf '# %s: static %s inspection of %d dependency edges; resolved files as class, owner, file\n' "${SCRIPT_NAME}" "${OBJECT_FORMAT}" "${#ELF_REPORT[@]}"
     for line in "${ELF_REPORT[@]}"; do
         IFS=$'\t' read -r class owner file _ <<< "${line}"
         [[ -z "${seen[${file}]:-}" ]] || continue
         seen["${file}"]=1
-        printf '# elf: %s %s %s%s\n' "${class}" "${owner}" "${file}" "${BUILDID_NOTE[${file}]:+ ${BUILDID_NOTE[${file}]}}"
+        printf '# %s: %s %s %s%s\n' "${OBJECT_FORMAT,,}" "${class}" "${owner}" "${file}" "${BUILDID_NOTE[${file}]:+ ${BUILDID_NOTE[${file}]}}"
     done
     # A library that the wrapper loads and that no object depends on is no
     # resolved dependency; it is listed here in the same form.
@@ -863,7 +867,7 @@ function show_commands {
         IFS=$'\t' read -r owner file <<< "${line}"
         [[ -z "${seen[${file}]:-}" ]] || continue
         seen["${file}"]=1
-        printf '# elf: module %s %s%s\n' "${owner}" "${file}" "${BUILDID_NOTE[${file}]:+ ${BUILDID_NOTE[${file}]}}"
+        printf '# %s: module %s %s%s\n' "${OBJECT_FORMAT,,}" "${owner}" "${file}" "${BUILDID_NOTE[${file}]:+ ${BUILDID_NOTE[${file}]}}"
     done
     for command in "${IOC_COMMANDS[@]}"; do
         printf '%s\n' "${command}"
@@ -878,6 +882,9 @@ function show_commands {
 # own process number, so the number of the IOC process is announced first.
 function start_ioc {
     if [[ "${LOADER_DEBUG}" == "YES" ]]; then
+        if [[ ${OBJECT_FORMAT} == Mach-O ]]; then
+            DYLD_PRINT_LIBRARIES=1 exec "$@"
+        fi
         printf '%s: loader lines of the IOC process start with %s:\n' "${SCRIPT_NAME}" "$$" >&2
         LD_DEBUG="${LOADER_DEBUG_VALUE}" exec "$@"
     fi

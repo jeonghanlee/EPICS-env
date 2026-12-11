@@ -66,8 +66,12 @@ motorMotorSim_IOCSH_DBDS:=motorSimSupport.dbd
 ## pmacInclude.dbd, the pscdrv pscSig.dbd, and the rgamv2 rgaInclude.dbd name
 ## record, device, or registrar entries that their installed libraries do
 ## not export, so an IOC without a compiled registrar cannot load them.
-pmac_IOCSH_LIBS:=pmacAsynIPPort pmacAsynMotorPort powerPmacAsynPort
-pmac_IOCSH_DBDS:=pmacAsynIPPort.dbd pmacAsynMotorPort.dbd drvAsynPowerPMACPort.dbd
+pmac_IOCSH_LIBS:=pmacAsynIPPort pmacAsynMotorPort
+pmac_IOCSH_DBDS:=pmacAsynIPPort.dbd pmacAsynMotorPort.dbd
+ifneq ($(UNAME_S),Darwin)
+pmac_IOCSH_LIBS+=powerPmacAsynPort
+pmac_IOCSH_DBDS+=drvAsynPowerPMACPort.dbd
+endif
 
 pscdrv_IOCSH_LIBS:=pscCore pscUDPFast
 pscdrv_IOCSH_DBDS:=pscCore.dbd pscUDPFast.dbd

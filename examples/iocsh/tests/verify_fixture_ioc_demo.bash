@@ -11,22 +11,22 @@ D="${IOCSH_TEST_OUT}/fixture_ioc_demo"; iocsh_test_trash "${D}"; mkdir -p "${D}"
 iocsh_test_section "context"; date -u +'%Y-%m-%dT%H:%M:%SZ'; printf 'run dir %s\n' "${RUN}"
 
 iocsh_test_section "prepare"
-bash "${F}/prepare.bash" "${RUN}"; printf 'prepare status %s\n' $?
+bash "${F}/prepare.bash" "${RUN}" || exit 2
 git -C "${RUN}/src" rev-parse HEAD
 export EPICS_IOC_DEMO_RUN="${RUN}"
 
 iocsh_test_section "simulator"
-setsid bash "${RUN}/src/simulator/tcpserver.bash" 9399 > "${D}/emu.out" 2>&1 &
+iocsh_test_session bash "${RUN}/src/simulator/tcpserver.bash" 9399 > "${D}/emu.out" 2>&1 &
 EMU=$!
 function cleanup { kill -TERM -- "-${EMU}" 2>/dev/null; }
 trap cleanup EXIT
-for _ in $(seq 1 20); do ss -ltn | grep -q ':9399 ' && break; iocsh_test_sleep 0.25; done
-cat "${D}/emu.out"; ss -ltn | grep ':9399 '
+for _ in $(seq 1 20); do iocsh_test_listener 9399 > /dev/null && break; iocsh_test_sleep 0.25; done
+cat "${D}/emu.out"; iocsh_test_listener 9399
 
 iocsh_test_section "start with the simulator"
-iocsh.bash -n "${F}/st.cmd" > "${D}/show" 2> "${D}/show.err"; printf 'show status %s\n' $?; cat "${D}/show.err"
+iocsh.bash -n "${RUN}/st.cmd" > "${D}/show" 2> "${D}/show.err"; printf 'show status %s\n' $?; cat "${D}/show.err"
 grep -E '^# [A-Za-z]' "${D}/show" | grep -v 'iocsh.bash\|elf:'
-iocsh_test_ioc_start demo "${D}/ioc-1.log" -v "${F}/st.cmd"; s=$?
+iocsh_test_ioc_start demo "${D}/ioc-1.log" -v "${RUN}/st.cmd"; s=$?
 pid="${IOCSH_TEST_IOC_PID[demo]}"
 iocsh_test_check "startup: iocInit completed" iocsh_test_eq "${s}" 0
 iocsh_test_maps "${pid}" | grep -F '/modules/' > "${D}/maps"; sed "s|${EPICS_MODULES}/||" "${D}/maps"
@@ -57,8 +57,8 @@ iocsh_test_check "startup: dlload lines are unique" iocsh_test_eq "$(grep -c '^d
 printf 'suspicious lines:\n'; iocsh_test_suspicious "${D}/ioc-1.log" | head -n 20
 
 iocsh_test_section "offline: simulator stopped, IOC started anew"
-cleanup; sleep 1; ss -ltn | grep ':9399 ' || printf 'port 9399 closed\n'
-iocsh_test_ioc_start demo "${D}/ioc-2.log" "${F}/st.cmd"; s=$?
+cleanup; sleep 1; iocsh_test_listener 9399 || printf 'port 9399 closed\n'
+iocsh_test_ioc_start demo "${D}/ioc-2.log" "${RUN}/st.cmd"; s=$?
 iocsh_test_check "startup: iocInit completed without the simulator" iocsh_test_eq "${s}" 0
 sleep 2
 caput jeonglee:myoffice:Cmd "offline text" > "${D}/offput" 2>&1; printf 'caput status %s\n' $?; cat "${D}/offput"

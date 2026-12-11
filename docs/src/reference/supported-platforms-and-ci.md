@@ -4,8 +4,24 @@ EPICS-env builds the Experimental Physics and Industrial Control System (EPICS)
 base and modules on six Linux operating systems (OS). Each OS has one
 continuous integration (CI) workflow in `.github/workflows/` that builds and
 checks the whole environment in a container. Two more workflows lint the Bash
-sources and publish this book. Every workflow runs on a GitHub Actions
-`ubuntu-latest` runner.
+sources and publish this book. The Linux workflows use an `ubuntu-latest` runner.
+
+The separate `macOS installed IOC` workflow (`macos-base.yml`) runs on
+`macos-15`. It builds the pinned open62541 into the installation, installs
+Base and the 32 Darwin modules, and runs the installed loader suite with its
+simulators. It then moves the installation, checks its Mach-O dependencies,
+connects pscdrv to a loopback peer, and acquires a simulated detector frame
+over Channel Access. See the [native build procedure](../procedures/install-macos.md).
+
+Darwin includes pscdrv, ADGenICam, and the pmac IP and motor drivers. linStat,
+MCoreUtils, rgamv2, and the Power PMAC SSH driver require Linux. The pinned
+measComp and ADVimba driver Makefiles select Linux and Windows.
+
+In ORIGIN mode, Linux and Darwin pass the install directories and dependencies
+to `makeRPath.pl`. Darwin libraries use `@rpath` install names. Each Mach-O
+image locates its dependencies within the tree relative to `@loader_path`.
+The module build records each library's Mach-O UUID. The loader checks those
+identifiers before starting `softIocPVX`.
 
 ## Supported operating systems and containers
 

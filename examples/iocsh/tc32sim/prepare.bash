@@ -61,6 +61,21 @@ function main {
         install -m 644 "${run_dir}/src/${DB_SOURCE}/${file}" "${run_dir}/db/${file}"
     done
     install -m 644 "${fixture_dir}/${ACF_FILE}" "${run_dir}/${ACF_FILE}"
+    if [[ ${OSTYPE} == darwin* ]]; then
+        # Base opens an existing log for both its startup scan and subsequent writes.
+        touch "${run_dir}/ioclog.txt"
+        # Frame each TCP line before matching a channel in StreamDevice.
+        perl -i -pe 'print "InTerminator = LF;\n" if $. == 1' "${run_dir}/db/tc32.proto"
+        # Preserve the pinned simulator and adapt its PTY discovery to Darwin.
+        # Pace individual lines so the TCP reader can consume each channel on Darwin.
+        perl -pe 's{/dev/pts/}{/dev/ttys}; s{(> "\$SERIAL_DEV"\n)}{$1    sleep 0.05\n}' "${run_dir}/src/simulator/tc32_emulator.bash" > "${run_dir}/tc32_emulator.bash"
+        perl -pe 's/^ClockTime_Report$/generalTimeReport/; s/^module linStat$/module iocStats/;
+            s{^iocshLoad\(".*?/linStat\.iocsh".*}{dbLoadRecords("\$(IOCSTATS)/db/iocAdminSoft.db","IOC=\$(IOC)")} ' \
+            "${fixture_dir}/st.cmd" > "${run_dir}/st.cmd"
+    else
+        cp "${run_dir}/src/simulator/tc32_emulator.bash" "${run_dir}/tc32_emulator.bash"
+        cp "${fixture_dir}/st.cmd" "${run_dir}/st.cmd"
+    fi
     printf 'TC32SIM_RUN=%s\n' "${run_dir}"
 }
 

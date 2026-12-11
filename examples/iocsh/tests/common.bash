@@ -44,6 +44,30 @@ function iocsh_test_env {
     export EPICS_PVA_AUTO_ADDR_LIST=NO EPICS_PVA_ADDR_LIST=127.0.0.1 EPICS_PVAS_INTF_ADDR_LIST=127.0.0.1
 }
 
+function iocsh_test_id {
+    if [[ ${OSTYPE} == darwin* ]]; then
+        /usr/bin/dwarfdump --uuid "$1" | awk -v a="($(uname -m))" '$3==a {gsub(/-/,"",$2); print tolower($2)}'
+    else
+        readelf -n "$1" | sed -n 's/.*Build ID: *//p'
+    fi
+}
+
+function iocsh_test_listener {
+    if [[ ${OSTYPE} == darwin* ]]; then
+        /usr/sbin/lsof -nP -iTCP:"$1" -sTCP:LISTEN -t
+    else
+        ss -Hltn "sport = :$1" | grep .
+    fi
+}
+
+function iocsh_test_session {
+    if [[ ${OSTYPE} == darwin* ]]; then
+        exec perl -MPOSIX -e 'POSIX::setsid() >= 0 or die "setsid: $!"; exec @ARGV or die "exec: $!"' -- "$@"
+    else
+        exec setsid "$@"
+    fi
+}
+
 function iocsh_test_sleep {
     perl -e 'select(undef,undef,undef,$ARGV[0])' "$1"
 }
@@ -106,6 +130,10 @@ function iocsh_test_ioc_stop {
 # Prints the installed-tree libraries mapped into a process, one per line.
 function iocsh_test_maps {
     local pid="$1"
+    if [[ ${OSTYPE} == darwin* ]]; then
+        /usr/sbin/lsof -nP -a -p "${pid}" -d txt -Fn | sed -n 's/^n\(.*\.dylib\)$/\1/p' | LC_ALL=C sort -u
+        return
+    fi
     sed -n 's/^[^ ]* [^ ]* [^ ]* [^ ]* [^ ]* *//p' "/proc/${pid}/maps" | grep -E '\.so' | LC_ALL=C sort -u
 }
 

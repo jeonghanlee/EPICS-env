@@ -42,6 +42,11 @@ function main {
     for file in ${REQUIRED_FILES}; do
         [[ -s "${run_dir}/src/${file}" ]] || die "Application file is missing: ${run_dir}/src/${file}"
     done
+    if [[ ${OSTYPE} == darwin* ]]; then
+        perl -pe 's/^ClockTime_Report$/generalTimeReport/' "${fixture_dir}/st.cmd" > "${run_dir}/st.cmd"
+    else
+        cp "${fixture_dir}/st.cmd" "${run_dir}/st.cmd"
+    fi
     printf 'EPICS_IOC_DEMO_RUN=%s\n' "${run_dir}"
 }
 

@@ -1,5 +1,10 @@
 # opcua-IOC-demo Loader Fixture
 
+On Darwin the server resolves `@rpath/libopen62541.dylib` from the fixture's
+1.5.10 prefix. The installed IOC loads its own vendor 1.3.15 library.
+Use the [macOS installation](../../../docs/src/procedures/install-macos.md)
+to prepare the Homebrew dependencies.
+
 Runs the IOC of the `opcua-server-sim` simulator through the installed
 `iocsh.bash` and the native `softIocPVX`, with the installed `opcua` module,
 against the simulator server. The server and the open62541 library it needs
@@ -43,8 +48,10 @@ simulator checkout. The test is `examples/iocsh/tests/verify_fixture_opcua.bash`
 
 ## Run
 
-Source the selected tree first, then prepare the run directory from the
-directory of this README:
+On macOS, complete the
+[Bash and GNU tool preparation](../../../docs/src/procedures/set-up-shell.md#prerequisites)
+in all three terminals. Source the selected tree first, then prepare the run
+directory from the directory of this README.
 
 ```bash
 source <installed_tree>/setEpicsEnv.bash

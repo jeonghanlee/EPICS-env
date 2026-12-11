@@ -1,0 +1,9 @@
+--- devOpcuaSup/Makefile
++++ devOpcuaSup/Makefile
+@@ -123,6 +123,5 @@
+ # in O.Common, but EXPAND emits rules for O.$(T_A)
+ ../O.Common/devOpcuaVersionNum.h: ../devOpcuaVersionNum.h@ redo-version
+-	@$(RM) $@
+ 	$(EXPAND_TOOL) $(EXPANDFLAGS) $($@_EXPANDFLAGS) $< $@
+ 
+ .PHONY: redo-version

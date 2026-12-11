@@ -17,7 +17,10 @@ function archives { ( cd "${T}" && find modules/*-*/lib base/lib -type f -name '
 
 iocsh_test_section "read-only queries"
 inventory "${S}" > "${D}/src.before"; inventory "${T%/*/*/*}" > "${D}/tree.before"
-QUERIES=(vars env exist exist.modules show.genmk print-INSTALL_LOCATION_LINSTAT PRINT.SRC_VER_LINSTAT ls.INSTALL_LOCATION_MODS conf.show conf.base.show conf.modules.show conf.linStat.show conf.StreamDevice.show conf.asyn.show)
+probe=linStat
+probe_key=LINSTAT
+if [[ ${OSTYPE} == darwin* ]]; then probe=busy; probe_key=BUSY; fi
+QUERIES=(vars env exist exist.modules show.genmk "print-INSTALL_LOCATION_${probe_key}" "PRINT.SRC_VER_${probe_key}" ls.INSTALL_LOCATION_MODS conf.show conf.base.show conf.modules.show "conf.${probe}.show" conf.StreamDevice.show conf.asyn.show)
 for q in "${QUERIES[@]}"; do
     make "${q}" > "${D}/query-${q}.out" 2>&1; printf '%-34s status %s, %s lines\n' "${q}" $? "$(wc -l < "${D}/query-${q}.out")"
 done
@@ -38,7 +41,7 @@ declare -A VER=() TAG=() KEYOF=() REPO=()
 # that the maps fill.
 pins_read=0
 function read_pins {
-    local repo="$1" key name
+    local repo="$1" key name before="${#VER[@]}"
     local -a keys=() triple=()
     mapfile -t keys < <(grep -o '^SRC_NAME_[A-Za-z0-9_]*' "${repo}/configure/RELEASE" | sed 's/^SRC_NAME_//' | sort -u)
     for key in "${keys[@]}"; do
@@ -46,7 +49,7 @@ function read_pins {
         name="${triple[0]:-}"; [[ -n "${name}" ]] || continue
         VER["${name}"]="${triple[1]:-}"; TAG["${name}"]="${triple[2]:-}"; KEYOF["${name}"]="${key}"; REPO["${name}"]="${repo}"
     done
-    pins_read="${#keys[@]}"
+    pins_read=$(( ${#VER[@]} - before ))
 }
 read_pins "${S}"
 expected=$((pins_read - 1))
@@ -94,7 +97,7 @@ for link in "${T}"/modules/*; do
             [[ "$(cat "${rec}.sha256" 2>/dev/null)" == "$(sha256sum < "${rec}" | cut -d' ' -f1)" ]] || problems+=" record-digest"
             while IFS= read -r entry; do
                 path="${entry#artifact=}"; path="${path%% *}"
-                id=$(readelf -n "${dir}/${path}" 2>/dev/null | sed -n 's/.*Build ID: *//p'); id="${id:-none}"
+                id=$(iocsh_test_id "${dir}/${path}"); id="${id:-none}"
                 [[ "$(grep -c -x -- "buildid=${path} ${id}" "${rec}")" == 1 && "$(grep -c -- "^buildid=${path} " "${rec}")" == 1 ]] || problems+=" buildid:${path}"
             done < <(grep '^artifact=lib/' "${rec}")
             [[ "$(grep -c '^buildid=' "${rec}")" == "$(grep -c '^artifact=lib/' "${rec}")" ]] || problems+=" buildid-count"
@@ -114,8 +117,8 @@ for conf in "${T}"/modules/*-*/cfg/iocsh.conf; do d="${conf%/cfg/iocsh.conf}"; w
 
 iocsh_test_section "individual module installation"
 content > "${D}/content.before"; archives > "${D}/archives.before"
-make install.linStat > "${D}/install-linStat.out" 2>&1; s=$?; printf 'make install.linStat status %s\n' "${s}"; tail -n 3 "${D}/install-linStat.out"
-iocsh_test_check "make install.linStat succeeded" iocsh_test_eq "${s}" 0
+make install.${probe} > "${D}/install-${probe}.out" 2>&1; s=$?; printf 'make install.%s status %s\n' "${probe}" "${s}"; tail -n 3 "${D}/install-${probe}.out"
+iocsh_test_check "make install.${probe} succeeded" iocsh_test_eq "${s}" 0
 content > "${D}/content.after1"
 iocsh_test_check "shared libraries, DBDs, metadata, and Base executables are unchanged" diff -q "${D}/content.before" "${D}/content.after1"
 
@@ -131,7 +134,9 @@ make install.base > "${D}/install-base.out" 2>&1; s=$?; printf 'make install.bas
 iocsh_test_check "repeated make install.base succeeded" iocsh_test_eq "${s}" 0
 iocsh_test_check "wrapper is present and equals the source after base installation" cmp "${S}/tools/iocsh.bash" "${T}/base/bin/${ARCH}/iocsh.bash"
 iocsh_test_check "ELF tool is present and equals the source after base installation" cmp "${S}/tools/iocsh_elf.bash" "${T}/base/bin/${ARCH}/iocsh_elf.bash"
-iocsh_test_check "development loader is present and equals the source after base installation" cmp "${S}/tools/dev_iocsh.bash" "${T}/base/bin/${ARCH}/dev_iocsh.bash"
+helper=dev_iocsh.bash
+[[ ${OSTYPE} != darwin* ]] || helper=iocsh_macho.pl
+iocsh_test_check "installed ${helper} equals the source" cmp "${S}/tools/${helper}" "${T}/base/bin/${ARCH}/${helper}"
 content > "${D}/content.after3"
 diff "${D}/content.before" "${D}/content.after3" | head -n 10
 iocsh_test_check "content is unchanged after the repeated base installation" diff -q "${D}/content.before" "${D}/content.after3"

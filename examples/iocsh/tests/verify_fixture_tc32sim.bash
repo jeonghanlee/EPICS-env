@@ -12,12 +12,12 @@ D="${IOCSH_TEST_OUT}/fixture_tc32sim"; iocsh_test_trash "${D}"; mkdir -p "${D}"
 iocsh_test_section "context"; date -u +'%Y-%m-%dT%H:%M:%SZ'; printf 'run dir %s\n' "${RUN}"
 
 iocsh_test_section "prepare"
-bash "${F}/prepare.bash" "${RUN}"; printf 'prepare status %s\n' $?
+bash "${F}/prepare.bash" "${RUN}" || exit 2
 git -C "${RUN}/src" rev-parse HEAD
 export TC32SIM_RUN="${RUN}"
 
 iocsh_test_section "simulator and log receiver"
-setsid bash "${RUN}/src/simulator/tc32_emulator.bash" --port 9400 > "${D}/emu.out" 2>&1 &
+iocsh_test_session bash "${RUN}/tc32_emulator.bash" --port 9400 > "${D}/emu.out" 2>&1 &
 EMU=$!
 EPICS_IOC_LOG_FILE_NAME="${RUN}/ioclog.txt" iocLogServer > "${D}/logserver.out" 2>&1 &
 LOGPID=$!
@@ -28,12 +28,12 @@ trap cleanup EXIT
 
 iocsh_test_section "first start"
 cd "${RUN}" || exit 2
-iocsh.bash -n "${F}/st.cmd" > "${D}/show" 2> "${D}/show.err"; printf 'show status %s\n' $?; cat "${D}/show.err"
+iocsh.bash -n "${RUN}/st.cmd" > "${D}/show" 2> "${D}/show.err"; printf 'show status %s\n' $?; cat "${D}/show.err"
 grep -E '^# [A-Za-z]' "${D}/show" | grep -v 'iocsh.bash\|elf:'
-iocsh_test_ioc_start tc "${D}/ioc-1.log" -v "${F}/st.cmd"; s=$?
+iocsh_test_ioc_start tc "${D}/ioc-1.log" -v "${RUN}/st.cmd"; s=$?
 pid="${IOCSH_TEST_IOC_PID[tc]}"
 iocsh_test_check "startup: iocInit completed" iocsh_test_eq "${s}" 0
-printf 'exe %s\n' "$(readlink "/proc/${pid}/exe")"
+ps -p "${pid}" -o comm=
 iocsh_test_maps "${pid}" | grep -F '/modules/' > "${D}/maps"; sed "s|${EPICS_MODULES}/||" "${D}/maps"
 grep '^dlload' "${D}/show" | sed 's/^dlload("\(.*\)")$/\1/' | xargs -r readlink -e | LC_ALL=C sort > "${D}/expected.libs"
 grep -v '/pvxs-' "${D}/maps" | LC_ALL=C sort > "${D}/mapped.libs"
@@ -71,9 +71,12 @@ iocsh_test_check "monitor: PVA monitor delivers updates" test "$(grep -c 'value'
 
 iocsh_test_section "monitor: linStat, two reads 11 s apart"
 LS=(ioctestlab-tc32sim:MEM_FREE ioctestlab-tc32sim:PROCESS_ID ioctestlab-tc32sim:NET:lo:MTU ioctestlab-tc32sim:ROOT:SIZE)
+if [[ ${OSTYPE} == darwin* ]]; then
+    LS=(ioctestlab-tc32sim:TOD ioctestlab-tc32sim:PROCESS_ID ioctestlab-tc32sim:UPTIME ioctestlab-tc32sim:STARTTOD)
+fi
 caget -a "${LS[@]}" | tee "${D}/ls1"; sleep 11; caget -a "${LS[@]}" | tee "${D}/ls2"
-iocsh_test_check "monitor: four linStat PVs readable" iocsh_test_eq "$(wc -l < "${D}/ls2")" 4
-iocsh_test_check "monitor: MEM_FREE timestamp advanced" test "$(awk 'NR==1{print $2" "$3}' "${D}/ls1")" \< "$(awk 'NR==1{print $2" "$3}' "${D}/ls2")"
+iocsh_test_check "monitor: four host statistics PVs readable" iocsh_test_eq "$(wc -l < "${D}/ls2")" 4
+iocsh_test_check "monitor: scanned host PV timestamp advanced" test "$(awk 'NR==1{print $2" "$3}' "${D}/ls1")" \< "$(awk 'NR==1{print $2" "$3}' "${D}/ls2")"
 iocsh_test_check "monitor: PROCESS_ID equals the IOC pid" iocsh_test_eq "$(caget -t -f0 ioctestlab-tc32sim:PROCESS_ID)" "${pid}"
 
 iocsh_test_section "autosave and caPutLog: CA puts"
@@ -105,7 +108,7 @@ iocsh_test_check "startup: dlload lines are unique" iocsh_test_eq "$(grep -c '^d
 iocsh_test_check "startup: one registration call by the wrapper" iocsh_test_eq "$(grep -c '^registerAllRecordDeviceDrivers' "${D}/ioc-1.plain")" 1
 printf 'suspicious lines of the first start:\n'; iocsh_test_suspicious "${D}/ioc-1.log" | head -n 20
 printf 'record list file: %s lines\n' "$(wc -l < "${RUN}/testlab-tc32sim")"
-iocsh_test_ioc_start tc "${D}/ioc-2.log" "${F}/st.cmd"; s=$?
+iocsh_test_ioc_start tc "${D}/ioc-2.log" "${RUN}/st.cmd"; s=$?
 iocsh_test_check "autosave: second iocInit completed" iocsh_test_eq "${s}" 0
 sleep 3
 caget TC32:001:Ti0.HIGH TC32:001:Ti0Scale

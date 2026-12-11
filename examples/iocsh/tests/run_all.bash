@@ -21,6 +21,19 @@
 # otherwise, 2 when a variable is missing or an output path cannot be prepared.
 
 set -uo pipefail
+if [[ ${OSTYPE} == darwin* ]]; then
+    brew_root=$(brew --prefix) || exit 2
+    for tool in bash coreutils findutils gawk gnu-sed make gpatch openssl@3; do
+        case "${tool}" in
+            bash|openssl@3) dir=bin ;;
+            *) dir=libexec/gnubin ;;
+        esac
+        [[ -d "${brew_root}/opt/${tool}/${dir}" ]] || { printf 'missing Homebrew %s\n' "${tool}" >&2; exit 2; }
+        PATH="${brew_root}/opt/${tool}/${dir}:${PATH}"
+    done
+    export PATH
+    export PKG_CONFIG_PATH="${brew_root}/opt/libxml2/lib/pkgconfig:${brew_root}/opt/openssl@3/lib/pkgconfig${PKG_CONFIG_PATH:+:${PKG_CONFIG_PATH}}"
+fi
 # shellcheck source=../../../tools/test-trash.bash disable=SC1091
 source "$(dirname "${BASH_SOURCE[0]}")/../../../tools/test-trash.bash" || exit 2
 
@@ -53,7 +66,8 @@ function main {
     local script=""
     local status=0
     local summary=""
-    local failed=0
+    local failed=0 passed=0 skipped=0
+    local -a command=()
     local -a scripts=()
 
     for name in IOCSH_TEST_TREE IOCSH_TEST_REPO IOCSH_TEST_OUT; do
@@ -76,19 +90,40 @@ function main {
     for script in "${scripts[@]}"; do
         if [[ ! -f "${SCRIPT_DIR}/${script}.bash" ]]; then
             printf '%s: no such script\n' "${script}" >&2
-            failed=1
+            failed=$((failed + 1))
             continue
         fi
         status=0
-        bash "${SCRIPT_DIR}/${script}.bash" > "${IOCSH_TEST_OUT}/${script}.log" 2>&1 || status=$?
+        command=(bash "${SCRIPT_DIR}/${script}.bash")
+        if [[ ${OSTYPE} == darwin* ]]; then
+            case "${script}" in
+                verify_install_metadata|verify_fixture_*|verify_readme_update_command) ;;
+                verify_dev_loader)
+                    printf 'SKIP %s: dev_iocsh.bash is not installed on Darwin\n' "${script}" | tee "${IOCSH_TEST_OUT}/${script}.log"
+                    skipped=$((skipped + 1))
+                    continue ;;
+                observe_truncated_library)
+                    printf 'SKIP %s: observes a Linux ELF segment fault\n' "${script}" | tee "${IOCSH_TEST_OUT}/${script}.log"
+                    skipped=$((skipped + 1))
+                    continue ;;
+                *) command=(bash "${SCRIPT_DIR}/darwin/run.bash" "${script}") ;;
+            esac
+        fi
+        "${command[@]}" > "${IOCSH_TEST_OUT}/${script}.log" 2>&1 || status=$?
         summary=$(grep -a '^SUMMARY ' "${IOCSH_TEST_OUT}/${script}.log" | tail -n 1)
         printf '%s exit %s%s\n' "${script}" "${status}" "${summary:+, ${summary}}"
-        [[ "${status}" -eq 0 ]] || failed=1
-        [[ -z "${summary}" || "${summary}" == *" fail=0" ]] || failed=1
+        if [[ "${status}" -eq 0 && ( -z "${summary}" || "${summary}" == *" fail=0" ) ]]; then
+            passed=$((passed + 1))
+        else
+            failed=$((failed + 1))
+        fi
     done
     test_move_to_trash "${IOCSH_TEST_OUT}/trash" "${IOCSH_TEST_OUT}/copies" || return 2
     date -u +'run done %Y-%m-%dT%H:%M:%SZ'
-    return "${failed}"
+    if [[ ${OSTYPE} == darwin* ]]; then
+        printf 'Darwin scripts: PASS=%d FAIL=%d SKIP=%d\n' "${passed}" "${failed}" "${skipped}"
+    fi
+    [[ "${failed}" -eq 0 ]]
 }
 
 main "$@"
