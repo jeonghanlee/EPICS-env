@@ -3,6 +3,7 @@
 Source `setEpicsEnv.bash` from the top of an installed tree to point the
 current Bash shell at that tree's Experimental Physics and Industrial Control
 System (EPICS) base, modules, and tools.
+Use this shell to start an input/output controller (IOC) from installed modules.
 
 ## Prerequisites
 
@@ -48,7 +49,7 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
 1. Source the script of the installed tree:
 
    ```bash
-   source <installed_tree>/setEpicsEnv.bash
+   source "<installed_tree>/setEpicsEnv.bash"
    ```
 
    `<installed_tree>` is the path that `make print-INSTALL_LOCATION_EPICS`
@@ -64,12 +65,13 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
    THIS Source NAME    : setEpicsEnv.bash
    THIS Source PATH    : <installed_tree>
    EPICS_BASE          : <installed_tree>/base
-   EPICS_HOST_ARCH     : linux-x86_64
+   EPICS_HOST_ARCH     : <arch>
    EPICS_MODULES       : <installed_tree>/modules
    ```
 
-   The script derives every path from its own location, so it needs no edit
-   when the tree moves. To select another installed version, source that
+   `<arch>` is `darwin-aarch64` on Apple Silicon and `linux-x86_64` on
+   x86-64 Linux. The script derives every path from its own location, so it
+   needs no edit when the tree moves. To select another installed version, source that
    tree's setup script. No location or release argument is required.
    It exports these variables:
 
@@ -78,7 +80,7 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
    | `EPICS_PATH` | The directory that holds the script |
    | `EPICS_BASE` | `$EPICS_PATH/base` |
    | `EPICS_MODULES` | `$EPICS_PATH/modules` |
-   | `EPICS_HOST_ARCH` | The detected architecture, such as `linux-x86_64`, or the supplied fallback |
+   | `EPICS_HOST_ARCH` | The detected architecture, or the supplied fallback |
    | `PATH` | Prepends `modules/pmac/bin/<arch>`, `modules/pvxs/bin/<arch>`, and `base/bin/<arch>` |
    | `LD_LIBRARY_PATH` | Prepends `base/lib/<arch>` |
 
@@ -100,7 +102,7 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
    `disable`:
 
    ```bash
-   source <installed_tree>/setEpicsEnv.bash disable
+   source "<installed_tree>/setEpicsEnv.bash" disable
    ```
 
    In the shell of step 1, `EPICS_BASE` is set, so the script prints the tree
@@ -119,9 +121,11 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
    scripts are unavailable:
 
    ```bash
-   source <installed_tree>/setEpicsEnv.bash linux-x86_64 disable
+   source "<installed_tree>/setEpicsEnv.bash" <fallback_arch> disable
    ```
 
+   Replace `<fallback_arch>` with the installed architecture:
+   `darwin-aarch64` on Apple Silicon or `linux-x86_64` on x86-64 Linux.
    The interface is `[<fallback_arch>] [disable]`. Automatic detection takes
    priority over the fallback. `disable` controls only the summary.
    Invalid argument forms return status 2. If the script cannot determine
@@ -133,7 +137,7 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
    reset script:
 
    ```bash
-   source <installed_tree>/resetEpicsEnv.bash
+   source "<installed_tree>/resetEpicsEnv.bash"
    ```
 
    The output names the tree it removes:
@@ -154,24 +158,37 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
 
    Reset preserves independent CA settings and other unmanaged EPICS
    variables. `install.base` installs both setup and reset with mode 0644.
+   To continue with step 5 after a reset, source the environment as in step 1.
 
 5. Optional: run an IOC startup file through the loader, which the setup
    script put on `PATH` with the other files of `base/bin/<arch>`:
 
    ```bash
-   iocsh.bash <startup_file>
+   iocsh.bash "<startup_file>"
    ```
 
-   The minimal example of the repository starts an IOC with host and
-   process statistics:
+   On macOS, start the software-only `busy` example from its directory:
 
    ```bash
-   iocsh.bash <repo>/examples/iocsh/st.cmd
+   cd "<repo>/examples/iocsh/busy"
+   iocsh.bash st.cmd
    ```
 
-   `<repo>` is the top directory of an EPICS-env checkout. The loader first
-   prints how the files reach the IOC, the IOC then reports its startup,
-   and the IOC shell prompt appears:
+   `<repo>` is the top directory of an EPICS-env checkout. The startup
+   reads `busy.db` from the working directory. Wait for
+   `iocRun: All initialization complete`, then type `exit` at the IOC
+   prompt to return to Bash.
+   [Run your first IOC with the loader](../tutorial/first-loader-ioc.md)
+   shows how to read and change its `LOADER:Run` process variable.
+
+   On Linux, the host and process statistics example uses `linStat`:
+
+   ```bash
+   iocsh.bash "<repo>/examples/iocsh/st.cmd"
+   ```
+
+   The loader first prints how the files reach the IOC, the IOC then reports
+   its startup, and the IOC shell prompt appears:
 
    ```
    iocsh.bash: <repo>/examples/iocsh/st.cmd runs as /dev/fd/4; generated startup runs as /dev/fd/3
@@ -187,10 +204,10 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
    without starting an IOC:
 
    ```bash
-   iocsh.bash -n <startup_file>
+   iocsh.bash -n "<startup_file>"
    ```
 
-   For the minimal example of the repository the output is as follows;
+   For the Linux statistics example the output is as follows;
    the number of dependency edges depends on the libraries of the host:
 
    ```
@@ -225,9 +242,11 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
   Each tool resolves inside `<installed_tree>`:
 
   ```
-  <installed_tree>/base/bin/linux-x86_64/softIoc
-  <installed_tree>/base/bin/linux-x86_64/caget
-  <installed_tree>/base/bin/linux-x86_64/pvget
-  <installed_tree>/modules/pvxs/bin/linux-x86_64/pvxget
-  <installed_tree>/base/bin/linux-x86_64/iocsh.bash
+  <installed_tree>/base/bin/<arch>/softIoc
+  <installed_tree>/base/bin/<arch>/caget
+  <installed_tree>/base/bin/<arch>/pvget
+  <installed_tree>/modules/pvxs/bin/<arch>/pvxget
+  <installed_tree>/base/bin/<arch>/iocsh.bash
   ```
+
+  `<arch>` is the `EPICS_HOST_ARCH` value shown during setup.

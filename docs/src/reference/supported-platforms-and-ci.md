@@ -26,7 +26,9 @@ identifiers before starting `softIocPVX`.
 ## Supported operating systems and containers
 
 The supported OS list is the set of OS workflows. `README.md` shows one status
-badge for each of them and one for the Linter Run workflow.
+badge for each Linux workflow, the macOS workflow, and Linter Run.
+Badges show the default branch when it has workflow runs. Otherwise, they
+show the latest run from any branch.
 
 | OS | Workflow file | Workflow name | Container image |
 | --- | --- | --- | --- |
@@ -36,6 +38,7 @@ badge for each of them and one for the Linter Run workflow.
 | Rocky Linux 10 | `rocky10.yml` | Rocky 10 | `rockylinux/rockylinux:10` |
 | Ubuntu 24.04 | `ubuntu24.yml` | Ubuntu 24.04 | `ubuntu:24.04` |
 | Ubuntu 26.04 | `ubuntu26.yml` | Ubuntu 26.04 | `ubuntu:26.04` |
+| macOS | `macos-base.yml` | macOS installed IOC | None; `macos-15` runner |
 
 ## Package setup in the OS workflows
 
@@ -109,22 +112,46 @@ lists the exit status of each check.
 
 ## Workflow triggers and path filters
 
-A `paths-ignore` filter skips a push only when every changed file matches one
-of its patterns. A push that changes at least one other file runs the
-workflow. A pull request runs every workflow that has a `pull_request`
-trigger, with no path filter. The push triggers of the OS workflows and Linter
-Run have no branch or tag filter, so a tag push also runs them; GitHub Actions
-does not apply path filters to tag pushes.
+For branch pushes and pull requests, `paths-ignore` skips the workflow when
+every changed file matches one of its patterns. A `paths` filter selects the
+workflow when at least one changed file matches. Each build workflow uses
+the same path list for both events.
+
+The Linux build workflows and Linter Run also run on tag pushes. GitHub
+Actions does not apply path filters to tag pushes. The macOS push trigger
+selects branches only, so tags do not start it.
 
 | Workflow | Push trigger | Pull request trigger | Manual run |
 | --- | --- | --- | --- |
-| Each OS workflow | Any branch or tag; `paths-ignore` on branch pushes: `**.md`, `docs/**`, `site-template/**`, `LICENSE`, `linter.yml`, `docs.yml`, and the five other OS workflow files | Pull requests to `master` | No |
+| Each Linux build workflow | Any branch or tag; branch pushes use the exclusions below | `master`; the same exclusions | No |
+| macOS installed IOC (`macos-base.yml`) | Any branch; the macOS build paths below | Any target branch; the same paths | Yes, through `workflow_dispatch` |
 | Linter Run (`linter.yml`) | Any branch or tag; `paths-ignore` on branch pushes: `docs/**` and `ChangeLog.md` | Pull requests to `master` | No |
 | Deploy Docs (`docs.yml`) | `master` only; `paths`: `docs/src/**`, `docs/book.toml`, and `.github/workflows/docs.yml` | None | Yes, through `workflow_dispatch` |
 
-The workflow file names in the OS filters are paths under
-`.github/workflows/`. An OS workflow does not ignore its own file, so a push
-that changes only one OS workflow file runs that OS workflow and Linter Run.
+The Linux workflows exclude Markdown files (`**.md`), `docs/**`,
+`site-template/**`, `LICENSE`, the documentation and Linter workflow files,
+and the five other Linux workflow files. They also exclude these macOS paths:
+
+- `.github/workflows/macos-base.yml`
+- `scripts/install-macos.bash`
+- `tools/check-darwin-*`
+- `tools/iocsh_macho.pl`
+- `patch/darwin/**`
+- `examples/iocsh/tests/darwin/**`
+
+The macOS workflow selects its own workflow file, `Makefile`,
+`configure/**`, `patch/**`, `scripts/**`, `tools/**`, `examples/iocsh/**`,
+and `site-template/**`. It also selects these procedures:
+
+- `docs/src/procedures/install-macos.md`
+- `docs/src/procedures/set-up-shell.md`
+- `docs/src/tutorial/first-loader-ioc.md`
+
+For branch pushes and pull requests to `master`, a change confined to the
+macOS paths skips the Linux builds. A shared build change, such as
+`configure/RELEASE`, selects both platforms. A build workflow does not
+exclude its own file, so changing that file selects its build.
+The Bash Linter retains its separate triggers shown above.
 
 ## Linter Run workflow steps
 

@@ -3,9 +3,8 @@ name: macOS installed IOC
 
 on:
   push:
-    branches: [feature/macos-install]
-  pull_request:
-    paths:
+    branches: ['**']
+    paths: &macos_paths
       - '.github/workflows/macos-base.yml'
       - 'configure/**'
       - 'patch/**'
@@ -14,7 +13,11 @@ on:
       - 'examples/iocsh/**'
       - 'site-template/**'
       - 'docs/src/tutorial/first-loader-ioc.md'
+      - 'docs/src/procedures/install-macos.md'
+      - 'docs/src/procedures/set-up-shell.md'
       - 'Makefile'
+  pull_request:
+    paths: *macos_paths
   workflow_dispatch:
 
 permissions:

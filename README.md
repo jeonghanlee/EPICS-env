@@ -19,7 +19,11 @@ input/output controllers (IOCs).
 [![Rocky 8](https://github.com/jeonghanlee/EPICS-env/actions/workflows/rocky8.yml/badge.svg)](https://github.com/jeonghanlee/EPICS-env/actions/workflows/rocky8.yml)
 [![Ubuntu 24.04](https://github.com/jeonghanlee/EPICS-env/actions/workflows/ubuntu24.yml/badge.svg)](https://github.com/jeonghanlee/EPICS-env/actions/workflows/ubuntu24.yml)
 [![Ubuntu 26.04](https://github.com/jeonghanlee/EPICS-env/actions/workflows/ubuntu26.yml/badge.svg)](https://github.com/jeonghanlee/EPICS-env/actions/workflows/ubuntu26.yml)
+[![macOS installed IOC](https://github.com/jeonghanlee/EPICS-env/actions/workflows/macos-base.yml/badge.svg)](https://github.com/jeonghanlee/EPICS-env/actions/workflows/macos-base.yml)
 [![Linter Run](https://github.com/jeonghanlee/EPICS-env/actions/workflows/linter.yml/badge.svg)](https://github.com/jeonghanlee/EPICS-env/actions/workflows/linter.yml)
+
+Badges show the default branch when it has workflow runs. Otherwise, they
+show the latest run from any branch.
 
 ## Supported platforms
 
@@ -30,6 +34,8 @@ workflow above:
 * Supported: Debian 12 (Bookworm), Rocky Linux 8.10 (Green Obsidian), Rocky
   Linux 10.2 (Red Quartz), Ubuntu 24.04 LTS (Noble Numbat), Ubuntu 26.04 LTS
   (Resolute Raccoon)
+* macOS: Apple Silicon with Homebrew; see
+  [Install EPICS on macOS](./docs/src/procedures/install-macos.md).
 
 ## Documentation
 
@@ -39,6 +45,8 @@ The EPICS-env book is published at
 
 * [Build and use your first EPICS environment](./docs/src/tutorial/first-environment.md),
   a lesson from a fresh clone to a running IOC.
+* [Install EPICS on macOS](./docs/src/procedures/install-macos.md),
+  the Homebrew dependencies, native installation, and IOC verification.
 * [Build and install the environment](./docs/src/procedures/build-and-install.md),
   the build as a task with its verification.
 * [Make targets by purpose](./docs/src/reference/make-targets.md), every make
