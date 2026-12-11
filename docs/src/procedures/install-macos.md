@@ -18,7 +18,7 @@ echo "INSTALL_LOCATION=<install_location>" > configure/CONFIG_SITE.local
 
 Replace `<install_location>` with an absolute writable directory path.
 
-1. Install the missing Homebrew packages and prepare the pinned sources.
+1. Install the missing Homebrew and Python packages and prepare the pinned sources.
 
    ```bash
    bash scripts/install-macos.bash prepare
@@ -26,6 +26,11 @@ Replace `<install_location>` with an absolute writable directory path.
 
    Run this step once per fresh checkout. It clones Base and the modules
    and applies their patches.
+
+   The installer selects Homebrew Python 3.11 and installs NumPy 1.26.4
+   in its user site with `python3 -m pip`. The installation step also ensures
+   this dependency is present. Each account running `pyDevSup` needs NumPy
+   for the selected Python version.
 
    For manual configuration queries, complete the
    [Bash and GNU tool preparation](set-up-shell.md#prerequisites) first.
