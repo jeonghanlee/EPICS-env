@@ -73,10 +73,15 @@ fi
 for formula in "${gnu_tools[@]}"; do
     PATH="${brew_root}/opt/${formula}/libexec/gnubin:${PATH}"
 done
+PATH="${brew_root}/opt/net-snmp/bin:${PATH}"
 export PATH="${brew_root}/opt/bash/bin:${brew_root}/opt/python@3.11/libexec/bin:${brew_root}/opt/openssl@3/bin:${PATH}"
 export PKG_CONFIG_PATH="${brew_root}/opt/libxml2/lib/pkgconfig:${brew_root}/opt/openssl@3/lib/pkgconfig${PKG_CONFIG_PATH:+:${PKG_CONFIG_PATH}}"
 
 if [[ $1 != verify ]]; then
+    net_snmp_config=$(command -v net-snmp-config)
+    [[ -x ${net_snmp_config} ]] || { printf 'Cannot execute %s\n' "${net_snmp_config}" >&2; exit 1; }
+    net_snmp_version=$("${net_snmp_config}" --version)
+    printf 'Net-SNMP: %s (%s)\n' "${net_snmp_config}" "${net_snmp_version}"
     python3 -m pip install --user --disable-pip-version-check "${numpy_requirement}"
 fi
 

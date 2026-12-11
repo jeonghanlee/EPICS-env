@@ -93,6 +93,9 @@ reccaster_CONF_SITE_LINES:=SKIPDEMO=YES
 iocStats_CONF_SITE_LINES:=$(if $(MODS_C17_BRIDGE),USR_CFLAGS += $(MODS_C17_BRIDGE))
 MCoreUtils_CONF_PLATFORM:=Linux
 retools_CONF_SITE_LINES:=USR_CPPFLAGS += -DUSE_TYPED_RSET
+ifeq ($(UNAME_S),Darwin)
+snmp_CONF_SITE_LINES:=USR_INCLUDES += $(filter -I%,$(shell $(shell brew --prefix net-snmp)/bin/net-snmp-config --cflags))
+endif
 
 # These run at parse time, so a generated configure/MODULESGEN.mk left over
 # from an earlier module set (a rename such as feed -> feed-core, or any
