@@ -95,6 +95,9 @@ book pages under `src/` cover the commands of the same work.
   - [sscan-carry-1.5.0.md](archive/sscan-carry-1.5.0.md): sscan carry decisions.
   - [streamdevice-carry-1.5.0.md](archive/streamdevice-carry-1.5.0.md): StreamDevice carry decisions.
 
+  The record of the two retired opcua site patches is
+  [opcua-site-patches-62e4918.md](archive/opcua-site-patches-62e4918.md).
+
   Earlier records and platform notes:
 
   - `milestone-1.3.0.md`: the released 1.3.0 record.
