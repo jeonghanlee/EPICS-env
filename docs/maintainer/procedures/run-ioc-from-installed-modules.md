@@ -24,8 +24,12 @@ to a TCP simulator, temperature updates, and a PVA group.
   on `PATH`; see [Set up a shell with the environment](../../src/procedures/set-up-shell.md).
   Without it, call `<installed_tree>/base/bin/<arch>/iocsh.bash` by its full
   path with the option `-e <installed_tree>`.
-- `readelf` on `PATH`, which the binutils package provides. The loader
-  inspects the libraries before it loads them.
+- On Linux, `readelf` from binutils. On macOS, Xcode Command Line Tools,
+  and the [Bash and GNU tool preparation](set-up-shell.md#prerequisites)
+  in each terminal.
+  The loader inspects the libraries before it loads them. The `linStat`
+  example below requires Linux. The [busy tutorial](../tutorial/first-loader-ioc.md)
+  exercises the installed loader on either platform.
 
 ## Steps
 

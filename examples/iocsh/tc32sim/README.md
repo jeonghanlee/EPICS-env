@@ -4,6 +4,8 @@ Runs the tc32sim application through the installed `iocsh.bash` and the
 native `softIocPVX`. No IOC executable, application DBD, or registrar is
 compiled.
 
+On macOS, preparation selects `iocStats`, `generalTimeReport`, and the Darwin PTY path for the simulator. The host PVs are `:TOD`, `:PROCESS_ID`, `:UPTIME`, and `:STARTTOD` under `ioctestlab-tc32sim`.
+
 ## Source
 
 | Item | Value |
@@ -25,9 +27,9 @@ of the new revision.
 | `prepare.bash` | Fills the run directory from the application checkout, through `../checkout_application.bash` |
 | `tc32sim.acf` | Access security policy of this fixture; every write is trapped |
 
-The application's fragment `tc32simApp/iocsh/tc32sim.iocsh`, its protocol
-`tc32.proto`, its templates and substitution file, and its group definition
-`tcmd_group.json` are used unchanged from the checkout.
+Preparation uses the application fragment, templates, substitution file and
+group definition from the pinned checkout. The Darwin copy of `tc32.proto`
+sets the StreamDevice input terminator to LF for the simulator's TCP lines.
 
 ## Adaptations
 
@@ -57,7 +59,9 @@ The commands use three placeholders:
 | `<repo>` | Top of this repository |
 | `<run_dir>` | New directory for this run, as an absolute path; `prepare.bash` creates it and prints the absolute path as `TC32SIM_RUN=<run_dir>`, the value to use in every later command |
 
-Every terminal below starts with the selected environment:
+On macOS, complete the
+[Bash and GNU tool preparation](../../../docs/src/procedures/set-up-shell.md#prerequisites)
+in all four terminals. Then select the installed environment in every terminal.
 
 ```bash
 source <tree>/setEpicsEnv.bash
@@ -82,7 +86,7 @@ on port 9400`; stop it with Ctrl-C. The simulator needs `socat`.
 
 ```bash
 bash <repo>/examples/iocsh/tc32sim/prepare.bash <run_dir>
-bash <run_dir>/src/simulator/tc32_emulator.bash --port 9400
+bash <run_dir>/tc32_emulator.bash --port 9400
 ```
 
 Terminal 2, the log receiver; stop it with Ctrl-C.
@@ -97,7 +101,7 @@ record list `testlab-tc32sim` into the working directory. Leave it with
 
 ```bash
 cd <run_dir>
-TC32SIM_RUN=<run_dir> iocsh.bash <repo>/examples/iocsh/tc32sim/st.cmd
+TC32SIM_RUN=<run_dir> iocsh.bash <run_dir>/st.cmd
 ```
 
 Terminal 4, the checks of the next section.
@@ -129,13 +133,25 @@ caget -a TC32:001:Ti0 TC32:001:Ti31
 timeout 30 camonitor $(printf 'TC32:001:Ti%d ' $(seq 0 31)) > <run_dir>/updates.txt
 awk '{n[$1]++} END {for (k in n) if (n[k] >= 2) c++; print c+0}' <run_dir>/updates.txt
 pvget TC32:001:group
-caget -a ioctestlab-tc32sim:MEM_FREE ioctestlab-tc32sim:PROCESS_ID
-caget -a ioctestlab-tc32sim:NET:lo:MTU ioctestlab-tc32sim:ROOT:SIZE
 caput TC32:001:Ti0.HIGH 47
 caput TC32:001:Ti0Scale 2
 grep -h -E 'Ti0\.HIGH|Ti0Scale' <run_dir>/autosave/ioctestlab-tc32sim/save/settings.sav
 grep -h -E 'Ti0\.HIGH|Ti0Scale' <run_dir>/autosave/ioctestlab-tc32sim/save/values_pass1.sav
 cat <run_dir>/ioclog.txt
+```
+
+Read the host statistics on Linux with linStat.
+
+```bash
+caget -a ioctestlab-tc32sim:MEM_FREE ioctestlab-tc32sim:PROCESS_ID
+caget -a ioctestlab-tc32sim:NET:lo:MTU ioctestlab-tc32sim:ROOT:SIZE
+```
+
+Read the host statistics on macOS with iocStats.
+
+```bash
+caget -a ioctestlab-tc32sim:TOD ioctestlab-tc32sim:PROCESS_ID
+caget -a ioctestlab-tc32sim:UPTIME ioctestlab-tc32sim:STARTTOD
 ```
 
 For the restoration check, leave the IOC with `exit`, start it again with
@@ -149,10 +165,11 @@ caget TC32:001:Ti0.HIGH TC32:001:Ti0Scale
 | --- | --- | --- |
 | Records | `TC32:001:Ti0` through `TC32:001:Ti31` | `ai`, `DTYP` `stream`, `SCAN` `I/O Intr` |
 | Values | `TC32:001:Ti<n>` | Between 10.0 and 90.0; a read answers within 5 seconds |
-| Updates | The `camonitor` command, which records 30 seconds of all 32 channels, and the `awk` command | `awk` prints `32`, the number of channels with at least two updates within the 30 seconds. The intervals are uneven: the simulator sends all 32 values in one burst and the `I/O Intr` records share that input, so `Ti0` updates about once per second and the other channels about every 3 seconds, with single gaps above 10 seconds |
+| Updates | The `camonitor` command, which records 30 seconds of all 32 channels, and the `awk` command | `awk` prints `32`, the number of channels with at least two updates within the 30 seconds. On Linux the intervals are uneven: the simulator sends all 32 values in one burst and the `I/O Intr` records share that input, so `Ti0` updates about once per second and the other channels about every 3 seconds, with single gaps above 10 seconds |
 | Alarms | `TC32:001:Ti<n>` | `LOW`, `HIGH`, or `HIHI` follow the limits 10, 45, and 60 of the substitution file; `INVALID` means the simulator is not connected |
 | PVA group | `pvget TC32:001:group` | Prints the structure with `tc32` holding `model_number` and `ch00` holding `temp` |
-| linStat | `ioctestlab-tc32sim:MEM_FREE`, `:PROCESS_ID`, `:NET:<NIC>:MTU`, `:ROOT:SIZE` | Readable; `MEM_FREE` advances its timestamp every 10 seconds |
+| Linux (linStat) | `:MEM_FREE`, `:PROCESS_ID`, `:NET:<NIC>:MTU`, `:ROOT:SIZE` | All four PVs are readable. The `:MEM_FREE` timestamp advances every 10 seconds. |
+| macOS (iocStats) | `:TOD`, `:PROCESS_ID`, `:UPTIME`, `:STARTTOD` | All four PVs are readable. The `:TOD` timestamp advances and `:PROCESS_ID` matches the IOC process ID. |
 | retools | `reGrep("^TC32:001:Ti0$")` in `st.cmd` | The IOC terminal prints `TC32:001:Ti0` after `iocInit` |
 | autosave | The two `caput` and two `grep` commands | Within 15 seconds `settings.sav` holds `TC32:001:Ti0.HIGH 47` and `values_pass1.sav` holds `TC32:001:Ti0Scale.VAL 2`; after the restart `caget` returns `47` and `Kelvin` |
 | caPutLog | `cat <run_dir>/ioclog.txt` | Within 15 seconds of each `caput`, one line that names the PV with `new=` and `old=` values |

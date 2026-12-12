@@ -5,7 +5,7 @@ controllers (IOCs). The suite is the set of scripts under
 `examples/iocsh/tests`. It runs the loader through the show mode and in real
 starts, injects faults into a copy of the tree, and starts the three example
 fixtures against their simulators; the opcua fixture builds its simulator server
-from source. `verify_dev_loader.bash` builds `asyn`, StreamDevice, and a small
+from source. On Linux, `verify_dev_loader.bash` builds `asyn`, StreamDevice, and a small
 support module outside the tree, under the log directory, to check the
 development loader `dev_iocsh.bash`. The scripts build nothing for the loader
 itself; they need an installed tree, which this procedure takes from a
@@ -15,7 +15,34 @@ that the suite checks, and the
 [`README.md` of the suite](https://github.com/jeonghanlee/EPICS-env/blob/master/examples/iocsh/tests/README.md)
 lists every script, the expected counts, and the refusal cases.
 
-## Prerequisites
+## Native macOS
+
+Use a dedicated build checkout and its writable candidate installation. Follow
+the [native build procedure](install-macos.md) first.
+The suite repeats the module and Base installs into the location configured
+in that checkout. Use an absolute log directory on an APFS volume outside the
+candidate tree and build checkout, with no whitespace in its name.
+
+The installer's `prepare` step installs the test dependencies. The runner selects Homebrew Bash and GNU utilities for its child scripts.
+The fixture builds also require Git, C/C++ and Python 3. The build account
+needs network access to the pinned Git repositories, access to loopback
+sockets, and free ports 9399, 9400, 4840, 7004, 55064, 55065, 55075 and
+55076. Run one suite at a time. Set these variables to your actual paths:
+
+```bash
+export IOCSH_TEST_TREE=/absolute/path/to/1.5.0/macOS-26.6.2/7.0.10
+export IOCSH_TEST_REPO=/absolute/path/to/dedicated-build
+export IOCSH_TEST_OUT=/absolute/path/to/loader-logs
+bash "$IOCSH_TEST_REPO/examples/iocsh/tests/run_all.bash"
+```
+
+The runner prints Darwin script totals and stores a log for each of the 19
+entries. Read the [Darwin coverage table](https://github.com/jeonghanlee/EPICS-env/blob/master/examples/iocsh/tests/README.md#darwin-coverage)
+for the platform-specific assertions. A nonzero exit or a positive failure
+count fails the run. The per-check counts in the Linux procedure below apply
+only to the corresponding Linux release.
+
+## Linux prerequisites
 
 - A candidate installation on the selected
   [supported operating system](../../src/reference/supported-platforms-and-ci.md),
@@ -53,7 +80,7 @@ lists every script, the expected counts, and the refusal cases.
   tc32sim simulator, 9399 for the EPICS-IOC-Demo simulator, 4840 for the opcua
   simulator server, and 7004 for the log server of the caPutLog fragment.
 
-## Steps
+## Linux steps
 
 1. Build the candidate installation with an install location of its own:
    follow [Choose the install location and release](../../src/procedures/choose-install-location.md)
@@ -177,7 +204,7 @@ lists every script, the expected counts, and the refusal cases.
    grep -a '^FAIL' "${IOCSH_TEST_OUT}"/*.log
    ```
 
-## Verification
+## Linux verification
 
 1. Every script line reports exit status 0 and no `fail` above 0.
    The `run_all.bash` completion status alone does not establish a pass;

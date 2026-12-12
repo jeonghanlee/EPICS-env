@@ -19,6 +19,7 @@
 
 - [Choose the install location and release](procedures/choose-install-location.md)
 - [Build and install the environment](procedures/build-and-install.md)
+- [Install EPICS on macOS](procedures/install-macos.md)
 - [Set up a shell with the environment](procedures/set-up-shell.md)
 - [Uninstall and clean](procedures/uninstall-and-clean.md)
 

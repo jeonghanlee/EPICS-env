@@ -4,7 +4,32 @@ Build the vendor libraries, then run the EPICS-env target sequence to clone,
 patch, configure, build, and install Experimental Physics and Industrial
 Control System (EPICS) base and every module into the installed tree.
 
-## Prerequisites
+For a full installation on macOS, follow [Install EPICS on macOS](install-macos.md).
+For Base alone, use the commands below. The Linux procedure starts at [Linux prerequisites](#linux-prerequisites).
+
+## EPICS Base on macOS
+
+For a native Base installation, run the following in Bash from a fresh clone
+with Xcode Command Line Tools, Homebrew, and Python 3 available. The build
+uses GNU Make and the patch recipes use GNU patch.
+
+```bash
+brew install make gpatch
+export PATH="$(brew --prefix make)/libexec/gnubin:$(brew --prefix gpatch)/libexec/gnubin:$PATH"
+make init.base
+make patch.base.pr.apply
+make conf.base
+make build.base
+make install.base
+source "$(make -s print-INSTALL_LOCATION_EPICS)/setEpicsEnv.bash"
+softIoc
+```
+
+At the IOC prompt, enter `iocInit` and check for
+`iocRun: All initialization complete`. Enter `exit` to stop the IOC.
+These targets install Base and the environment scripts.
+
+## Linux prerequisites
 
 - The install location is set; see
   [Choose the install location and release](choose-install-location.md).

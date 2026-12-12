@@ -102,6 +102,12 @@ function main {
 
     make -C "${simulator}" open62541 OPEN62541_ENV_PATH="${environment}" OPEN62541_PATH="${prefix}"
     make -C "${simulator}" build certificate OPEN62541_ENV_PATH="${environment}" OPEN62541_PATH="${prefix}"
+    if [[ ${OSTYPE} == darwin* ]]; then
+        # The upstream link sets LC_RPATH to the fixture prefix; use it for open62541.
+        local server="${simulator}/build/opcua-server-sim"
+        install_name_tool -change bin/libopen62541.dylib '@rpath/libopen62541.dylib' "${server}"
+        codesign --force --sign - "${server}"
+    fi
     [[ -x "${simulator}/build/opcua-server-sim" ]] || die "The server was not built: ${simulator}/build/opcua-server-sim"
     [[ -s "${simulator}/${MODEL}/pki/server-cert.der" ]] || die "The server certificate was not created"
 

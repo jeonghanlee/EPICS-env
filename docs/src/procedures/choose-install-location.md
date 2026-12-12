@@ -10,6 +10,9 @@ creating directories or generated files. The default is `${HOME}/epics`.
 - An absolute directory path that your user can create or write to.
 - `python3` on `PATH`; `make` stops while reading its configuration when it is
   missing.
+- On macOS, complete the [Bash and GNU tool preparation](set-up-shell.md#prerequisites)
+  before running Make queries. To select a path before the Homebrew dependencies
+  are installed, follow [Install EPICS on macOS](install-macos.md).
 
 1. In `configure/CONFIG_SITE.local`, set the install location:
 

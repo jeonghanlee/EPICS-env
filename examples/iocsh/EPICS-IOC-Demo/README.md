@@ -52,7 +52,9 @@ The commands use three placeholders:
 | `<repo>` | Top of this repository |
 | `<run_dir>` | New directory for this run, as an absolute path; `prepare.bash` creates it and prints the absolute path as `EPICS_IOC_DEMO_RUN=<run_dir>`, the value to use in every later command |
 
-Every terminal below starts with the selected environment:
+On macOS, complete the
+[Bash and GNU tool preparation](../../../docs/src/procedures/set-up-shell.md#prerequisites)
+in all three terminals. Then select the installed environment in every terminal.
 
 ```bash
 source <tree>/setEpicsEnv.bash
@@ -79,7 +81,7 @@ bash <run_dir>/src/simulator/tcpserver.bash 9399
 Terminal 2, the IOC; leave it with `exit`.
 
 ```bash
-EPICS_IOC_DEMO_RUN=<run_dir> iocsh.bash <repo>/examples/iocsh/EPICS-IOC-Demo/st.cmd
+EPICS_IOC_DEMO_RUN=<run_dir> iocsh.bash <run_dir>/st.cmd
 ```
 
 Terminal 3, the checks of the next section.

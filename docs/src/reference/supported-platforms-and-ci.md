@@ -5,15 +5,34 @@ base and modules on six Linux operating systems (OS). Each OS has one
 continuous integration (CI) workflow in `.github/workflows/` that builds and
 checks the whole environment in a container. Two more workflows lint the Bash
 sources and publish this book. These two run on a GitHub Actions
-`ubuntu-latest` runner. Each OS workflow runs on `ubuntu-latest` for `x86_64`
+`ubuntu-latest` runner. Each Linux workflow runs on `ubuntu-latest` for `x86_64`
 and, for some events, also on `ubuntu-24.04-arm` for `aarch64`, as
-[Architectures in the OS workflows](#architectures-in-the-os-workflows)
+[Architectures in the Linux workflows](#architectures-in-the-linux-workflows)
 describes.
+
+The separate `macOS installed IOC` workflow (`macos-base.yml`) runs on
+`macos-15`. It builds the pinned open62541 into the installation, installs
+Base and the 32 Darwin modules, and runs the installed loader suite with its
+simulators. It then moves the installation, checks its Mach-O dependencies,
+connects pscdrv to a loopback peer, and acquires a simulated detector frame
+over Channel Access. See the [native build procedure](../procedures/install-macos.md).
+
+Darwin includes pscdrv, ADGenICam, and the pmac IP and motor drivers. linStat,
+MCoreUtils, rgamv2, and the Power PMAC SSH driver require Linux. The pinned
+measComp and ADVimba driver Makefiles select Linux and Windows.
+
+In ORIGIN mode, Linux and Darwin pass the install directories and dependencies
+to `makeRPath.pl`. Darwin libraries use `@rpath` install names. Each Mach-O
+image locates its dependencies within the tree relative to `@loader_path`.
+The module build records each library's Mach-O UUID. The loader checks those
+identifiers before starting `softIocPVX`.
 
 ## Supported operating systems and containers
 
 The supported OS list is the set of OS workflows. `README.md` shows one status
-badge for each of them and one for the Linter Run workflow.
+badge for each Linux workflow, the macOS workflow, and Linter Run.
+Badges show the default branch when it has workflow runs. Otherwise, they
+show the latest run from any branch.
 
 | OS | Workflow file | Workflow name | Container image |
 | --- | --- | --- | --- |
@@ -23,10 +42,13 @@ badge for each of them and one for the Linter Run workflow.
 | Rocky Linux 10 | `rocky10.yml` | Rocky 10 | `rockylinux/rockylinux:10` |
 | Ubuntu 24.04 | `ubuntu24.yml` | Ubuntu 24.04 | `ubuntu:24.04` |
 | Ubuntu 26.04 | `ubuntu26.yml` | Ubuntu 26.04 | `ubuntu:26.04` |
+| macOS | `macos-base.yml` | macOS installed IOC | None; `macos-15` runner |
 
-## Architectures in the OS workflows
+<a id="architectures-in-the-os-workflows"></a>
 
-Each OS workflow has one job with a matrix over the architecture. The event
+## Architectures in the Linux workflows
+
+Each Linux workflow has one job with a matrix over the architecture. The event
 that starts the workflow selects the matrix entries:
 
 | Event | Architectures |
@@ -47,9 +69,11 @@ because ADVimba installs vendor libraries for `x86_64` only; its installed
 tree has no ADVimba. The matrix sets `fail-fast: false`, so one entry runs to
 its end when the other fails.
 
-## Package setup in the OS workflows
+<a id="package-setup-in-the-os-workflows"></a>
 
-Each OS workflow prepares its container in the `Install required packages`
+## Package setup in the Linux workflows
+
+Each of the six Linux workflows prepares its container in the `Install required packages`
 step:
 
 - It installs `git`, `make`, `sudo`, `bash`, `wget`, and `unzip` with `apt`
@@ -62,9 +86,11 @@ step:
 - The Ubuntu workflows set the time zone to `America/Los_Angeles` and export
   `LC_CTYPE` and `LC_ALL` as `C.UTF-8`.
 
-## Vendor library build in the OS workflows
+<a id="vendor-library-build-in-the-os-workflows"></a>
 
-Each OS workflow builds the uldaq and open62541 libraries before EPICS-env.
+## Vendor library build in the Linux workflows
+
+Each Linux workflow builds the uldaq and open62541 libraries before EPICS-env.
 The vendor directory is the `vendor` directory of the installed tree, the value
 of `make print-INSTALL_LOCATION_EPICS` followed by `/vendor`. The workflow
 first writes `configure/RELEASE.local` with `VENDOR_ULDAQ_PATH` set to that
@@ -83,11 +109,13 @@ vendor directory.
 
 Both vendor repositories provide `conf.rocky10` as an alias of the existing
 `conf.rocky8` configuration recipe. Both names preserve the Red Hat linker
-settings and installation prefix. Every workflow prints the wrapper, the
+settings and installation prefix. Each Linux workflow prints the wrapper, the
 pinned tag and the commit of each vendor checkout when the helper has cloned
 it, which identifies the consumed source.
 
-## Build sequence in each OS workflow
+<a id="build-sequence-in-each-os-workflow"></a>
+
+## Build sequence in each Linux workflow
 
 The `EPICS installation` step runs these make targets in order.
 `github.check` runs `init`, `patch`, `vars`, `conf`, `check.module-deps`,
@@ -99,13 +127,15 @@ The `EPICS installation` step runs these make targets in order.
 | Rocky 10 | `init`, `patch`, `conf`, `check.module-deps`, `build`, `install`, `symlinks` |
 | Ubuntu 24.04, Ubuntu 26.04 | `init`, `patch`, `conf`, `vars`, `check.module-deps`, `build`, `install`, `symlinks` |
 
-All six OS workflows run the module dependency gate `check.module-deps`
+All six Linux workflows run the module dependency gate `check.module-deps`
 after patching and configuration and before compilation. A failing audit
 stops the build.
 
-## Final checks in each OS workflow
+<a id="final-checks-in-each-os-workflow"></a>
 
-The `EPICS Environment Check` step runs the same three targets in every OS
+## Final checks in each Linux workflow
+
+The `EPICS Environment Check` step runs the same three targets in every Linux
 workflow, after the install:
 
 1. `make exist` prints the installed tree to depth 2.
@@ -119,22 +149,46 @@ lists the exit status of each check.
 
 ## Workflow triggers and path filters
 
-A `paths-ignore` filter skips a push only when every changed file matches one
-of its patterns. A push that changes at least one other file runs the
-workflow. A pull request runs every workflow that has a `pull_request`
-trigger, with no path filter. The push triggers of the OS workflows and Linter
-Run have no branch or tag filter, so a tag push also runs them; GitHub Actions
-does not apply path filters to tag pushes.
+For branch pushes and pull requests, `paths-ignore` skips the workflow when
+every changed file matches one of its patterns. A `paths` filter selects the
+workflow when at least one changed file matches. Each build workflow uses
+the same path list for both events.
+
+The Linux build workflows and Linter Run also run on tag pushes. GitHub
+Actions does not apply path filters to tag pushes. The macOS push trigger
+selects branches only, so tags do not start it.
 
 | Workflow | Push trigger | Pull request trigger | Schedule | Manual run |
 | --- | --- | --- | --- | --- |
-| Each OS workflow | Any branch or tag; `paths-ignore` on branch pushes: `**.md`, `docs/**`, `site-template/**`, `LICENSE`, `linter.yml`, `docs.yml`, and the five other OS workflow files | Pull requests to `master` | `0 6 1 * *` | Yes, through `workflow_dispatch` |
+| Each Linux build workflow | Any branch or tag (branch pushes use the exclusions below) | Pull requests to `master` with the same exclusions | `0 6 1 * *` | Yes, through `workflow_dispatch` |
+| macOS installed IOC (`macos-base.yml`) | Any branch when a changed file matches the macOS paths below | Any target branch with the same path filter | None | Yes, through `workflow_dispatch` |
 | Linter Run (`linter.yml`) | Any branch or tag; `paths-ignore` on branch pushes: `docs/**` and `ChangeLog.md` | Pull requests to `master` | None | No |
 | Deploy Docs (`docs.yml`) | `master` only; `paths`: `docs/src/**`, `docs/book.toml`, and `.github/workflows/docs.yml` | None | None | Yes, through `workflow_dispatch` |
 
-The workflow file names in the OS filters are paths under
-`.github/workflows/`. An OS workflow does not ignore its own file, so a push
-that changes only one OS workflow file runs that OS workflow and Linter Run.
+The Linux workflows exclude Markdown files (`**.md`), `docs/**`,
+`site-template/**`, `LICENSE`, the documentation and Linter workflow files,
+and the five other Linux workflow files. They also exclude these macOS paths:
+
+- `.github/workflows/macos-base.yml`
+- `scripts/install-macos.bash`
+- `tools/check-darwin-*`
+- `tools/iocsh_macho.pl`
+- `patch/darwin/**`
+- `examples/iocsh/tests/darwin/**`
+
+The macOS workflow selects its own workflow file, `Makefile`,
+`configure/**`, `patch/**`, `scripts/**`, `tools/**`, `examples/iocsh/**`,
+and `site-template/**`. It also selects these procedures:
+
+- `docs/src/procedures/install-macos.md`
+- `docs/src/procedures/set-up-shell.md`
+- `docs/src/tutorial/first-loader-ioc.md`
+
+For branch pushes and pull requests to `master`, a change confined to the
+macOS paths skips the Linux builds. A shared build change, such as
+`configure/RELEASE`, selects both platforms. A build workflow does not
+exclude its own file, so changing that file selects its build.
+The Bash Linter retains its separate triggers shown above.
 
 ## Linter Run workflow steps
 

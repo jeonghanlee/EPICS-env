@@ -8,7 +8,10 @@ This example uses the `busy` module and needs no device or IOC compilation.
 
 Use an installed EPICS-env tree with the `busy` module and its dependencies,
 created by [Build and install the environment](../procedures/build-and-install.md).
-You need Bash, `readelf`, and two terminals on the same Linux host.
+Use two terminals on the same host. Linux requires Bash and `readelf`.
+On macOS, complete the
+[Bash and GNU tool preparation](../procedures/set-up-shell.md#prerequisites)
+in both terminals before sourcing the environment below.
 Use a test host without another IOC publishing `LOADER:Run`.
 
 Replace `<installed_tree>` with the directory containing `setEpicsEnv.bash`,
@@ -152,10 +155,11 @@ another directory for the exercise, use that path in the `cd` command:
 ```bash
 cd "$HOME/ioc-loader-demo"
 LOADER_TREE="$(readlink -f "<installed_tree>")"
-"$LOADER_TREE/base/bin/linux-x86_64/iocsh.bash" -e "$LOADER_TREE" -n st.cmd
+arch=$(perl "$LOADER_TREE/base/lib/perl/EpicsHostArch.pl")
+"$LOADER_TREE/base/bin/$arch/iocsh.bash" -e "$LOADER_TREE" -n st.cmd
 ```
 
-This path applies to the Linux x86_64 installation used here. The `-e`
+The `-e`
 option selects the environment inside the loader process; it does not set
 up the calling shell for `caget` or `caput`.
 

@@ -1,0 +1,57 @@
+---
+name: macOS installed IOC
+
+on:
+  push:
+    branches: ['**']
+    paths: &macos_paths
+      - '.github/workflows/macos-base.yml'
+      - 'configure/**'
+      - 'patch/**'
+      - 'scripts/**'
+      - 'tools/**'
+      - 'examples/iocsh/**'
+      - 'site-template/**'
+      - 'docs/src/tutorial/first-loader-ioc.md'
+      - 'docs/src/procedures/install-macos.md'
+      - 'docs/src/procedures/set-up-shell.md'
+      - 'Makefile'
+  pull_request:
+    paths: *macos_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installed-ioc:
+    runs-on: macos-15
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare the pinned Darwin sources
+        run: |
+          printf 'INSTALL_LOCATION:=%s/install\n' "$RUNNER_TEMP" > configure/CONFIG_SITE.local
+          bash scripts/install-macos.bash prepare
+      - name: Install Base and Darwin modules
+        run: |
+          bash scripts/install-macos.bash install
+          tree=$("$(brew --prefix make)/libexec/gnubin/make" -s print-INSTALL_LOCATION_EPICS)
+          echo "IOCSH_TEST_TREE=$tree" >> "$GITHUB_ENV"
+          echo "IOCSH_TEST_REPO=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          echo "IOCSH_TEST_OUT=$RUNNER_TEMP/loader-logs" >> "$GITHUB_ENV"
+      - name: Run installed loader and simulator tests
+        run: bash examples/iocsh/tests/run_all.bash
+      - name: Move the installation and acquire a frame over Channel Access
+        run: |
+          moved="$RUNNER_TEMP/relocated tree"
+          mv "$IOCSH_TEST_TREE" "$moved"
+          bash scripts/install-macos.bash verify "$moved"
+          IOCSH_TEST_TREE="$moved" IOCSH_TEST_OUT="$RUNNER_TEMP/moved-logs" \
+            bash examples/iocsh/tests/run_all.bash verify_elf_inspection
+      - name: Print failed loader checks
+        if: failure()
+        run: |
+          if [[ -d "$IOCSH_TEST_OUT" ]]; then
+            grep -nE 'FAIL|failed|refused|timed out' "$IOCSH_TEST_OUT"/*.log || true
+          fi

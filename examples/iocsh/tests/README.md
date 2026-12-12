@@ -7,7 +7,31 @@ refusals, the ELF inspection, the shell lifecycle, the development loader
 [Run the loader verification suite](../../../docs/maintainer/procedures/run-loader-verification-suite.md)
 lists the prerequisites and the steps that build a candidate installation.
 
-## Run
+## Darwin coverage
+
+Run the same `run_all.bash` command after the
+[macOS prerequisites](../../../docs/src/procedures/run-loader-verification-suite.md#native-macos).
+Use a dedicated checkout and install location. The default set contains
+the 32 active pins in the distribution. Each row describes the Darwin check.
+
+| Entries | Darwin evidence |
+| --- | --- |
+| `verify_install_metadata` | Effective source pins, metadata, artifacts and native CPU UUIDs, followed by repeated installs. |
+| `verify_directives`, `verify_dependency_graph` | All 18 directive forms using pcas, dependency order, and libraries mapped by a running IOC with every active module. |
+| `verify_minimal_example`, `verify_relocated_tree` | CA reads and writes the tutorial busy record. After moving an APFS copy to a path with a space, the test checks the live IOC's busy, opcua and vendor open62541 libraries. Removing the copy's vendor directory must fail both the dependency check and loader preflight. |
+| `verify_fixture_tc32sim`, `verify_readme_update_command` | Real TCP simulator, 32 temperatures, CA and PVA, autosave, caPutLog, and host PVs from iocStats. |
+| `verify_fixture_ioc_demo`, `verify_fixture_opcua` | Training-device put/readback and offline alarm, then the pinned OPC UA server and IOC, secure session, restart and recovery. |
+| `verify_multiple_versions`, `verify_resolved_paths`, `verify_make_rules` | A separate pcas v4.13.3 source build, exact selection, and publication and resolution of the default symlink in a private prefix. A running IOC retains its selected library after publication. |
+| `verify_failure_diagnostics`, `verify_build_ids`, `verify_elf_inspection` | Missing versions and defaults, Mach-O UUIDs, static dependency resolution and runtime library paths including vendor open62541. |
+| `verify_docs_and_tools`, `verify_shell_lifecycle` | Tutorial fixture contents, command locations, shell setup and reset, interactive IOC command and clean exit. |
+| `verify_dev_loader`, `observe_truncated_library` | SKIP. The development loader is distributed on Linux. The fault observation tests the Linux ELF loader. |
+
+Native tests use `lsof`, `dwarfdump`, and the installed Mach-O inspector.
+The Linux tests below also cover the interval before native exec using
+`strace`, hide the build checkout during relocation, and exercise Linux
+module build rules. The Darwin substitutions have the scope in the table.
+
+## Linux run
 
 ```bash
 IOCSH_TEST_TREE=<installed_tree> IOCSH_TEST_REPO=<repo> IOCSH_TEST_OUT=<log_dir> bash <repo>/examples/iocsh/tests/run_all.bash

@@ -3,7 +3,7 @@ name: Debian 12
 
 on:
   push:
-    paths-ignore:
+    paths-ignore: &linux_ignored_paths
       - '**.md'
       - 'docs/**'
       - 'site-template/**'
@@ -15,8 +15,15 @@ on:
       - '.github/workflows/rocky10.yml'
       - '.github/workflows/ubuntu24.yml'
       - '.github/workflows/ubuntu26.yml'
+      - '.github/workflows/macos-base.yml'
+      - 'scripts/install-macos.bash'
+      - 'tools/check-darwin-*'
+      - 'tools/iocsh_macho.pl'
+      - 'patch/darwin/**'
+      - 'examples/iocsh/tests/darwin/**'
   pull_request:
     branches: [master]
+    paths-ignore: *linux_ignored_paths
   schedule:
     # The aarch64 entry of the matrix runs once a month and on a manual run.
     - cron: '0 6 1 * *'

@@ -208,6 +208,7 @@ The local build patches are:
 | --- | --- | --- |
 | `measComp-CONFIG_MEASCOMP.p0.patch` | `patch.measComp` | Installs `cfg/CONFIG_MEASCOMP`, so a module that names `MEASCOMP` inherits `ULDAQ_DIR` |
 | `opcua-CONFIG_OPCUA.p0.patch` | `patch.opcua` | Derives the open62541 library and include directories from `OPEN62541` in the installed `CONFIG_OPCUA` |
+| `darwin/opcua-version-header.p0.patch` | `patch.opcua.version-header` | On macOS, lets Base's expansion tool keep an identical version header at pin `62e4918`, so a repeat installation preserves the recorded dylib |
 | `feed-core-libonly.p0.patch` | `patch.feed-core` | Trims the build to the library and drops the `busy`, `asyn`, and `autosave` references of the unused bundled application |
 | `QPC-dataonly.p0.patch` | `patch.QPC` | Removes module references from the unbuilt example application `Makefile` |
 | `StreamDevice-no-vxi11.p0.patch` | `patch.StreamDevice` | Removes the vxi11 driver registration, which asyn builds only with `DRV_VXI11=YES` |
