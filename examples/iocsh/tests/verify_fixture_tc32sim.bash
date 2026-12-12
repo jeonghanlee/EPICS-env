@@ -57,6 +57,19 @@ awk '{split($3,t,":"); s=t[1]*3600+t[2]*60+t[3]; n[$1]++; if ($1 in last) {g=s-l
      END {for (k in n) printf "%-16s updates %4d  largest gap %6.2f s\n", k, n[k], max[k]}' "${D}/camon-all" | sort -V > "${D}/gaps"
 printf 'over 30 s: channels with at least 2 updates %s of 32, largest gap %s s, Ti0 largest gap %s s\n' "$(awk '$3 >= 2' "${D}/gaps" | wc -l)" "$(awk '{print $6}' "${D}/gaps" | sort -n | tail -n1)" "$(awk '$1=="TC32:001:Ti0"{print $6}' "${D}/gaps")"
 iocsh_test_check "data path: README criterion: every channel updates at least twice in 30 s" iocsh_test_eq "$(awk '$3 >= 2' "${D}/gaps" | wc -l)" 32
+read -r ti0_samples ti0_min ti0_max < <(
+    LC_ALL=C awk '
+        $1 == "TC32:001:Ti0" && $4 ~ /^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$/ {
+            value = $4 + 0
+            if (!samples || value < min + 0) min = $4
+            if (!samples || value > max + 0) max = $4
+            samples++
+        }
+        END { print samples + 0, (samples ? min : "none"), (samples ? max : "none") }
+    ' "${D}/camon-all"
+)
+iocsh_test_check "monitor: TC32:001:Ti0 CA values change in 30 s (samples=${ti0_samples}, min=${ti0_min}, max=${ti0_max})" \
+    test "${ti0_min}" != "${ti0_max}"
 printf 'alarm states in the second read:\n'; awk '{print $5 "-" $6}' "${D}/read2" | sort | uniq -c
 iocsh_test_check "data path: no INVALID alarm" bash -c "! grep -q INVALID '${D}/read2'"
 ( time -p caget TC32:001:Ti0 ) 2>&1 | grep -E 'TC32|real'
@@ -64,9 +77,7 @@ iocsh_test_check "data path: no INVALID alarm" bash -c "! grep -q INVALID '${D}/
 iocsh_test_section "data path: PVA group and monitor"
 pvget TC32:001:group > "${D}/group" 2>&1; printf 'pvget status %s\n' $?; head -n 12 "${D}/group"
 iocsh_test_check "monitor: group holds tc32.model_number and ch00.temp" bash -c "grep -q 'model_number' '${D}/group' && grep -q 'ch00' '${D}/group' && grep -q 'temp' '${D}/group'"
-timeout 4 camonitor TC32:001:Ti0 > "${D}/camon" 2>&1; printf 'camonitor updates in 4 s: %s\n' "$(wc -l < "${D}/camon")"
 timeout 4 pvxmonitor TC32:001:Ti0 > "${D}/pvmon" 2>&1; printf 'pvxmonitor value lines in 4 s: %s\n' "$(grep -c 'value' "${D}/pvmon")"
-iocsh_test_check "monitor: CA monitor delivers changing values" test "$(awk '{print $4}' "${D}/camon" | sort -u | wc -l)" -ge 2
 iocsh_test_check "monitor: PVA monitor delivers updates" test "$(grep -c 'value' "${D}/pvmon")" -ge 2
 
 iocsh_test_section "monitor: linStat, two reads 11 s apart"
