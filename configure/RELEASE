@@ -163,8 +163,8 @@ SRC_VER_SNMP:=1.1.0.4ja
 ## https://github.com/epics-modules/opcua
 ## 2025-11-17
 SRC_NAME_OPCUA:=opcua
-SRC_TAG_OPCUA:=62e4918
-SRC_VER_OPCUA:=62e4918
+SRC_TAG_OPCUA:=1fe8fb6
+SRC_VER_OPCUA:=1fe8fb6
 #OPEN62541_PATH=$(INSTALL_LOCATION_EPICS)/vendor
 ifeq ($(UNAME_S),Darwin)
 # conf.opcua writes this expression into the relocatable CONFIG_OPCUA.
