@@ -3343,7 +3343,7 @@ The runs of 2026-12-11 and 2026-12-12 on `1fe8fb6` without the two site patches 
 - `docs/src/reference/module-pins.md`, `docs/src/reference/make-targets.md`, `docs/maintainer/concepts/upstream-patch-carry.md` and `patch/README.md` name the new pin and no longer name the two patches; the record of the two patches moves from `patch/README.md` to `docs/archive/opcua-site-patches-62e4918.md`, which `patch/README.md` and `docs/README.md` link.
 - `ChangeLog.md`: one entry under `### Unreleased`.
 
-Out of scope: a comment on `epics-modules/opcua#231` (the owner decided on 2026-12-12 not to post one); the six risks that a reading of `1fe8fb6` named and no run checked (a member removed or renamed between two connections, a nested structure during a concurrent write, outgoing data built with the old model, the payload of an update dropped at queue overflow, the show commands without a lock, a clear during the dictionary read); a leak check; the upstream unit tests, which did not build in the trial tree.
+Out of scope: a comment on `epics-modules/opcua#231` (the owner decided on 2026-12-12 not to post one); the six risks that a reading of `1fe8fb6` named and no run checked (a member removed or renamed between two connections, a nested structure during a concurrent write, outgoing data built with the old model, the payload of an update dropped at queue overflow, the show commands without a lock, a clear during the dictionary read; the owner decided on 2026-12-14 not to track them, `docs/CLOSED_DOORS.md`, K23); a leak check; the upstream unit tests, which did not build in the trial tree.
 
 ##### Completion Criteria
 
@@ -3398,7 +3398,7 @@ Superseded Plan Artifacts: none
 - Landing: commit `08510ee` (the pin, the rules, the removal of the two patch files, the documents, the archive record, `ChangeLog.md` and the plan of this row) is on `origin/master`. After `git fetch` at 2026-12-12T23:57:12Z, `origin/master` is `08510ee90ed00313326b4752b07a5a2747c75ff2`. The assistant committed and pushed it under the commit and push delegations of the owner at 2026-12-12T23:57Z.
 - Retired patches: `opcua-disconnect-type-order` and `opcua-type-reload-cache`; their record is `docs/archive/opcua-site-patches-62e4918.md`. `opcua-CONFIG_OPCUA` stays and applies at `1fe8fb6` (T1, T4).
 - Owner decisions: the pin move and the retirement, and no comment on `epics-modules/opcua#231` (D65, 2026-12-12).
-- Not covered: the six risks named under Scope, a leak check and the upstream unit tests.
+- Not covered: the six risks named under Scope (not tracked, `docs/CLOSED_DOORS.md`, K23), a leak check and the upstream unit tests.
 - Test machines: the two machines are shut down since the finished notices of 2026-12-13, which state that they are not needed; their removal is the decision of the owner through the session that provides them.
 
 ##### GitHub Projection

@@ -747,3 +747,49 @@ change.
 
 Decision Date: 2026-11-26.
 Examined at `3ad58bdf62be7a64e26f40fd95a34c1c917e2669`; recorded in the commit that carries this file.
+
+## 2026-12-14
+
+### K23 - Six reconnection cases of opcua `1fe8fb6` are not checked by a run
+
+**Premise.** M41 moved `opcua` to the upstream commit `1fe8fb6`. The module clears the
+custom type descriptions at a reconnection and reads them again
+(`SessionOpen62541::clearCustomTypeDictionaries()`), as it did before that commit;
+`1fe8fb6` keeps a description alive while a cached value or a queued update uses it. A
+reading of that commit named six cases that no run checked: a structure member removed or
+renamed between two connections, a nested structure during a concurrent write, outgoing
+data built with the old model, the payload of an update dropped at queue overflow, the
+show commands that read item data without a lock, and a clear during the dictionary read.
+Read against the fault cases that M41 did run, that looks like test work left open.
+
+**Verdict: Keep.** The six cases come from reading the code; no run showed a wrong value
+or a memory error in any of them. The code is the upstream module, which this repository
+pins and no longer patches for this behavior. The first and the third case concern a
+wrong value; the other four need two threads stopped at a chosen instruction, which a
+fixture run does not produce. The owner decided on 2026-12-14 that the six cases are not
+tracked.
+
+**Evidence.** In M41 / T2, 100 runs of `verify_fixture_opcua` under Valgrind on each of
+the Debian 13 and the Rocky Linux 8.10 test machines ended with IOC status 0, and no
+Valgrind log names a frame of `opcua` or open62541 in an error. A notification arrived
+while the subscriptions were deleted in 9 of these runs on Debian 13 and in 7 on Rocky
+Linux 8.10. The model changes that were run are those of the trial tool of M33,
+`e-run.bash`, which M41 / T2 ran on Rocky Linux 8.10 only. They change whole structures
+and no member of one: a new structure in the place of `udtData` (3 runs), twelve new
+structures put before all others (3 runs), three new structures put before all others
+(1 run), and the structures `udtData` and `udtDemo` exchanged (1 run). `SIM:Udt:Int` was
+42 after each of the 9 reconnections to a model, of which one is a run with the same
+model. None of the runs was built for one of the six cases.
+
+**If this returns.** Recheck when an IOC with the pinned `opcua` shows a wrong value of a
+structure member or ends with a memory error after a reconnection, or when the pin moves
+past a change of the reconnection code. The cheapest case is the first. The trial tools of
+M33 are `work/opcua-weak/e-run.bash` and `work/opcua-weak/mk-model.pl`; both are local and
+not tracked, and the detail of M33 in `docs/milestone-441e2e0.md` names them.
+`mk-model.pl` writes a changed type dictionary of the server model (`plc.json`), and
+`e-run.bash` stops the server and starts it with that model. The check needs one more
+variant that removes a member of a structure and one that renames it. A fault that is
+confirmed by a run goes to the upstream project as a report, not into a site patch.
+
+Decision Date: 2026-12-14.
+Examined at `e1db4095e548941122fec4ec12e5adcabc6a50c1`; recorded in the commit that carries this file.
