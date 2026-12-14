@@ -1,8 +1,8 @@
 diff --git mcaApp/CanberraSrc/Makefile mcaApp/CanberraSrc/Makefile
-index 3fa3dc5..b37300c 100644
+index 41699ef..20ba940 100644
 --- mcaApp/CanberraSrc/Makefile
 +++ mcaApp/CanberraSrc/Makefile
-@@ -63,9 +63,11 @@ mcaAIM_SYS_LIBS_Linux      += net pcap
+@@ -62,9 +62,11 @@ mcaAIM_SYS_LIBS_Linux      += net pcap
  nmcDemo_SYS_LIBS_Linux     += net pcap
  
  # Darwin
