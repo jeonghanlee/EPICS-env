@@ -7,7 +7,7 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/EPICS-env; the open issues are in the GitHub milestone Backlog
 
-Next session entry point: M35 (the second session on the real TC32) is In progress on the measComp pin `c5f4c30` (plan accepted and authorized on 2026-12-14): continue with step 1 of its Implementation Plan, the agreement of the items and the date with the owner of `tcmd` through `LAB-tcmd`. The request of step 1 went to `LAB-tcmd` on 2026-12-14 in two messages (the items 1 to 7 with the questions on the date, the window, the allowed power-off and the executor; then item 8 and the request for one notice when the agreement is complete), and neither of the two was answered on that day: wait for that notice and do not send the request again. A third message of the same day asked by what means the unit is given the other settings of item 8 and how they are read back, and a fourth asked whether the database of the session loads the asyn record of the port and the two reconnect templates; `LAB-tcmd` answered both on that day (Scope); the notice on the agreement is still awaited. The request says that the shipped template of `c5f4c30` gives `TCType` and `OpenTCDetect` the VAL 0 (type J, detection disabled), so the database of the session sets its own VAL. M41 (move `opcua` to the upstream commit `1fe8fb6` and retire its two site patches, D65) is complete (2026-12-13): the pin, the rules, the removal of the two patch files, the documents and the archive record `docs/archive/opcua-site-patches-62e4918.md` are commit `08510ee` on `origin/master`, and T1 to T6 passed (the patch check, the fault cases under Valgrind and the repeated runs on `1fe8fb6` without the two patches, the upstream end-to-end tests on an AddressSanitizer build, the module cycle on both test machines, the search for the old pin and the patch names, the book, and the six CI systems). M40 (move measComp to `c5f4c30`, D64) is complete (2026-12-11): the pin, `conf.measComp` without its ULDAQ link line, the documents, the suite script and the table of the reconnection check with 47 cases are commit `1149ef0` on `origin/master`, and T1 to T6 passed (the three builds, the module cycle, the reconnection check and the whole loader suite on both test machines, the search for the old pin, the book, and the six CI systems). M15 (patch revert on macOS, D66) is complete (2026-12-14): the mca patch regenerated at pin `687d563` is commit `ceb9c7b` on `origin/master`, T1 through T3 passed on Apple Silicon, all four mutations produced the intended failures, and #134 is closed. The macOS CI run of that commit did not run, because no hosted runner took the job. The Deferred rows return to Not started by a new dated decision when their condition holds: M36 an upstream pvxs release that fixes both stops of its T6 (D59, D62), M7 and M8 the decision to move EPICS Base (D50), and M17 a real nine-module cross-build (D4). M39 (build and check the distribution on ARM in CI, D63) is complete (2026-12-10): `master` is at `e886b8d` with the four commits of pull request #149, the host architecture change `0df40fc` and the workflow matrix `7305876`, and T1 to T7 passed; the `aarch64` entries run once a month and on a manual run; M37 (move measComp to the head `f95e8a3` of the fork branch `site`, D60) is complete (2026-12-08): the pin, the documents, the suite script, the table of the reconnection check and `ChangeLog.md` are commit `86f9d20` on `origin/master`, and T1 to T6 passed (the module cycle, the reconnection check with 38 of 38 cases and the whole loader suite on both test machines, the search for the old pin, the book, and the six CI systems); the real TC32 and E-TC ran against `f95e8a3` on 2026-12-08 and 2026-12-09 (`tcmd` `543f4cd` and `428cf3d`), and M38 records the results: 12 of 13 items passed and T7 was not run by decision; M36 (move pvxs to 1.5.4 on Base R7.0.10, D57) is Deferred by D59 (2026-12-07): the runtime check T6 stopped `softIocPVX` of pvxs 1.5.4 with an abort on a malformed name server token and with a segmentation fault on an address list without a valid entry, so the pin stays `tags/1.5.3` with its two carry patches, and the row returns to Not started by a new dated decision when an upstream pvxs release fixes both; the crash with the address list is reported as `epics-base/pvxs#239`, and the name server abort is fixed on the upstream `master` by `70e3c0a` (D62); M1, M2, M3, M5, M6, M12, M13 and M19 are complete and their issues are closed, and M24, which has no issue, is complete; M4 (#99) is complete and its issue is closed: `opcua-server-sim` is the default server of the OPC UA loader example (D36), the fixture, its test, the guard of `guest-suite.bash` and the documents are commits `b4eb90f`, `8b9e2fd` and `4c41136`, T1 to T12 passed (the whole suite on both test machines, 349 checks, and the six CI systems on `ac94cca`); M26 (#146) is retired and its issue is closed as not planned: the exit crash of the `opcua` module after a server restart is already fixed in the upstream `master` (D38), so this repository carries no patch and takes the fix when the module is moved to upstream `master` with the module bump of the release, where `opcua-anon-ns-export` is retired, `opcua-CONFIG_OPCUA` stays and the limitation paragraph of the README of the opcua fixture is removed; D39 (2026-11-23) plans the release: M7 (Base to R7.0.11), M8 (pvxs), M9 (modbus) and M27 (the `opcua` module to upstream `master`, D38) are release work, and M23 (the skill `patch` of the `dev-env` repository for the patch work of the release, D29) is retired by D48 and its work moves into M7 and M8, which record the use of the skill, and D40 deferred M7, M8, M9 and M27 until the release starts, which D49 (2026-11-28) did, and D50 (2026-11-28) defers M7 and M8 again, in the way of D4, because the release keeps EPICS Base at R7.0.10, so M27 does not wait for them and is complete: the pin `fe20f08` and the retirement of `opcua-anon-ns-export` are commit `f35ebce` on `origin/master`, T1 (the module cycle) passed on both test machines, and T2 (30 runs of the opcua fixture test) did not pass on Rocky Linux 8.10, where 3 of 30 runs ended with a segmentation fault of the IOC in `libopen62541` while Debian 13 ended 30 of 30 with status 0, so the limitation paragraph was not removed then; the cause is a use after free in `SessionOpen62541::disconnect()` that came with the upstream commit `4b7954f` (D52), and M31 (#147) carries the patch for it as a row of its own: M31 is complete and its issue is closed: the patch file, its rules, the patch inventory and the two pages are commit `d42b621`, T1 to T4 passed (the module cycle at `71d63e3` on both test machines and 30 of 30 runs of the opcua fixture test on each machine with status 0 and without a core dump), the results are commit `0dd2e50` on `origin/master`, and the report of the fault to the upstream project is M32 (D53, D54), which is complete (2026-12-09): 100 runs under Valgrind with the patch on each test machine reported no error of the module (M32 / T1 and T2), the 100 runs without the patch on Debian 13 had no notification for the structure item while the subscriptions were deleted and reported no error, so the fault was not observed there (M32 / T3), both machines are put back, the report text `work/opcua-t2/valgrind-report.md` agrees with the results (M32 / T4), and the owner created the issue `epics-modules/opcua#230` from that text on 2026-12-09, and M33 (2026-12-04) is complete and carries a second site patch, because a reconnection to a server whose custom types changed frees the types while the cached values of the structure items still point to them (reproduced under Valgrind on Rocky Linux 8.10); its patch file, rules and pages are commit `1616fcf`, its row and the results of T1 to T3 are commit `2db0805`, and T4 passed (the module cycle at `2db0805` and 30 of 30 runs of the opcua fixture test on each test machine with status 0 and without a core dump), and M34 (2026-12-04) is complete: the pin of `opcua` moves from `fe20f08` to the upstream commit `62e4918` with the three patches carried on it, the third patch made again against the new pin because its offsets left `.orig` backups (commit `dfa9c8c`), and T1 to T4 passed (the fault of M33 is reported under Valgrind without its patch and not with it, the module cycle at `dfa9c8c` passed on both test machines, and 30 of 30 runs of the opcua fixture test on each machine ended with status 0 and without a core dump), and the 30 runs of the opcua fixture test of M31 on each machine are the passed second run of M27 / T2, the limitation paragraph is removed in commit `4e19a2b` on `origin/master`, and T3 passed (the whole loader suite on both test machines, 349 checks), and M9 is complete: the module cycle of modbus at the tag R3-5 passed on both test machines (commit `5e53a8b`), the carry patch of modbus is retired, and the issue #141 is closed; M10, M11 and M22 run on the Base pin R7.0.10 and do not wait for them (M22 is complete (D45): its check passed on both test machines against the published image, the commit is `3ad58bd`, the CI of the six systems passed, and K22 of `docs/CLOSED_DOORS.md` records that the CI does not run it); M14 is retired by D42 and complete: the loader does not support pyDevSup, since that would need a general extension or a fragment of its own, and the Python work goes on separately, and its issue #139 is closed as not planned; M16 is retired by D39 and complete, and its issue #135 is closed as not planned; M15 returns to Not started by D66 and M17 stays Deferred; the implementation that follows M12 (identity of shared libraries by build-id) is the row M20, which is complete (#144): a build-id per library in `cfg/build-record` of format 2, a comparison in `iocsh.bash` before the IOC starts, and the exit statuses 64 and 78 are commit `49c5a4d`, and the six CI systems passed; the form of the vendor record, which the wrapper repositories asked about, is decided (D31, D32); from the next release the vendor sources are pinned by tag (D20), and the gate G2 is complete: both wrapper repositories write the vendor record in the decided form (D31, D32) and carry a tag of the new form on that commit (`uldaq-env` `1.2.2-1`, `open62541-env` `1.3.15-2`), and M21 (#145) is complete: `configure/RELEASE` pins the two wrapper tags, `tools/vendor-checkout.bash` takes them for the six OS workflows and the scripts, which is commit `0b8db64`, both test machines built the vendor libraries from the pins and passed the loader suite, and the six CI systems passed; M13 (reccaster as a new module next to recsync, issue #101) is complete: the CI of all six systems failed from the commit that added the module (`0291307`) because the audit of module dependencies marked `reccaster.dbd`, which both modules own, as unknown, and passes since the fix (D24, commit `6e35b28`), and #101 is closed; M24 (take the changed revert tool of the skill `patch`, D30) is complete: the tool, its record and the document lines are commit `2ad1ad0` on `origin/master`, and every check passed (T1 to T7); M10 is complete and its issue #142 is closed (2026-12-05T03:17Z, after M29): the pin `VENDOR_ULDAQ_TAG` is the tag `1.2.2-2` of `uldaq-env`, which is on `5bf26d9` and holds the timeout patch (the gate G4, observed 2026-11-27T08:02Z), the pin is commit `90eb845` (on `origin/master` at 2026-11-27T18:42Z), and both test machines built and loaded the patched library and passed the loader suite (349 checks), the reconnection test of the fork `1612c38` and the module cycle; the first run of the suite had failed until the plan rebuilt measComp after the install of the library (#3 and #5 of `uldaq-env` are complete, and #4, the alarm write, is closed as not planned and is not part of M10); M30 (the reconnection test and the vendor library update of the test machines as tools of `tools/module-check`) is complete: `tools/module-check/guest-meascomp-reconnect.bash`, `tools/module-check/guest-vendor-update.bash` and their rows in the tools reference are commit `d4a6c4b`, T1 to T5 passed (the first form of T4 did not fail `verify_install_metadata`, and the revised T4 failed it as planned on a tree built against the previous pin; the whole suite then passed on both test machines, 349 checks), and the commits are on `origin/master` (observed 2026-11-28T06:56Z); M11 is complete: its checks T1 to T7 passed on 2026-11-25 (D44) and its hardware check T8 passed on 2026-12-04 in the real TC32 session of the gate G5 (complete), which also closed M29, the real-device check of the timeout patch (a row of its own since D47): the IOC did not restart in the losses of its read-only part nor in the 2 h 27 min cable outage, all 32 records were INVALID during each loss and valid after it, and a failed command ended after about 3.1 s with error 7; the limits (the offline start, the outage with the unit powered off, held values of channel 0 only) are carried by M35, which waited for the gate G6, now complete (2026-12-08), was Deferred by D61 (2026-12-09) until the measComp pin that carries the fix of the offline start was chosen, and returns to Not started by D64 behind M40: the run of `f95e8a3` on the lab TC32 and E-TC, recorded in M38, is the baseline (D55); M28 (#143) is complete and its issue is closed: `tools/dev_iocsh.bash` is a front end that leaves `iocsh.bash` unchanged (D56), the implementation is commit `0a41161`, and T1 to T6 passed (the whole suite and the new test file on both test machines, the scenario set on Debian 13 against the released 1.5.0 tree and against a tree with build records of format 2, and the six CI systems on `a333145`); M18 (D35: `iocsh.bash` inserts `on error break` into a startup file that has none) is complete: the loader, its test section and the documents are commit `323c921`, the suite passed on both test machines, and the six CI systems passed, and the notice of its plan step 4 went to the 36 live peer sessions on 2026-11-21; M25 (D34) is complete: `iocsh.bash` compares the build-id of each vendor library that a selected module needs with the vendor records and refuses a start that differs (status 78), which is commit `69f03dc`, the whole suite passed on both test machines with the final files, and the six CI systems passed.
+Next session entry point: M35 (the second session on the real TC32) is In progress on the measComp pin `c5f4c30` (plan accepted and authorized on 2026-12-14): continue with step 1 of its Implementation Plan, the agreement of the items and the date with the owner of `tcmd` through `LAB-tcmd`. The request of step 1 went to `LAB-tcmd` on 2026-12-14 in two messages (the items 1 to 7 with the questions on the date, the window, the allowed power-off and the executor; then item 8 and the request for one notice when the agreement is complete), and neither of the two was answered on that day: wait for that notice and do not send the request again. A third message of the same day asked by what means the unit is given the other settings of item 8 and how they are read back, and a fourth asked whether the database of the session loads the asyn record of the port and the two reconnect templates; `LAB-tcmd` answered both on that day (Scope); the notice on the agreement is still awaited. The request says that the shipped template of `c5f4c30` gives `TCType` and `OpenTCDetect` the VAL 0 (type J, detection disabled), so the database of the session sets its own VAL. M7 (move EPICS Base to `tags/R7.0.11`) returned to Not started by D68 (2026-12-16) and is the nearest Ready row: its Implementation Plan and its Test Plan are drafts of 2026-12-17 (D69), so start with the review and the acceptance of the plan. `LAB-EPICS-env`, which installs the measComp of the session of M35 into the lab tree, has not been told of the Base move and is told before M7 is pushed (M35, Dependencies And Decisions). M8 (the pvxs examination with the Base move) waits for M7 and runs its checks on the tree that the build of M7 leaves (D69); its plan is a draft. M42 (move sequencer to `tags/R2-2-10`, added on 2026-12-15) waits for M7 and M8 (D68): its Implementation Plan is a draft, and `R2-2-10` needs every program built against the sequencer to be compiled again. M43 (the survey of the upstream fixes after `R7.0.11`, D69) waits for M7 and M8 and follows M42 (D69). M44 (measComp to the next pin of the fork) and M45 (snmp3 as a module beside `snmp`) are Deferred by D69. M41 (move `opcua` to the upstream commit `1fe8fb6` and retire its two site patches, D65) is complete (2026-12-13): the pin, the rules, the removal of the two patch files, the documents and the archive record `docs/archive/opcua-site-patches-62e4918.md` are commit `08510ee` on `origin/master`, and T1 to T6 passed (the patch check, the fault cases under Valgrind and the repeated runs on `1fe8fb6` without the two patches, the upstream end-to-end tests on an AddressSanitizer build, the module cycle on both test machines, the search for the old pin and the patch names, the book, and the six CI systems). M40 (move measComp to `c5f4c30`, D64) is complete (2026-12-11): the pin, `conf.measComp` without its ULDAQ link line, the documents, the suite script and the table of the reconnection check with 47 cases are commit `1149ef0` on `origin/master`, and T1 to T6 passed (the three builds, the module cycle, the reconnection check and the whole loader suite on both test machines, the search for the old pin, the book, and the six CI systems). M15 (patch revert on macOS, D66) is complete (2026-12-14): the mca patch regenerated at pin `687d563` is commit `ceb9c7b` on `origin/master`, T1 through T3 passed on Apple Silicon, all four mutations produced the intended failures, and #134 is closed. The macOS CI run of that commit did not run, because no hosted runner took the job. The Deferred rows return to Not started by a new dated decision when their condition holds: M36 an upstream pvxs release that fixes both stops of its T6 (D59, D62), M17 a real nine-module cross-build (D4), M44 the next pin of the measComp fork (D69), and M45 a release 0.2.x of snmp3 (D69). M39 (build and check the distribution on ARM in CI, D63) is complete (2026-12-10): `master` is at `e886b8d` with the four commits of pull request #149, the host architecture change `0df40fc` and the workflow matrix `7305876`, and T1 to T7 passed; the `aarch64` entries run once a month and on a manual run; M37 (move measComp to the head `f95e8a3` of the fork branch `site`, D60) is complete (2026-12-08): the pin, the documents, the suite script, the table of the reconnection check and `ChangeLog.md` are commit `86f9d20` on `origin/master`, and T1 to T6 passed (the module cycle, the reconnection check with 38 of 38 cases and the whole loader suite on both test machines, the search for the old pin, the book, and the six CI systems); the real TC32 and E-TC ran against `f95e8a3` on 2026-12-08 and 2026-12-09 (`tcmd` `543f4cd` and `428cf3d`), and M38 records the results: 12 of 13 items passed and T7 was not run by decision; M36 (move pvxs to 1.5.4 on Base R7.0.10, D57) is Deferred by D59 (2026-12-07): the runtime check T6 stopped `softIocPVX` of pvxs 1.5.4 with an abort on a malformed name server token and with a segmentation fault on an address list without a valid entry, so the pin stays `tags/1.5.3` with its two carry patches, and the row returns to Not started by a new dated decision when an upstream pvxs release fixes both; the crash with the address list is reported as `epics-base/pvxs#239`, and the name server abort is fixed on the upstream `master` by `70e3c0a` (D62); M1, M2, M3, M5, M6, M12, M13 and M19 are complete and their issues are closed, and M24, which has no issue, is complete; M4 (#99) is complete and its issue is closed: `opcua-server-sim` is the default server of the OPC UA loader example (D36), the fixture, its test, the guard of `guest-suite.bash` and the documents are commits `b4eb90f`, `8b9e2fd` and `4c41136`, T1 to T12 passed (the whole suite on both test machines, 349 checks, and the six CI systems on `ac94cca`); M26 (#146) is retired and its issue is closed as not planned: the exit crash of the `opcua` module after a server restart is already fixed in the upstream `master` (D38), so this repository carries no patch and takes the fix when the module is moved to upstream `master` with the module bump of the release, where `opcua-anon-ns-export` is retired, `opcua-CONFIG_OPCUA` stays and the limitation paragraph of the README of the opcua fixture is removed; D39 (2026-11-23) plans the release: M7 (Base to R7.0.11), M8 (pvxs), M9 (modbus) and M27 (the `opcua` module to upstream `master`, D38) are release work, and M23 (the skill `patch` of the `dev-env` repository for the patch work of the release, D29) is retired by D48 and its work moves into M7 and M8, which record the use of the skill, and D40 deferred M7, M8, M9 and M27 until the release starts, which D49 (2026-11-28) did, and D50 (2026-11-28) defers M7 and M8 again, in the way of D4, because the release keeps EPICS Base at R7.0.10, so M27 does not wait for them and is complete: the pin `fe20f08` and the retirement of `opcua-anon-ns-export` are commit `f35ebce` on `origin/master`, T1 (the module cycle) passed on both test machines, and T2 (30 runs of the opcua fixture test) did not pass on Rocky Linux 8.10, where 3 of 30 runs ended with a segmentation fault of the IOC in `libopen62541` while Debian 13 ended 30 of 30 with status 0, so the limitation paragraph was not removed then; the cause is a use after free in `SessionOpen62541::disconnect()` that came with the upstream commit `4b7954f` (D52), and M31 (#147) carries the patch for it as a row of its own: M31 is complete and its issue is closed: the patch file, its rules, the patch inventory and the two pages are commit `d42b621`, T1 to T4 passed (the module cycle at `71d63e3` on both test machines and 30 of 30 runs of the opcua fixture test on each machine with status 0 and without a core dump), the results are commit `0dd2e50` on `origin/master`, and the report of the fault to the upstream project is M32 (D53, D54), which is complete (2026-12-09): 100 runs under Valgrind with the patch on each test machine reported no error of the module (M32 / T1 and T2), the 100 runs without the patch on Debian 13 had no notification for the structure item while the subscriptions were deleted and reported no error, so the fault was not observed there (M32 / T3), both machines are put back, the report text `work/opcua-t2/valgrind-report.md` agrees with the results (M32 / T4), and the owner created the issue `epics-modules/opcua#230` from that text on 2026-12-09, and M33 (2026-12-04) is complete and carries a second site patch, because a reconnection to a server whose custom types changed frees the types while the cached values of the structure items still point to them (reproduced under Valgrind on Rocky Linux 8.10); its patch file, rules and pages are commit `1616fcf`, its row and the results of T1 to T3 are commit `2db0805`, and T4 passed (the module cycle at `2db0805` and 30 of 30 runs of the opcua fixture test on each test machine with status 0 and without a core dump), and M34 (2026-12-04) is complete: the pin of `opcua` moves from `fe20f08` to the upstream commit `62e4918` with the three patches carried on it, the third patch made again against the new pin because its offsets left `.orig` backups (commit `dfa9c8c`), and T1 to T4 passed (the fault of M33 is reported under Valgrind without its patch and not with it, the module cycle at `dfa9c8c` passed on both test machines, and 30 of 30 runs of the opcua fixture test on each machine ended with status 0 and without a core dump), and the 30 runs of the opcua fixture test of M31 on each machine are the passed second run of M27 / T2, the limitation paragraph is removed in commit `4e19a2b` on `origin/master`, and T3 passed (the whole loader suite on both test machines, 349 checks), and M9 is complete: the module cycle of modbus at the tag R3-5 passed on both test machines (commit `5e53a8b`), the carry patch of modbus is retired, and the issue #141 is closed; M10, M11 and M22 run on the Base pin R7.0.10 and do not wait for them (M22 is complete (D45): its check passed on both test machines against the published image, the commit is `3ad58bd`, the CI of the six systems passed, and K22 of `docs/CLOSED_DOORS.md` records that the CI does not run it); M14 is retired by D42 and complete: the loader does not support pyDevSup, since that would need a general extension or a fragment of its own, and the Python work goes on separately, and its issue #139 is closed as not planned; M16 is retired by D39 and complete, and its issue #135 is closed as not planned; M15 returns to Not started by D66 and M17 stays Deferred; the implementation that follows M12 (identity of shared libraries by build-id) is the row M20, which is complete (#144): a build-id per library in `cfg/build-record` of format 2, a comparison in `iocsh.bash` before the IOC starts, and the exit statuses 64 and 78 are commit `49c5a4d`, and the six CI systems passed; the form of the vendor record, which the wrapper repositories asked about, is decided (D31, D32); from the next release the vendor sources are pinned by tag (D20), and the gate G2 is complete: both wrapper repositories write the vendor record in the decided form (D31, D32) and carry a tag of the new form on that commit (`uldaq-env` `1.2.2-1`, `open62541-env` `1.3.15-2`), and M21 (#145) is complete: `configure/RELEASE` pins the two wrapper tags, `tools/vendor-checkout.bash` takes them for the six OS workflows and the scripts, which is commit `0b8db64`, both test machines built the vendor libraries from the pins and passed the loader suite, and the six CI systems passed; M13 (reccaster as a new module next to recsync, issue #101) is complete: the CI of all six systems failed from the commit that added the module (`0291307`) because the audit of module dependencies marked `reccaster.dbd`, which both modules own, as unknown, and passes since the fix (D24, commit `6e35b28`), and #101 is closed; M24 (take the changed revert tool of the skill `patch`, D30) is complete: the tool, its record and the document lines are commit `2ad1ad0` on `origin/master`, and every check passed (T1 to T7); M10 is complete and its issue #142 is closed (2026-12-05T03:17Z, after M29): the pin `VENDOR_ULDAQ_TAG` is the tag `1.2.2-2` of `uldaq-env`, which is on `5bf26d9` and holds the timeout patch (the gate G4, observed 2026-11-27T08:02Z), the pin is commit `90eb845` (on `origin/master` at 2026-11-27T18:42Z), and both test machines built and loaded the patched library and passed the loader suite (349 checks), the reconnection test of the fork `1612c38` and the module cycle; the first run of the suite had failed until the plan rebuilt measComp after the install of the library (#3 and #5 of `uldaq-env` are complete, and #4, the alarm write, is closed as not planned and is not part of M10); M30 (the reconnection test and the vendor library update of the test machines as tools of `tools/module-check`) is complete: `tools/module-check/guest-meascomp-reconnect.bash`, `tools/module-check/guest-vendor-update.bash` and their rows in the tools reference are commit `d4a6c4b`, T1 to T5 passed (the first form of T4 did not fail `verify_install_metadata`, and the revised T4 failed it as planned on a tree built against the previous pin; the whole suite then passed on both test machines, 349 checks), and the commits are on `origin/master` (observed 2026-11-28T06:56Z); M11 is complete: its checks T1 to T7 passed on 2026-11-25 (D44) and its hardware check T8 passed on 2026-12-04 in the real TC32 session of the gate G5 (complete), which also closed M29, the real-device check of the timeout patch (a row of its own since D47): the IOC did not restart in the losses of its read-only part nor in the 2 h 27 min cable outage, all 32 records were INVALID during each loss and valid after it, and a failed command ended after about 3.1 s with error 7; the limits (the offline start, the outage with the unit powered off, held values of channel 0 only) are carried by M35, which waited for the gate G6, now complete (2026-12-08), was Deferred by D61 (2026-12-09) until the measComp pin that carries the fix of the offline start was chosen, and returns to Not started by D64 behind M40: the run of `f95e8a3` on the lab TC32 and E-TC, recorded in M38, is the baseline (D55); M28 (#143) is complete and its issue is closed: `tools/dev_iocsh.bash` is a front end that leaves `iocsh.bash` unchanged (D56), the implementation is commit `0a41161`, and T1 to T6 passed (the whole suite and the new test file on both test machines, the scenario set on Debian 13 against the released 1.5.0 tree and against a tree with build records of format 2, and the six CI systems on `a333145`); M18 (D35: `iocsh.bash` inserts `on error break` into a startup file that has none) is complete: the loader, its test section and the documents are commit `323c921`, the suite passed on both test machines, and the six CI systems passed, and the notice of its plan step 4 went to the 36 live peer sessions on 2026-11-21; M25 (D34) is complete: `iocsh.bash` compares the build-id of each vendor library that a selected module needs with the vendor records and refuses a start that differs (status 78), which is commit `69f03dc`, the whole suite passed on both test machines with the final files, and the six CI systems passed.
 
 This document carries unfinished work after release 1.5.0. Completed results remain in the prior state named in History. Work continues on master with no release branch (D2), and the rows are taken in table order.
 
@@ -23,8 +23,8 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M4 | opcua-server-sim as the OPC UA example default | Carry-forward | Complete | No | D2, D14, D15, D36, G1 | The OPC UA loader example runs against `opcua-server-sim` built from source, with real example verification; [detail](#m4---opcua-server-sim-as-the-opc-ua-example-default) |
 | M5 | Global IOC startup for common services | Carry-forward | Complete | No | D2, D16 | A global startup file loads the intended common services with a switch for each and passes their integrated verification; [detail](#m5---global-ioc-startup-for-common-services) |
 | M6 | Lua database loading without macros | Carry-forward | Complete | No | D2, D17 | The real IOC with lua loaded survives a database load without macros, with a carried patch and verification evidence; [detail](#m6---lua-database-loading-without-macros) |
-| M7 | Move EPICS Base to R7.0.11 | Milestone | Deferred | No | D2, D3, D39, D40, D48, D49, D50 | Each Base patch is settled for the new pin with the skill `patch`, the use of the skill is recorded with its commit, and Base builds from it; [detail](#m7---move-epics-base-to-r7011) |
-| M8 | Re-examine pvxs with the Base move | Milestone | Deferred | No | D3, D39, D40, D48, D49, D50, M7 | The pvxs pin and patches are settled with the skill `patch`, the differences of its patch work are recorded, and pvxs builds on the new Base; [detail](#m8---re-examine-pvxs-with-the-base-move) |
+| M7 | Move EPICS Base to R7.0.11 | Milestone | Not started | Yes | D2, D3, D39, D40, D48, D49, D50, D68, D69 | Each Base patch is settled for the new pin with the skill `patch`, the use of the skill is recorded with its commit, and Base builds from it; [detail](#m7---move-epics-base-to-r7011) |
+| M8 | Re-examine pvxs with the Base move | Milestone | Not started | No | D3, D39, D40, D48, D49, D50, D68, D69, M7 | The pvxs pin and patches are settled with the skill `patch`, the differences of its patch work are recorded, and pvxs builds on the new Base; [detail](#m8---re-examine-pvxs-with-the-base-move) |
 | M9 | Update modbus to R3-5 | Milestone | Complete | No | D2, D3, D39, D40, D49, D50 | The module cycle passes on both test machines; [detail](#m9---update-modbus-to-r3-5) |
 | M10 | Carry the uldaq-env timeout patch | Milestone | Complete | No | D2, D3, D39, D46, D47, G4 | The pin of the vendor library names the tag of uldaq-env that carries the timeout patch, and both test machines build and load it and pass the measComp reconnection test and the module cycle with it; [detail](#m10---carry-the-uldaq-env-timeout-patch) |
 | M11 | Move measComp to the jeonghanlee fork | Milestone | Complete | No | D2, D3, D39, D44, D46, D55, G5 | The measComp cycle and the TC32 reconnection checks pass; the hardware check T8 passed on a real TC32 on 2026-12-04 with the limits that M35 carries; [detail](#m11---move-meascomp-to-the-jeonghanlee-fork) |
@@ -58,6 +58,10 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M39 | Build and check the distribution on ARM in CI | Milestone | Complete | No | D63 | The six OS workflows build on `ubuntu-latest` and on `ubuntu-24.04-arm` through one matrix, the ARM entries run once a month and by manual run, the host architecture is no longer fixed to `linux-x86_64` in `configure/RULES_BASE` and `tools/check_deps.bash`, and the checks T1 to T7 pass; [detail](#m39---build-and-check-the-distribution-on-arm-in-ci) |
 | M40 | Move measComp to c5f4c30 with the fix of the offline start | Milestone | Complete | No | M37, D50, D61, D64 | `SRC_TAG_MEASCOMP` and `SRC_VER_MEASCOMP` name `c5f4c30`, the carry patch of measComp applies and reverts at the new pin, the module cycle, the measComp reconnection check with the cases that the fork adds at the pin and the whole loader suite pass on both test machines, and the book and the six CI systems pass; [detail](#m40---move-meascomp-to-c5f4c30-with-the-fix-of-the-offline-start) |
 | M41 | Move the opcua module to the upstream commit 1fe8fb6 and retire its two site patches | Milestone | Complete | No | M32, M34, D65 | `SRC_TAG_OPCUA` and `SRC_VER_OPCUA` name `1fe8fb6`, the rules and files of `opcua-disconnect-type-order` and `opcua-type-reload-cache` are removed, the fault cases report no error of the module under Valgrind without them, and the module cycle and the six CI systems pass; [detail](#m41---move-the-opcua-module-to-the-upstream-commit-1fe8fb6-and-retire-its-two-site-patches) |
+| M42 | Move sequencer to R2-2-10 | Milestone | Not started | No | M7, M8, D68 | `SRC_TAG_SNCSEQ` names `tags/R2-2-10`, the documents name the new version, the module cycle passes on both test machines with the dependents of sequencer rebuilt, and the six OS workflows pass; [detail](#m42---move-sequencer-to-r2-2-10) |
+| M43 | Survey the upstream fixes after R7.0.11 for the Base carry | Milestone | Not started | No | M7, M8, D69 | The range from `R7.0.11` to the head of the upstream branch `7.0` is surveyed by `docs/procedures/upstream-fix-carry-procedure.md` together with the refresh of pvxs, the owner has decided the carried set, and the decision record and every adopted patch with its row of `patch/README.md` are committed; [detail](#m43---survey-the-upstream-fixes-after-r7011-for-the-base-carry) |
+| M44 | Move measComp to the next pin of the fork | Milestone | Deferred | No | M40, D69 | Deferred by D69 until the owner of the fork names a commit of the branch `site` after `c5f4c30` as the next pin; then `SRC_TAG_MEASCOMP` and `SRC_VER_MEASCOMP` name it, and the module cycle, the measComp reconnection check and the whole loader suite pass on both test machines; [detail](#m44---move-meascomp-to-the-next-pin-of-the-fork) |
+| M45 | Add snmp3 as a module beside snmp | Milestone | Deferred | No | D69 | Deferred by D69 until `jeonghanlee/snmp3` publishes a release 0.2.x; then `configure/RELEASE` pins it beside `snmp`, which stays, the module builds and loads on both test machines, and the six OS workflows pass; [detail](#m45---add-snmp3-as-a-module-beside-snmp) |
 | G1 | open62541-env changes committed | External gate | Complete | No | | The changes that `opcua-server-sim` needs in `open62541-env` (`CMAKE_EXTRA_OPTIONS` support and `patch/1.5.10.p0.patch`) are committed in that repository; [detail](#g1---open62541-env-changes-committed) |
 | G2 | uldaq-env and open62541-env pin tags | External gate | Complete | No | | Each of the two repositories has a tag that names the source of the vendor library version that EPICS-env pins, with the commit recorded by its owner; [detail](#g2---uldaq-env-and-open62541-env-pin-tags) |
 | G3 | recceiver test image available | External gate | Complete | No | | The image `jeonghanlee/debian13-epics-recceiver-test:1.5.0.1` holds the recsync server at `9834b94` with its packages pinned by version and is published on Docker Hub at the digest recorded in the detail; [detail](#g3---recceiver-test-image-available) |
@@ -65,7 +69,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | G5 | Real TC32 session and its permission | External gate | Complete | No | | The owner of the TC32 has given the permission and the time for one session that cuts its power, pulls its network cable and stops the IOC that normally runs on it; [detail](#g5---real-tc32-session-and-its-permission) |
 | G6 | Second TC32 session and its permission | External gate | Complete | No | | The owner of the TC32 has given the permission and the time for a second session in the week of 2026-12-07 or later, with the list of items agreed; [detail](#g6---second-tc32-session-and-its-permission) |
 
-Tally: 47 items, 42 Complete (M1, M2, M3, M4, M5, M6, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M37, M38, M39, M40, M41 and the gates G1, G2, G3, G4, G5 and G6), 1 In progress (M35) and 4 Deferred (M7, M8, M17 and M36). No item is Blocked or Open. G6, the permission and the time for the second TC32 session, is complete; M35 is In progress since 2026-12-14 on the measComp pin `c5f4c30` that M40 landed: its plan is accepted and authorized, and the request of step 1 went to `LAB-tcmd` on 2026-12-14 and waits for its answer. The Backlog holds no item.
+Tally: 51 items, 42 Complete (M1, M2, M3, M4, M5, M6, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M37, M38, M39, M40, M41 and the gates G1, G2, G3, G4, G5 and G6), 1 In progress (M35), 4 Not started (M7, M8, M42 and M43) and 4 Deferred (M17, M36, M44 and M45). No item is Blocked or Open. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 is Ready, M8 waits for M7, and M42 (move sequencer to R2-2-10), added on 2026-12-15, waits for M7 and M8. M43, M44 and M45 were added on 2026-12-17 (D69): M43 waits for M7 and M8, and M44 and M45 are Deferred. G6, the permission and the time for the second TC32 session, is complete; M35 is In progress since 2026-12-14 on the measComp pin `c5f4c30` that M40 landed: its plan is accepted and authorized, and the request of step 1 went to `LAB-tcmd` on 2026-12-14 and waits for its answer. The Backlog holds no item.
 
 ### Decisions
 
@@ -138,6 +142,8 @@ Tally: 47 items, 42 Complete (M1, M2, M3, M4, M5, M6, M9, M10, M11, M12, M13, M1
 | D65 | M41 opens the move of the `opcua` pin from `62e4918` to the upstream commit `1fe8fb6`, the fix that the upstream project merged for `epics-modules/opcua#230`, and the retirement of the site patches `opcua-disconnect-type-order` (M31) and `opcua-type-reload-cache` (M33), after the runs of 2026-12-11 and 2026-12-12 on `1fe8fb6` without the two patches reported no error of the module. No comment is posted on `epics-modules/opcua#231`. | 2026-12-12 |
 | D66 | M15 returns to Not started. The reason that D4 gives for it, a macOS machine, is met: `master` holds the native macOS installation (merge `6f438e8`), and the workflow `.github/workflows/macos-base.yml` runs it on a `macos-15` runner. The work of M15 is done on macOS, by a session that works there. D66 replaces D4 where it says that M15 stays deferred; M17 stays Deferred. | 2026-12-13 |
 | D67 | The owner leaves to the upstream maintainer the observation that the re-test for `epics-base/pvxs#239` reported (after a failed server setup, a record with a `pva` link holds the value 0 without an alarm), and files no report of it in `epics-base/epics-base`. The course in `epics-base/pvxs#239`: the maintainer confirmed the crash on 2026-12-10 and committed `1db6f24` ("Demote empty address list from error to warning") on the upstream `master` the same day; the owner posted the re-test of `1db6f24` on 2026-12-11 (the crash is gone on Debian 13 and Rocky Linux 8.10) with the observation and the question whether that state is intended; the maintainer answered on 2026-12-14 that an incomplete `iocInit()` is not an intended state, that his immediate goal is no crash, and that a failure that is visible remotely is better done in epics-base, where it applies to all link supports; the owner answered on 2026-12-14 (https://github.com/epics-base/pvxs/issues/239#issuecomment-7715654886) that the purpose of the issue, no crash, is met and that the observation is left to the maintainer. Read at 2026-12-14T22:15Z with `gh`: the issue is open, the latest pvxs release is 1.5.4 (2026-12-07), and the upstream `master` is four commits after it (`70e3c0a`, `d81ca89`, `340fecb`, `1db6f24`), so both stops of M36 / T6 are fixed on `master` and in no release. M36 stays Deferred under the condition of D62. | 2026-12-14 |
+| D68 | EPICS Base moves to `tags/R7.0.11`. M7 (Base to R7.0.11) and M8 (the pvxs examination with the Base move) return to Not started: M7 is Ready and M8 waits for M7. M42 (sequencer to `tags/R2-2-10`) follows M8, so the order is M7, M8, M42, and the module cycle of M42 runs on the tree of the Base pin that M7 lands. Each of the three rows starts its work only after its own implementation plan is accepted and authorized. D68 replaces D50 where it says that M7 and M8 are Deferred, and D57 where it says that M8 stays Deferred; those decisions stay as they were written. | 2026-12-16 |
+| D69 | The work that follows D68 is arranged. In M7 the four site patches of EPICS Base stay site patches and move to the names of the new pin, and the 18 carry patches are examined for removal, because `R7.0.11` contains the pull request or the commit of each. The upstream fixes merged after `R7.0.11` are not examined in M7: M43 surveys them after M7 and M8, in the same pass as the refresh of pvxs that `docs/procedures/upstream-fix-carry-procedure.md` requires. M7 is pushed and verified on its own and becomes Complete first; M8 then runs its checks on the tree that the build of M7 leaves on the test machines and commits its record. M44 (measComp to the next pin of the fork) and M45 (snmp3 as a new module beside `snmp`, which stays) are added as Deferred: M44 until the owner of the fork names a commit of the branch `site` after `c5f4c30` as the next pin, and M45 until `jeonghanlee/snmp3` publishes a release 0.2.x; a new dated decision returns either of them to Not started, and M45 is the last of the order. M43 follows M42, so the order of the rows that can run is M7, M8, M42, M43. The session of M35 runs on a tree of the Base pin `tags/R7.0.10`, as its baseline M38 did, also when M7 lands before the session: the tree of the session is not rebuilt from a commit that holds M7 before it. D69 replaces D50 where it says that EPICS Base stays at `tags/R7.0.10`; D50 stays as it was written. | 2026-12-17 |
 
 ### ID Migration
 
@@ -613,7 +619,7 @@ Observed 2026-11-14 at 19:25 UTC: every change of this detail is on `origin/mast
 Origin: 441e2e0 / M7
 Identity History: none
 GitHub Issue: none
-Status: Deferred
+Status: Not started
 
 ##### Summary
 
@@ -635,7 +641,7 @@ Out of scope: a move to any tag after `R7.0.11`, the pvxs pin (M8), and module u
 
 ##### Dependencies And Decisions
 
-D2, D3, D39 and D40 apply; D39 replaces D2 where it says that there is no release. The patch work is done with the skill `patch` and recorded in this row (D48). D40 defers the item until the release starts, and a new dated decision then returns it to Not started. D49 started the release on 2026-11-28 and returned the item to Not started. D50 defers the item again on 2026-11-28, in the way of D4, because the release keeps EPICS Base at `tags/R7.0.10`; a new dated decision returns it to Not started. On that day the dry run of the 22 patches against the source of `R7.0.11` showed 14 carry patches that reverse-apply, 4 carry patches that differ in some hunks (`pr0837`, `pr0870`, `pr0919` and `pr0934`), and 4 site patches that apply forward: the upstream fixes of the issues 1033 and 1034 are on the branch `7.0` after the tag `R7.0.11`, and the issues 1031 and 879 have no fix in it.
+D2, D3, D39 and D40 apply; D39 replaces D2 where it says that there is no release. The patch work is done with the skill `patch` and recorded in this row (D48). D40 defers the item until the release starts, and a new dated decision then returns it to Not started. D49 started the release on 2026-11-28 and returned the item to Not started. D50 defers the item again on 2026-11-28, in the way of D4, because the release keeps EPICS Base at `tags/R7.0.10`; a new dated decision returns it to Not started. On that day the dry run of the 22 patches against the source of `R7.0.11` showed 14 carry patches that reverse-apply, 4 carry patches that differ in some hunks (`pr0837`, `pr0870`, `pr0919` and `pr0934`), and 4 site patches that apply forward: the upstream fixes of the issues 1033 and 1034 are on the branch `7.0` after the tag `R7.0.11`, and the issues 1031 and 879 have no fix in it. D68 returns the item to Not started on 2026-12-16; it is the first of the order M7, M8, M42. D69 (2026-12-17): the four site patches stay site patches under the names of the new pin, the upstream fixes merged after `R7.0.11` are surveyed by M43 and not here, and the item is pushed and verified on its own before M8 starts. Observed on 2026-12-16 on a scratch copy of the source of `R7.0.11` (`patch --dry-run` with the options of the Base apply rule, and `gh api repos/epics-base/epics-base/compare/R7.0.11...<merge commit>` for each pull request and for `b2d2758`): `R7.0.11` contains the 17 pull requests and the commit of the 18 carry patches (every compare reports `behind`); taken in the reverse of the apply order, 15 of the 18 reverse without a failed hunk, and `pr0837`, `pr0870` and `pr0934` each stop at one hunk, whose cause is not read yet; `pr0919` reverses and also applies forward at an offset of 72 lines in `modules/database/src/ioc/db/dbConvert.c`, so its hunk matches a second place of that file, which is not read yet either; the four site patches apply forward without an offset. Of the issues of the site patches, 1034 and 879 are closed and 1033 and 1031 are open.
 
 ##### Implementation Plan
 
@@ -644,21 +650,39 @@ Plan Acceptance: none
 Implementation Authorization: none
 Superseded Plan Artifacts: none
 
-Define the implementation sequence and resolve the scope questions above when this item is taken.
+1. Settle the premise of each of the 22 patches on the source of `R7.0.11`: read the diff of `pr0837`, `pr0870` and `pr0934` at the hunk where the reverse dry-run stops and show whether a later upstream change of the same lines is the cause; read the second place of `dbConvert.c` where the hunk of `pr0919` applies forward, and show whether the fix is needed there; confirm for each carry patch that the source of `R7.0.11` holds its fix; and run the four site patches forward. Record the outcome of each patch (dropped, re-based, or kept under the new name) in this row. The check that closes the step is T1.
+2. Run stages 1 to 5 of `docs/procedures/module-bump-procedure.md` for EPICS Base and record the decision with the owner.
+3. Compare `tools/revert_patch.bash` with the revert tool of the skill `patch` (D28) and record the commit of the skill that is used.
+4. Edit `SRC_TAG_BASE` and `SRC_VER_BASE` in `configure/RELEASE`; remove the files of the dropped carry patches with `git rm`; move the files of the patches that stay to the names of the new pin with `git mv`; and bring `patch/README.md` to the new set (the carry section and the site section of EPICS Base, with their counts). The check that closes the step is T5; T2 runs on the commit of step 6.
+5. Bring to `7.0.11` the files that name `7.0.10` as the pinned or installed version of EPICS Base: `docs/src/reference/module-pins.md` and the other documents outside `docs/archive`, the scripts of `examples/iocsh/tests` and `examples/commonIocsh/tests`, and `tools/makerpath/scenario_makeRPath.pl`. In `examples/iocsh/tests/verify_make_rules.bash` also bring the check "22 Base patches apply" to the number of Base patch files that stay, and the names of the site patches in the check that follows it to the names of the new pin. Add one entry to `ChangeLog.md`. Record the outcome of the Bump obligation for each patch in this row: the decision record of the next release (`docs/base-carry-<release>.md`) takes it from here, because the number of that release is not set (D49). The checks that close the step are T4 and T6.
+6. Commit under the owner's delegation and run T2 on a fresh clone of the local commit. Before the push, tell `LAB-EPICS-env` that the build of measComp `c5f4c30` for the session of M35 is made from a commit of this repository that does not hold this move, so that it stays on Base 7.0.10 (M35, Dependencies And Decisions), or read there that it was told. After telling it, write the date of the notice in that paragraph of M35 and in the entry point, in place of the sentences that say it has not been told. Then push. The pushed tip is the candidate: the test machines fetch it from origin (`docs/procedures/release-procedure.md`, step 6).
+7. Build the whole distribution from the candidate on both test machines with `tools/module-check/guest-baseline.bash`, without `--rebuild`, in the sandbox checkout `<sandbox>/EPICS-env` of each machine, which `GUEST_CHECKOUT` names (`<sandbox>` is `~/sandbox` unless the owner names another place; `docs/procedures/release-procedure.md`, Test machines). The checkout is a clone at the candidate that holds no source directory of an earlier pin: read `ls -d <sandbox>/EPICS-env/*-src` first, because `make init` skips a source directory that exists, and ask the owner before moving an existing checkout aside. The install location carries the Base version (`PATH_NAME_EPICSVERS` in `configure/CONFIG_SRC`), so the build installs beside a tree of 7.0.10. Write the log of each machine to `work/base-bump/<label>-<os>.log` (`docs/procedures/module-bump-procedure.md`, The checks), and copy its last line and its `Patching` lines of `pvxs-src` into the Evidence cell of T3: `work/` is not tracked, and M8 reads these lines from this row (D69). Leave the tree in place for M8. Then run T3 and T4.
+8. Record each difference found between the skill `patch` and the repository with its outcome, tell the `dev-env` session, and list for the owner the parts of `docs/procedures/upstream-fix-carry-procedure.md` that the skill alone served.
+9. Read the six OS workflows on the pushed candidate (T7).
 
 ##### Test Plan
 
-No accepted test plan is recorded for this item. Define checks using the real implementation and required environment before execution.
-
 | Label | Layer | Method | Environment | Expected Result |
 | --- | --- | --- | --- | --- |
+| T1 | Patch premise | for each of the 22 files `patch/7.0.10-*.p0.patch`: `patch --dry-run` forward and in reverse with the options of the Base apply rule on a clean copy of the source of `R7.0.11`, the 18 carry patches also in the reverse of the apply order on one copy; `gh api repos/epics-base/epics-base/compare/R7.0.11...<merge commit>` for each pull request and for `b2d2758`; and the upstream diff of the lines of each hunk that does not reverse or that applies in both directions | local checkout | every carry patch is shown as contained in `R7.0.11` or is named as re-based with its reason, and every site patch applies forward |
+| T2 | Patch set | on a fresh clone of the local commit of step 6, before the push: `make init`, `make patch`, `make patch.revert`, `make patch` | local Debian 13 host | each `make` ends with status 0; the log of `make patch` has one `Patching` line for every Base patch file that stays, the site patches last and in name order; after the revert `git status --short` in `epics-base-src` lists only the two files that `make conf` writes, and no `.orig` or `.rej` file exists |
+| T3 | Build and installed tree | `tools/module-check/guest-baseline.bash` without `--rebuild` (with `conf.rocky8` on Rocky Linux 8.10) in the sandbox checkout `<sandbox>/EPICS-env` at the pushed candidate, named by `GUEST_CHECKOUT` and holding no source directory of an earlier pin, then `make check.deps` and `make check.env` in that checkout | Debian 13 and Rocky Linux 8.10 test machines | the last line of the build is `BUILD-END rc=0`, the install location ends in `7.0.11`, and both checks end with status 0 |
+| T4 | Loader suite | `tools/module-check/guest-suite.bash` with every script on the installed tree of T3 | Debian 13 and Rocky Linux 8.10 test machines | `run_all rc=0` and `FAIL lines: 0` on both, with the counts of the Expected results table of `examples/iocsh/tests/README.md` |
+| T5 | Summary agreement | the three counts of the Verification section of `docs/procedures/upstream-fix-carry-procedure.md` for the carry track and for the site patches of EPICS Base | local checkout | the three numbers of each agree, and no file, row or subsection named `7.0.10-` remains |
+| T6 | Documents | `git grep -n -F '7.0.10'` over the tracked files outside `docs/archive`, `docs/source-inventory-1.5.0.tsv` and this register, and `mdbook build docs` | local checkout | every remaining line records history and none names `7.0.10` as the pinned or installed version; the book builds without a warning |
+| T7 | CI | the pushed candidate | the six OS workflows | all end with success |
 
 ##### Verification Results
 
-No completed acceptance result is carried for this item.
-
 | Label | Observed At | Environment | Result | Evidence |
 | --- | --- | --- | --- | --- |
+| T1 | Not run | local checkout | Pending | none |
+| T2 | Not run | local Debian 13 host | Pending | none |
+| T3 | Not run | Debian 13 and Rocky Linux 8.10 test machines | Pending | none |
+| T4 | Not run | Debian 13 and Rocky Linux 8.10 test machines | Pending | none |
+| T5 | Not run | local checkout | Pending | none |
+| T6 | Not run | local checkout | Pending | none |
+| T7 | Not run | the six OS workflows | Pending | none |
 
 ##### Closure Evidence
 
@@ -669,7 +693,7 @@ None.
 Origin: 441e2e0 / M8
 Identity History: none
 GitHub Issue: none
-Status: Deferred
+Status: Not started
 
 ##### Summary
 
@@ -689,7 +713,7 @@ Out of scope: module updates and a pvxs version change that M7 does not require.
 
 ##### Dependencies And Decisions
 
-D3, D39 and D40 apply. It waits for M7, and its patch work is recorded in this row (D48). D40 defers the item until the release starts, and a new dated decision then returns it to Not started. D49 started the release on 2026-11-28 and returned the item to Not started. D50 defers the item again on 2026-11-28, in the way of D4, together with M7, because the release keeps EPICS Base at `tags/R7.0.10` and the item has no work without the Base move; a new dated decision returns it to Not started.
+D3, D39 and D40 apply. It waits for M7, and its patch work is recorded in this row (D48). D40 defers the item until the release starts, and a new dated decision then returns it to Not started. D49 started the release on 2026-11-28 and returned the item to Not started. D50 defers the item again on 2026-11-28, in the way of D4, together with M7, because the release keeps EPICS Base at `tags/R7.0.10` and the item has no work without the Base move; a new dated decision returns it to Not started. D68 returns the item to Not started on 2026-12-16; it waits for M7 and comes before M42. D69 (2026-12-17): the item starts when M7 is Complete and runs its checks on the tree that the build of M7 / T3 leaves on the test machines; it has no build of its own while the pin and the two patches stay. The pin stays `tags/1.5.3`, because the move to 1.5.4 is M36, which stays Deferred (D59).
 
 ##### Implementation Plan
 
@@ -698,21 +722,26 @@ Plan Acceptance: none
 Implementation Authorization: none
 Superseded Plan Artifacts: none
 
-Define the implementation sequence and resolve the scope questions above when this item is taken.
+1. Settle the pin and the two patches: the pin stays `tags/1.5.3` (D59), and the two carry patches, which are named for the pvxs version and not for the Base version, are run forward and in reverse on the pinned pvxs source. Record the outcome of each in this row. The check that closes the step is T1.
+2. Run T2 and T3 on the tree that the build of M7 / T3 left on each test machine (D69).
+3. Record each difference found between the skill `patch` and the repository in this work with its outcome.
+4. Commit under the owner's delegation and push. While the pin and the two patches stay, the commit holds this register only: the outcome of step 1, the results of T1 to T3 and the record of step 3.
 
 ##### Test Plan
 
-No accepted test plan is recorded for this item. Define checks using the real implementation and required environment before execution.
-
 | Label | Layer | Method | Environment | Expected Result |
 | --- | --- | --- | --- | --- |
+| T1 | Patch set | on a fresh clone of `origin/master` at the commit that M7 landed: `make init`, `make patch.pvxs.commit.apply`, `make patch.pvxs.commit.revert`, `make patch.pvxs.commit.apply` | local Debian 13 host | each `make` ends with status 0, the apply names both patch files, and after the revert `git status --short` in `pvxs-src` prints nothing |
+| T2 | Build | the lines of the build log that the Evidence cell of M7 / T3 holds for each machine (its last line and the `Patching` lines of `pvxs-src`), and `tools/module-check/guest-suite.bash` with the script `verify_install_metadata` on the tree of M7 / T3, which compares the `version=` and `base=` entries of every installed module with the pins | Debian 13 and Rocky Linux 8.10 test machines | for each machine the Evidence of M7 / T3 holds `BUILD-END rc=0` and one `Patching` line for each of the two pvxs patch files, and `verify_install_metadata` passes with pvxs at `version=1.5.3` and `base=7.0.11` |
+| T3 | Runtime | `tools/module-check/guest-suite.bash` with the script `verify_minimal_example` on the tree of M7 / T3, which starts the minimal example IOC and runs `pvxget EPICSENV:MEM_FREE` | Debian 13 and Rocky Linux 8.10 test machines | the IOC starts, the script prints `pvxget status 0`, and the run reports `FAIL lines: 0` |
 
 ##### Verification Results
 
-No completed acceptance result is carried for this item.
-
 | Label | Observed At | Environment | Result | Evidence |
 | --- | --- | --- | --- | --- |
+| T1 | Not run | local Debian 13 host | Pending | none |
+| T2 | Not run | Debian 13 and Rocky Linux 8.10 test machines | Pending | none |
+| T3 | Not run | Debian 13 and Rocky Linux 8.10 test machines | Pending | none |
 
 ##### Closure Evidence
 
@@ -2730,7 +2759,7 @@ Out of scope: a change of measComp or of the `tcmd` templates (a result that sho
 
 ##### Dependencies And Decisions
 
-D55, D61 and D64 apply. M11 and M29 are complete and supplied the first session. G6 is complete (2026-12-08). The row was Deferred by D61 (2026-12-09) until the measComp pin that carries the fix of the offline start was chosen; D64 (2026-12-10) names `c5f4c30` as the candidate pin, opens M40 for the move and returns the row to Not started, and the session runs on the pin that M40 lands. The cycle runs on the tree of the Base pin `tags/R7.0.10` and does not wait for M7 or M8 (D39).
+D55, D61 and D64 apply. M11 and M29 are complete and supplied the first session. G6 is complete (2026-12-08). The row was Deferred by D61 (2026-12-09) until the measComp pin that carries the fix of the offline start was chosen; D64 (2026-12-10) names `c5f4c30` as the candidate pin, opens M40 for the move and returns the row to Not started, and the session runs on the pin that M40 lands. The cycle runs on the tree of the Base pin `tags/R7.0.10` and does not wait for M7 or M8 (D39). D68 (2026-12-16) moves the Base pin in M7. D69 (2026-12-17): the session runs on a tree of the Base pin `tags/R7.0.10`, as the baseline M38 did, also when M7 lands before it, so the tree of the session is not rebuilt from a commit that holds M7 before the session; the draft of revision 3 of the checklist (`work/checklist-m35-tc32-r3-draft.md`, untracked) holds a line for the Base version of the tree in its identity table since 2026-12-17. `LAB-tcmd` answered on 2026-12-17, read from the installed tree: the tree was installed from `0752183b` of this repository (the `git version` line of its `.versions` file, time stamp 20261106-103723), which is the tag `1.5.0` and pins `tags/R7.0.10` (`git rev-parse '1.5.0^{commit}'` and `configure/RELEASE` at that commit, read here on 2026-12-17); the build records of the four measComp builds in the tree (`c38974e`, `1612c38`, `f95e8a3` and `8963799`) hold `base=7.0.10`; and the tree holds no measComp `c5f4c30` yet. `LAB-EPICS-env` installs modules into that tree, not `LAB-tcmd`: the build of `c5f4c30` for the session is made against the Base of that tree, from a commit of this repository that does not hold M7, and its build record is read for `base=7.0.10` before the first start (section 1 of the checklist). `LAB-EPICS-env` has not been told of the Base move; it was not among the connected sessions on 2026-12-17. It is told before M7 is pushed (step 6 of the plan of M7).
 
 ##### Implementation Plan
 
@@ -2793,7 +2822,7 @@ Out of scope: the Base move and M8, a new carry patch for 1.5.4, a GitHub issue 
 
 ##### Dependencies And Decisions
 
-D50 applies: Base stays at `tags/R7.0.10`, so the item does not wait for M7 or M8, as M9 and M27 did not. D57 (2026-12-07) opens it. D59 (2026-12-07) defers it: the runtime check T6 of D58 failed for `softIocPVX`, and the row waits for an upstream pvxs release that fixes it. D62 (2026-12-09): the crash with the address list is reported as `epics-base/pvxs#239`, and the abort on a malformed name server token is fixed on the upstream `master` by `70e3c0a` (`epics-base/pvxs#238`), in no release yet. D67 (2026-12-14): the crash is fixed on the upstream `master` by `1db6f24`, in no release yet, and the owner leaves the observation of the re-test to the upstream maintainer. The item needs the two test machines, which the session that provides them starts again on a new request after a capacity check; this is not a gate of this repository.
+D50 applies: Base stays at `tags/R7.0.10`, so the item does not wait for M7 or M8, as M9 and M27 did not. D57 (2026-12-07) opens it. D59 (2026-12-07) defers it: the runtime check T6 of D58 failed for `softIocPVX`, and the row waits for an upstream pvxs release that fixes it. D62 (2026-12-09): the crash with the address list is reported as `epics-base/pvxs#239`, and the abort on a malformed name server token is fixed on the upstream `master` by `70e3c0a` (`epics-base/pvxs#238`), in no release yet. D67 (2026-12-14): the crash is fixed on the upstream `master` by `1db6f24`, in no release yet, and the owner leaves the observation of the re-test to the upstream maintainer. D68 (2026-12-16) moves EPICS Base to `tags/R7.0.11` in M7, so the first sentence of this paragraph and the Base version of the title no longer hold; when the row returns to Not started, its title, its Scope and its checks are brought to the Base pin of that day. The item needs the two test machines, which the session that provides them starts again on a new request after a capacity check; this is not a gate of this repository.
 
 ##### Implementation Plan
 
@@ -3429,6 +3458,236 @@ Observed State: none
 Observed Labels: none
 Observed Milestone: none
 Last Compared: never
+
+#### M42 - Move sequencer to R2-2-10
+
+Origin: 441e2e0 / M42
+Identity History: none
+GitHub Issue: none
+Status: Not started
+
+##### Summary
+
+The pin of sequencer is `tags/R2-2-9` (version 2.2.9). The upstream project tagged `R2-2-10` (tag object `c67d231`, commit `16ac5cf`) and published its release on 2026-12-15T14:01:11Z, the first release since the move of the module to `epics-modules` on GitHub. `R2-2-10` is 20 commits ahead of `R2-2-9` and changes 24 files (`gh api repos/epics-modules/sequencer/compare/R2-2-9...R2-2-10`, read on 2026-12-15). Its release notes name three changes: the member `varSize` of `struct seqProgram` uses `size_t` (`src/seq/seq_snc.h`), which needs every existing sequencer program to be compiled again; `seq_queue` uses `epicsAtomic` operations and memory barriers (`src/seq/seq_queue.c`, with its test); and the prototypes of `lemon` have their missing arguments, so that it compiles under C23, the default of GCC 15 (`src/lemon/lemon.c`). This repository carries no sequencer patch. `configure/CONFIG_MODS_DEPS` lists `build.sequencer` for sscan, calc, asyn, std, mca, measComp and motor, and names sequencer (`support/lemon/lemon.c`) among the modules that build with the C17 bridge on Ubuntu 26.04.
+
+##### Scope
+
+Judge `R2-2-10` against the Base pin that M7 lands, `tags/R7.0.11` (D68), and record the decision with the owner; move `SRC_TAG_SNCSEQ` and `SRC_VER_SNCSEQ` in `configure/RELEASE`; bring the documents that name the installed version `2.2.9` to the new version (`docs/src/reference/module-pins.md`, `docs/src/concepts/installed-tree.md`, `docs/maintainer/concepts/module-set.md`, `docs/maintainer/procedures/run-ioc-with-outside-modules.md`); add one entry to `ChangeLog.md`; and run the module cycle, which rebuilds the modules that depend on sequencer.
+
+Out of scope: the removal of sequencer from the C17 bridge list of `configure/CONFIG_MODS_DEPS`, which is a decision of its own after a build on Ubuntu 26.04 without the bridge; the rebuild of site applications and IOCs outside the installed tree that are built against the sequencer; other module updates.
+
+##### Completion Criteria
+
+- `SRC_TAG_SNCSEQ` names `tags/R2-2-10` and `SRC_VER_SNCSEQ` the version of that tag, and no document outside `docs/archive`, `docs/source-inventory-1.5.0.tsv` and this register names `2.2.9` as the installed version.
+- The module cycle of sequencer passes on the Debian 13 and Rocky Linux 8.10 test machines, with every module that lists `build.sequencer` rebuilt.
+- The six OS workflows pass on the pushed commit.
+
+##### Dependencies And Decisions
+
+D68 (2026-12-16) places the item after M7 and M8: it starts when both are Complete, and its module cycle runs on the tree of the Base pin that M7 lands. The owner added the item on 2026-12-15 after the announcement of the release. The change of `varSize` breaks the binary interface between the sequencer library and the programs built against it, so a module built against 2.2.9 is not loaded with 2.2.10 without a rebuild; the cycle rebuilds the dependents inside the installed tree. The item needs the two test machines, which the session that provides them starts again on a new request after a capacity check; this is not a gate of this repository.
+
+##### Implementation Plan
+
+Plan Status: draft
+Plan Acceptance: none
+Implementation Authorization: none
+Superseded Plan Artifacts: none
+
+1. Verify the repository-side claims: the pin and the version value, the dependents in `configure/CONFIG_MODS_DEPS`, the install directory `seq-<version>`, and the files that name `2.2.9`, by the search of `docs/procedures/module-bump-procedure.md`.
+2. Read the 20 commits against the Base pin that M7 lands, `tags/R7.0.11` (D68), and record the decision with the owner.
+3. Edit the pin and the version value, the four documents and `ChangeLog.md`, and run T2.
+4. Commit under the owner's delegation and push. The pushed tip is the candidate: the test machines fetch it from origin (`docs/procedures/release-procedure.md`, step 6).
+5. Run the cycle with `tools/module-check/cycle.bash` on the candidate (T1) and read the six OS workflows (T3).
+
+##### Test Plan
+
+| Label | Layer | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | Module cycle | `tools/module-check/cycle.bash sequencer SNCSEQ <commit>`, with the pushed commit of step 4 as `<commit>` | Debian 13 and Rocky Linux 8.10 test machines | `CYCLE-DONE sequencer <commit>` with status 0, the link `modules/seq -> ./seq-<version>`, the modules that list `build.sequencer` rebuilt, and every log ending with `rc=0` |
+| T2 | Documents | `git grep` for `R2-2-9` and `2.2.9` outside `docs/archive`, `docs/source-inventory-1.5.0.tsv` and this register; `mdbook build docs` | local | the only hit is the earlier entry of `ChangeLog.md`; the book builds with status 0 |
+| T3 | CI | the six OS workflows on the pushed commit | GitHub Actions | all end with success |
+
+##### Verification Results
+
+| Label | Observed At | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | Not run | Debian 13 and Rocky Linux 8.10 test machines | Pending | none |
+| T2 | Not run | local | Pending | none |
+| T3 | Not run | GitHub Actions | Pending | none |
+
+##### Closure Evidence
+
+None.
+
+#### M43 - Survey the upstream fixes after R7.0.11 for the Base carry
+
+Origin: 441e2e0 / M43
+Identity History: none
+GitHub Issue: none
+Status: Not started
+
+##### Summary
+
+M7 moves the pin of EPICS Base to `tags/R7.0.11` and settles the patches that are carried today. The fixes that the upstream project merged after that tag are a separate question: on 2026-12-16 the upstream branch `7.0` is 18 commits ahead of `R7.0.11` and its head is `2acd9ec` of 2026-12-15 (`gh api repos/epics-base/epics-base/compare/R7.0.11...7.0`), no release tag above `R7.0.11` exists, and the upstream milestone "Merge for 7.0.12" has 3 closed and 11 open items and no due date. `docs/procedures/upstream-fix-carry-procedure.md` decides which of them are carried, and it requires that the carry of pvxs is surveyed and refreshed in the same pass.
+
+##### Scope
+
+Run stages 1 to 6 of `docs/procedures/upstream-fix-carry-procedure.md` for EPICS Base on the range from `R7.0.11` to the head of the upstream branch `7.0` on the day of the survey, and the refresh of the pvxs carry in the same pass; present the full scored table to the owner; and, for the set that the owner adopts, generate, name and wire the patches, add their rows to `patch/README.md`, and write the decision record.
+
+Out of scope: the 22 patches that M7 settles, a move of the Base pin, the move of pvxs to another version (M36), and a report to the upstream project.
+
+##### Completion Criteria
+
+- The decision record states the funnel of the survey (enumerated, removed, deferred, scored, met the rule, added or removed by the owner, selected) for EPICS Base and for pvxs.
+- Every adopted patch applies and reverts on the pinned source, has its row in `patch/README.md`, and the summary agreement of the procedure holds.
+- The module checks pass on both test machines and the six OS workflows pass on the pushed commit; when the owner adopts nothing, the decision record alone closes the row.
+
+##### Dependencies And Decisions
+
+D69 (2026-12-17) opens the item and places it after M7 and M8. It waits for M7, because the survey starts from the pin that M7 lands, and for M8, because the refresh of pvxs starts from the pin and the patches that M8 settles. It follows M42 (D69): the order is M7, M8, M42, M43, and no check of this item needs the result of M42. pvxs has the release 1.5.4 above its pin `tags/1.5.3` (`git ls-remote --tags`, read on 2026-12-17), and the move to it is held by D59 in M36: the check of Stage 1 for a release above the pin therefore finds one for pvxs, and the refresh of pvxs runs on the pin `tags/1.5.3` while M36 is Deferred.
+
+##### Implementation Plan
+
+Plan Status: draft
+Plan Acceptance: none
+Implementation Authorization: none
+Superseded Plan Artifacts: none
+
+1. Stage 1: enumerate the range for EPICS Base and for pvxs and record the snapshot of each (the head commit and its date). For pvxs the release 1.5.4 above the pin is known and held by D59 (Dependencies And Decisions), so go on with the pin `tags/1.5.3`.
+2. Stages 2 and 2b: remove what is exclusively documentation, CI or test code, judged from the diff, and establish the dependencies between the fixes.
+3. Stages 3 and 4: run the panel of five reviewers on the full surviving set and compute the rule outcome.
+4. Stage 5: present the complete table and record the owner's decision.
+5. Stage 6 and the patch work for the adopted set, then the checks of the Test Plan.
+
+##### Test Plan
+
+| Label | Layer | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | Patch set | on a fresh clone of the candidate: `make init`, `make patch`, `make patch.revert`, `make patch` | local Debian 13 host | each `make` ends with status 0, every adopted patch prints its `patching file` lines, and after the revert no `.orig` or `.rej` file exists |
+| T2 | Summary agreement | the three counts of the Verification section of `docs/procedures/upstream-fix-carry-procedure.md` for each changed track | local checkout | the three numbers of each track agree |
+| T3 | Module checks | `tools/module-check/guest-baseline.bash` without `--rebuild` in a fresh sandbox checkout of the candidate, as in M7 / T3, then `tools/module-check/guest-suite.bash` with every script on that tree | Debian 13 and Rocky Linux 8.10 test machines | the last line of the build is `BUILD-END rc=0`, and the suite prints `run_all rc=0` and `FAIL lines: 0` on both |
+| T4 | CI | the pushed candidate | the six OS workflows | all end with success |
+
+##### Verification Results
+
+| Label | Observed At | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | Not run | local Debian 13 host | Pending | none |
+| T2 | Not run | local checkout | Pending | none |
+| T3 | Not run | Debian 13 and Rocky Linux 8.10 test machines | Pending | none |
+| T4 | Not run | the six OS workflows | Pending | none |
+
+##### Closure Evidence
+
+None.
+
+#### M44 - Move measComp to the next pin of the fork
+
+Origin: 441e2e0 / M44
+Identity History: none
+GitHub Issue: none
+Status: Deferred
+
+##### Summary
+
+The pin of measComp is `c5f4c30` of the branch `site` of the fork `jeonghanlee/measComp` (M40). The owner expects a later pin and does not know yet which commit it will be. On 2026-12-16 the head of `site` is `05a8ef8`, and the branch `fix-reconnect-single-writer` is three commits ahead of it (`f5a90aa`, `5901a4e`, `1a2c13e`; issue `jeonghanlee/measComp#18`, open) and is not merged (`gh api repos/jeonghanlee/measComp/compare/site...fix-reconnect-single-writer`).
+
+##### Scope
+
+Move `SRC_TAG_MEASCOMP` and `SRC_VER_MEASCOMP` in `configure/RELEASE` to the commit of the branch `site` that the owner of the fork names as the next pin, following `docs/procedures/module-bump-procedure.md`, with the documents, the suite script and the table of the reconnection check that name the pin.
+
+Out of scope: changes of the fork itself, the second TC32 session (M35), and the vendor library.
+
+##### Completion Criteria
+
+- `SRC_TAG_MEASCOMP` and `SRC_VER_MEASCOMP` name the new pin, and the carry patch of measComp applies and reverts at it or is retired.
+- The module cycle, the measComp reconnection check with the cases of the new pin, and the whole loader suite pass on both test machines.
+- The book builds and the six OS workflows pass on the pushed commit.
+
+##### Dependencies And Decisions
+
+D69 (2026-12-17) adds the item as Deferred: it waits until the owner of the fork names a commit of the branch `site` after `c5f4c30` as the next pin, and a new dated decision then returns it to Not started. M40 landed the present pin. Whether the session of M35 runs on `c5f4c30` before this move or waits for the new pin is not decided; the owner decides it when the fork merges the next change.
+
+##### Implementation Plan
+
+Plan Status: draft
+Plan Acceptance: none
+Implementation Authorization: none
+Superseded Plan Artifacts: none
+
+Define the implementation sequence when the next pin is named and the item is taken.
+
+##### Test Plan
+
+No accepted test plan is recorded for this item. Define checks using the real implementation and required environment before execution.
+
+| Label | Layer | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+
+##### Verification Results
+
+No completed acceptance result is carried for this item.
+
+| Label | Observed At | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+
+##### Closure Evidence
+
+None.
+
+#### M45 - Add snmp3 as a module beside snmp
+
+Origin: 441e2e0 / M45
+Identity History: none
+GitHub Issue: none
+Status: Deferred
+
+##### Summary
+
+The distribution holds the module `snmp` at `tags/v1.1.0.4ja` of `jeonghanlee/snmp`. `jeonghanlee/snmp3` is another module, device support for SNMP v1, v2c and v3 on EPICS 7 with one Net-SNMP worker process per address; the distribution does not hold it, and M28 used it only as an example of a module outside the tree. On 2026-12-17 its latest release is 0.1.0 of 2026-12-11 (`gh api repos/jeonghanlee/snmp3/releases`), and no release 0.2.x exists. The owner adds it to the distribution at a release 0.2.x, as the last item of the order.
+
+##### Scope
+
+Add snmp3 at the release 0.2.x that is pinned then as a new module of the distribution: its pin in `configure/RELEASE`, its dependencies in `configure/CONFIG_MODS_DEPS`, its build rules, its row in the documents that list the modules, and one entry in `ChangeLog.md`. The module `snmp` stays as it is.
+
+Out of scope: the removal or the replacement of `snmp`, changes of snmp3 itself, and a site IOC that uses it.
+
+##### Completion Criteria
+
+- `configure/RELEASE` pins snmp3 at a release 0.2.x beside `snmp`, and the audit of module dependencies knows its files.
+- The module builds, installs and loads through `iocsh.bash` on both test machines, and the whole loader suite passes with `snmp` and snmp3 in the tree.
+- The book builds and the six OS workflows pass on the pushed commit.
+
+##### Dependencies And Decisions
+
+D69 (2026-12-17) adds the item as Deferred and as the last of the order: it waits for a release 0.2.x of `jeonghanlee/snmp3`, and a new dated decision then returns it to Not started. The owner decided on 2026-12-17 that `snmp` stays and snmp3 is added beside it.
+
+##### Implementation Plan
+
+Plan Status: draft
+Plan Acceptance: none
+Implementation Authorization: none
+Superseded Plan Artifacts: none
+
+Define the implementation sequence when the release 0.2.x exists and the item is taken.
+
+##### Test Plan
+
+No accepted test plan is recorded for this item. Define checks using the real implementation and required environment before execution.
+
+| Label | Layer | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+
+##### Verification Results
+
+No completed acceptance result is carried for this item.
+
+| Label | Observed At | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+
+##### Closure Evidence
+
+None.
 
 ## Backlog
 
