@@ -24,14 +24,14 @@ fi
 iocsh_test_section "documented wrapper examples"
 iocsh_test_env
 DOC="${R}/docs/src/procedures/set-up-shell.md"
-for tool in softIoc caget pvget pvxget iocsh.bash; do command -v "${tool}"; done | sed "s|${IOCSH_TEST_TREE}|<installed_tree>|" > "${D}/tools.observed"
+for tool in softIoc caget pvget pvxget iocsh.bash; do command -v "${tool}"; done | sed "s|${IOCSH_TEST_TREE}|<installed_tree>|; s|/${EPICS_HOST_ARCH}/|/<arch>/|" > "${D}/tools.observed"
 sed -n '/command -v softIoc caget pvget pvxget iocsh.bash/,/^$/!d; p' "${DOC}" > /dev/null
 awk '/Each tool resolves inside/{f=1; next} f && /```/{c++; next} f && c==1{sub(/^ +/,""); print} c==2{exit}' "${DOC}" > "${D}/tools.documented"
 cat "${D}/tools.observed"
 iocsh_test_check "the five tools resolve where the page says" diff "${D}/tools.documented" "${D}/tools.observed"
 EX="${IOCSH_TEST_REPO}/examples/iocsh/st.cmd"
 iocsh.bash -n "${EX}" | grep -v '^# elf:' | sed "s|${IOCSH_TEST_TREE}|<installed_tree>|g; s|${IOCSH_TEST_REPO}|<repo>|g; s/inspection of [0-9]* dependency/inspection of N dependency/" > "${D}/show.observed"
-awk '/For the minimal example of the repository the output is as follows/{f=1; next} f && /```/{c++; next} f && c==1{sub(/^   /,""); print} c==2{exit}' "${DOC}" | sed 's/inspection of [0-9]* dependency/inspection of N dependency/' > "${D}/show.documented"
+awk '/For the Linux statistics example the output is as follows/{f=1; next} f && /```/{c++; next} f && c==1{sub(/^   /,""); print} c==2{exit}' "${DOC}" | sed 's/inspection of [0-9]* dependency/inspection of N dependency/' > "${D}/show.documented"
 iocsh_test_check "the show-mode output equals the documented output" diff "${D}/show.documented" "${D}/show.observed"
 iocsh.bash -h > "${D}/help"; printf 'help status %s\n' $?
 iocsh_test_check "help names the four options and the three directive keywords" bash -c "grep -q -- '--environment' '${D}/help' && grep -q -- '--show' '${D}/help' && grep -q -- '--non-interactive' '${D}/help' && grep -q -- '--verbose' '${D}/help' && grep -q 'mod and m are accepted' '${D}/help'"
