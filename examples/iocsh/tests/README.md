@@ -152,7 +152,7 @@ judged by their output, which each log holds:
 | `observe_truncated_library.bash` | Three lines `cut at <n>: softIocPVX status <s>`, in the order of a cut inside the last loadable segment, a cut behind it, and a cut near the end of the file; Debian 13 with glibc 2.41 gives 135, 0, 0 and Rocky Linux 8.10 with glibc 2.28 gives 0, 0, 0 |
 
 The checks and the counts apply to the pins of the tree they were recorded
-on, Base 7.0.10 with the versions of `configure/RELEASE`; a pin change adjusts
+on, Base 7.0.11 with the versions of `configure/RELEASE`; a pin change adjusts
 the scripts.
 
 ## Refusal cases

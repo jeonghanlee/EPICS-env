@@ -102,7 +102,7 @@ describes the start with installed modules only. Do not use
    ```
 
    `<name>` is the module name of the directive, `<base_version>` is the EPICS
-   base version of the tree, such as `7.0.10`, and `<macro_name>` is the
+   base version of the tree, such as `7.0.11`, and `<macro_name>` is the
    upper-case environment variable that gets the module directory, such as
    `DEVLOADERDEMO`. The commands write `cfg/build-record` and `cfg/iocsh.conf`
    in `<module_directory>`. Without `--libs` and `--dbds`, `generate` expects

@@ -395,7 +395,7 @@ File naming, so that a lexicographic sort equals the apply order:
 | :-- | :-- | :-- |
 | Carry patch, PR | `<pin>-pr<NNNN>-<slug>.p0.patch`, PR number zero-padded to fixed width | `7.0.10-pr0817-mbbi-cosv-aftc.p0.patch` |
 | Carry patch, commit | `<pin>-<NN>-<sha7>-<slug>.p0.patch`, `NN` a zero-padded sequence in upstream merge order | `1.5.2-03-7490286-pvalink-seq-point.p0.patch` |
-| Site patch | `<pin>-site<NN>-<slug>.p0.patch`, or `<pin>-<NN>-site-<slug>.p0.patch` when it must apply before the PR patches; `NN` a zero-padded sequence in the order the patches were written. A module without a version-anchored glob names its site patch `<module>-<slug>.p0.patch` and applies it by its own `patch.<name>.apply` rule | `7.0.10-site01-dbyacc-eof.p0.patch` |
+| Site patch | `<pin>-site<NN>-<slug>.p0.patch`, or `<pin>-<NN>-site-<slug>.p0.patch` when it must apply before the PR patches; `NN` a zero-padded sequence in the order the patches were written. A module without a version-anchored glob names its site patch `<module>-<slug>.p0.patch` and applies it by its own `patch.<name>.apply` rule | `7.0.11-site01-dbyacc-eof.p0.patch` |
 
 Commit hashes carry no order, so the sequence number supplies it. Assign the
 numbers of carry patches from the Stage 6 list and never renumber a released
@@ -552,8 +552,11 @@ is confirmed by a real run of the apply and revert legs with the new version
 on the make command line (`make patch.<leg>.apply SRC_VER_<KEY>=<new>` and the
 revert), both exiting 0 with no iteration; the files, their `patch/README.md`
 section, and every book sentence that names them go, and a book example that
-regenerated one of them moves to a carry that stays on the tree, so that the
-example still runs.
+regenerated one of them is separated from `patch/`: it names the release that
+shipped the file and compares its result with the file of that release's tag
+(`git show <tag>:patch/<file>`), so that the example still runs. It is not moved
+to a carry that stays, because that carry is dropped in turn when its own pin
+moves.
 The pvxs 1.5.2 track retired this way at the 1.5.3 bump.
 
 ## Completion review

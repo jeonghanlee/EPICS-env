@@ -54,7 +54,7 @@ keep its `.local` settings files for the next build.
    The output names the path that the target removes:
 
    ```
-   Removing <install_location>/<release>/debian-13/7.0.10...
+   Removing <install_location>/<release>/debian-13/7.0.11...
    ```
 
    `<install_location>` is the value of `INSTALL_LOCATION`, and `<release>` is the
@@ -102,7 +102,7 @@ the other two.
    The output is:
 
    ```
-   No <install_location>/<release>/debian-13/7.0.10
+   No <install_location>/<release>/debian-13/7.0.11
    ```
 
 2. Check that no source tree is left:

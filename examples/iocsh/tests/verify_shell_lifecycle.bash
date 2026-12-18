@@ -61,14 +61,14 @@ set timeout 40
 set st [lindex $argv 0]
 spawn -noecho iocsh.bash $st
 set pid [exp_pid]
-expect "7.0.10 > "
+expect "7.0.11 > "
 puts "\nPTY exe [file readlink /proc/$pid/exe]"
 puts "PTY cwd [file readlink /proc/$pid/cwd]"
 puts "PTY fd0 [file readlink /proc/$pid/fd/0]"
 puts "PTY ps [exec ps -o pid=,pgid=,tpgid=,tty= -p $pid]"
 send "epicsEnvShow LINSTAT\r"
 expect -re {LINSTAT=[^\r\n]+}
-expect "7.0.10 > "
+expect "7.0.11 > "
 send "exit\r"
 expect eof
 set w [wait]
@@ -92,7 +92,7 @@ set st [lindex $argv 0]
 set sig [lindex $argv 1]
 spawn -noecho iocsh.bash $st
 set pid [exp_pid]
-expect "7.0.10 > "
+expect "7.0.11 > "
 if {$sig eq "CTRLC"} { send "\003" } else { exec kill -$sig $pid }
 expect { eof { puts "\nSIG eof" } timeout { puts "\nSIG still running after 10 s"; exec kill -KILL $pid; expect eof } }
 puts "SIG wait [wait]"

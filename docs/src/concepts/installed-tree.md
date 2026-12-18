@@ -19,7 +19,7 @@ $(INSTALL_LOCATION)/$(ENV_RELEASE_VERS)/<os_id>-<os_version>/$(SRC_VER_BASE)
 
 `<os_id>` and `<os_version>` are the `ID` and `VERSION_ID` values from
 `/etc/os-release`. The make variable `INSTALL_LOCATION_EPICS` holds the whole
-path, such as `/home/user/epics/<release>/debian-13/7.0.10`, where `<release>`
+path, such as `/home/user/epics/<release>/debian-13/7.0.11`, where `<release>`
 is the EPICS-env release number, for example `1.5.0`, so trees for several
 releases, operating systems, and EPICS base versions can share one
 `INSTALL_LOCATION`.
@@ -116,7 +116,7 @@ of StreamDevice reads:
 format=1
 name=StreamDevice
 version=2.8.26
-base=7.0.10
+base=7.0.11
 arch=linux-x86_64
 macro=STREAM
 dep=asyn 4.46.0
@@ -137,7 +137,7 @@ name=iocStats
 version=4.0.1
 tag=tags/4.0.1
 source=<commit>
-base=7.0.10
+base=7.0.11
 arch=linux-x86_64
 artifact=dbd/devIocStats.dbd <sha256>
 artifact=dbd/devVxStats.dbd <sha256>

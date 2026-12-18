@@ -196,7 +196,7 @@ to 6 and check its output:
    afterIocRunning: create_monitor_set('settings.req','5')
    afterIocRunning: create_monitor_set('values_pass0.req','5')
    afterIocRunning: create_monitor_set('values_pass1.req','10')
-   7.0.10 > caPutLog: disabled
+   7.0.11 > caPutLog: disabled
    ```
 
    The two `log client: connected` lines show that iocLog and caPutLog each

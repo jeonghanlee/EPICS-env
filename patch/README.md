@@ -11,7 +11,7 @@ The patch tracks and file kinds are:
 
 | Kind | File pattern | Applied by | Lifecycle key |
 | :-- | :-- | :-- | :-- |
-| Carry patch, epics-base | `7.0.10-pr<NNNN>-<slug>.p0.patch` (PR unit) or `7.0.10-<NN>-<sha>-<slug>.p0.patch` (direct-commit unit) | `patch.base.pr.apply`, glob `$(SRC_VER_BASE)-*.p0.patch`, C-locale ascending | base pin 7.0.10 |
+| Carry patch, epics-base | `7.0.11-pr<NNNN>-<slug>.p0.patch` (PR unit) or `7.0.11-<NN>-<sha>-<slug>.p0.patch` (direct-commit unit) | `patch.base.pr.apply`, glob `$(SRC_VER_BASE)-*.p0.patch`, C-locale ascending | base pin 7.0.11; no fix merged after the release is carried |
 | Carry patch, pvxs | `<pvxs_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.pvxs.commit.apply`, ascending `NN` = upstream merge order | pvxs pin 1.5.3; two post-release commits carried |
 | Carry patch, autosave | `<autosave_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.autosave.commit.apply`, ascending `NN` = upstream merge order | autosave pin R6-0, version 6.0.0; two post-release commits carried |
 | Carry patch, linStat | `<linstat_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.linStat.commit.apply`, ascending `NN` = upstream merge order | linStat pin 1.2.1; five post-release commits carried |
@@ -22,7 +22,7 @@ The patch tracks and file kinds are:
 | Carry patch, ADCore | `<adcore_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.ADCore.commit.apply`, ascending `NN` = upstream merge order | ADCore pin ee039d2; one post-pin commit carried |
 | Carry patch, pyDevSup | `<pydevsup_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.pyDevSup.commit.apply`, ascending `NN` = upstream merge order | pyDevSup pin 2.1.0; two post-release commits carried |
 | Carry patch, StreamDevice | `<stream_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.StreamDevice.commit.apply`, ascending `NN` = upstream merge order, before the two local StreamDevice patches | StreamDevice pin 2.8.26; one post-release commit carried |
-| Site patch, epics-base | `7.0.10-site<NN>-<slug>.p0.patch`; `7.0.10-<NN>-site-<slug>.p0.patch` when it must apply before the PR units | `patch.base.pr.apply`, the same glob; the `site<NN>` form sorts after the carry patches | base pin 7.0.10 |
+| Site patch, epics-base | `7.0.11-site<NN>-<slug>.p0.patch`; `7.0.11-<NN>-site-<slug>.p0.patch` when it must apply before the PR units | `patch.base.pr.apply`, the same glob; the `site<NN>` form sorts after the carry patches | base pin 7.0.11 |
 | Site patch, other module | `<module>-<slug>.p0.patch` | one named `patch.<name>.apply` rule each, such as `patch.StreamDevice.dbd-tab.apply` | the module pin it targets |
 | Local build patch | `<module>-<slug>.p0.patch` | one named `patch.<name>.apply` rule each, such as `patch.measComp.apply` | the module pin it targets |
 
@@ -35,9 +35,11 @@ eight axes (security, safety, bug, perf, ops, urgency, fit, locality; 0-10
 each, per-axis median), then the adoption rule (ADOPT when ANY of
 `total >= 40/80`, `bug >= 5`, `safety >= 5`, `urgency >= 5` holds), then the
 maintainer's decision, which may add or remove a fix with a recorded reason.
-The full score tables, the swept and deferred fixes, and the maintainer
-decisions are in [`docs/archive/base-carry-1.3.0.md`](../docs/archive/base-carry-1.3.0.md);
-the table below summarizes the outcome per file. The retired pvxs carry patches
+The 18 epics-base carry patches of the pin R7.0.10 are retired: R7.0.11 holds the
+fix of each, and the two fixes that were deferred at R7.0.10 for lack of target
+code (epics-base/epics-base#917 and epics-base/epics-base#856). Their score tables, the swept and
+deferred fixes, and the maintainer decisions are in
+[`docs/archive/base-carry-1.3.0.md`](../docs/archive/base-carry-1.3.0.md). The retired pvxs carry patches
 keep their record in [`docs/archive/pvxs-carry-1.3.0.md`](../docs/archive/pvxs-carry-1.3.0.md).
 The retired modbus carry patch keeps its record in [`docs/archive/modbus-carry-1.5.0.md`](../docs/archive/modbus-carry-1.5.0.md).
 The two retired opcua site patches keep their record in [`docs/archive/opcua-site-patches-62e4918.md`](../docs/archive/opcua-site-patches-62e4918.md).
@@ -53,40 +55,6 @@ either one re-based if the region moved) before the new version ships; see
 [`docs/procedures/upstream-fix-carry-procedure.md`](../docs/procedures/upstream-fix-carry-procedure.md)
 and "Base-bump obligation" in
 [`docs/archive/base-carry-1.3.0.md`](../docs/archive/base-carry-1.3.0.md).
-
-## epics-base 7.0.10 carry (18)
-
-Apply order is the file-name sort order. `Basis` lists the adoption
-conditions met by the per-axis median; `maintainer` marks a maintainer
-decision. `Record` names the run without the identifier of an item in a
-release record: `1.3.0 initial run` for the initial run
-([`docs/archive/base-carry-1.3.0.md`](../docs/archive/base-carry-1.3.0.md)) or the refresh's label and date
-(`Carry refresh 2026-09-03`).
-
-| File | Upstream | Total /80 | Basis | Record |
-| :-- | :-- | :--: | :-- | :-- |
-| `7.0.10-01-b2d2758-putnotify-type-check` | commit `b2d2758` (no PR) dbPutNotifyBlocker type check | 39 | bug, safety | Carry refresh 2026-08-21 |
-| `7.0.10-pr0817-mbbi-cosv-aftc` | epics-base/epics-base#817 mbbiRecord COSV/LALM + AFTC (record hunk only) | 37 | bug, urgency | 1.3.0 initial run |
-| `7.0.10-pr0837-maclib-delim` | epics-base/epics-base#837 macLib mismatched delimiters | 39 | bug, urgency | 1.3.0 initial run |
-| `7.0.10-pr0870-strprintescaped-unterminated` | epics-base/epics-base#870 epicsStrPrintEscaped OOB read | 38 | bug, safety, urgency | 1.3.0 initial run |
-| `7.0.10-pr0890-makerpath-failhard` | epics-base/epics-base#890 configure: fail hard when makeRPath errors | 25 | bug; maintainer (guards the empty `$ORIGIN` runpath trap) | 1.3.0 initial run |
-| `7.0.10-pr0904-carepeater-uaf` | epics-base/epics-base#904 caRepeaterThread use-after-free | 42 | total, bug, safety | 1.3.0 initial run |
-| `7.0.10-pr0913-histogram-oob` | epics-base/epics-base#913 histogramRecord heap OOB write | 51 | total, bug, safety, urgency | 1.3.0 initial run |
-| `7.0.10-pr0914-printf-ls-overflow` | epics-base/epics-base#914 printfRecord `%ls` VAL overflow | 46 | total, bug, safety, urgency | 1.3.0 initial run |
-| `7.0.10-pr0915-ringbytes-hwm` | epics-base/epics-base#915 epicsRingBytes high-water-mark operands | 30 | bug | 1.3.0 initial run |
-| `7.0.10-pr0918-iocsh-onerror-wait` | epics-base/epics-base#918 iocsh `on error wait` parse | 39 | bug, urgency | 1.3.0 initial run |
-| `7.0.10-pr0919-dbconvert-uint64-string` | epics-base/epics-base#919 dbConvert UInt64 to String truncation | 37 | bug, urgency | 1.3.0 initial run |
-| `7.0.10-pr0920-dbstatic-uint64` | epics-base/epics-base#920 dbStaticLib UINT64 read through 32-bit pointer | 46 | total, bug, safety, urgency | 1.3.0 initial run |
-| `7.0.10-pr0922-dbjlink-assign-compare` | epics-base/epics-base#922 dbJLink assignment-instead-of-compare | 37 | bug, urgency | 1.3.0 initial run |
-| `7.0.10-pr0932-ca-input-validation` | epics-base/epics-base#932 database/CA client input validation | 46 | total, bug, safety, urgency | 1.3.0 initial run |
-| `7.0.10-pr0934-rsrv-msg-validation` | epics-base/epics-base#934 RSRV message validation | 52 | total, bug, safety, urgency | 1.3.0 initial run |
-| `7.0.10-pr0935-caget-null` | epics-base/epics-base#935 caget missing NULL check | 35 | safety | 1.3.0 initial run |
-| `7.0.10-pr0948-dbchannel-put-timestring` | epics-base/epics-base#948 dbChannel_put DBR_TIME_STRING | 37 | bug | Carry refresh 2026-08-21 |
-| `7.0.10-pr0949-rsrv-scalar-string-put` | epics-base/epics-base#949 RSRV scalar-string PUT (fixes epics-base/epics-base#943, a regression of the carried epics-base/epics-base#934) | 51 | total, bug, safety, urgency | Carry refresh 2026-09-03 |
-
-Deferred at the applicability gate (no target code at R7.0.10; re-enter on a
-base bump): epics-base/epics-base#917 errlog OOB read, epics-base/epics-base#856 dbCa iocInit wait. Scored and
-dropped: commit `6cf9fe9d8` Repeater announcement silence (total 22).
 
 ## pvxs 1.5.3 carry (2)
 
@@ -253,7 +221,7 @@ ambiguous without an offset, and impossible calendar dates are not newly
 validated by this narrow correction. These limits remain explicit in the
 decision record.
 
-## epics-base 7.0.10 site patches (4)
+## epics-base 7.0.11 site patches (4)
 
 A site patch holds a fix for a bug in the module itself, or a change that
 removes a build requirement, that no upstream release contains yet, and its name
@@ -261,9 +229,9 @@ has no PR number and no commit. It applies and
 reverts with the carry patches and, like them, stops applying when the base
 pin moves.
 
-### 7.0.10-site01-dbyacc-eof
+### 7.0.11-site01-dbyacc-eof
 
-`7.0.10-site01-dbyacc-eof.p0.patch` changes `yyerror` in
+`7.0.11-site01-dbyacc-eof.p0.patch` changes `yyerror` in
 `modules/database/src/ioc/dbStatic/dbYacc.y`.
 
 | Item | Content |
@@ -276,9 +244,9 @@ pin moves.
 | Tested | EPICS base R7.0.10 with the carry patches, on Debian 13 with GCC 14.2.0 and on Rocky Linux 8.10 with GCC 8.5.0, 2026-10-04. |
 | Upstream | The read was added by commit `f9e53dded658b21bbf93155766fe34085ec47099`, "show buffered line along with DB parse error", first released in R7.0.9; the `7.0` branch held the same code on 2026-10-04. R7.0.8 and earlier do not have it. The report states that R7.0.9, R7.0.10, R7.0.11 and the `7.0` tip crash on Debian 13 with GCC 14.2.0 in `softIoc`, `softIocPVA` and, linked against R7.0.10, `softIocPVX` of PVXS 1.5.2, and that R7.0.8.1 prints the error and exits with status 2. Reported upstream as `epics-base/epics-base#1033`; R7.0.11 (published 2026-10-27) and the `7.0` branch tip `c277e97` still held the same code on 2026-10-31. The patch can be dropped when a base release runs the Reproduction without a segmentation fault. |
 
-### 7.0.10-site02-dbstatic-device-menu
+### 7.0.11-site02-dbstatic-device-menu
 
-`7.0.10-site02-dbstatic-device-menu.p0.patch` changes the field-name
+`7.0.11-site02-dbstatic-device-menu.p0.patch` changes the field-name
 suggestion of `dbRecordField` in
 `modules/database/src/ioc/dbStatic/dbLexRoutines.c`.
 
@@ -292,9 +260,9 @@ suggestion of `dbRecordField` in
 | Tested | EPICS base R7.0.10 with the carry patches, on Debian 13 with GCC 14.2.0 and on Rocky Linux 8.10 with GCC 8.5.0, 2026-10-06. |
 | Upstream | The `7.0` branch held the same code on 2026-10-05. The fault was introduced by commit `54ca2cb595ef736c2f8f958bff72fb13efc82f64`, "support menus and devsups" (committed 2025-10-08), first released in R7.0.10; the field-name suggestion itself is in R7.0.8 and later. The report states that R7.0.10, R7.0.11 and the `7.0` tip crash in `softIoc`, `softIocPVA` and `softIocPVX` on Debian 13 with GCC 14.2.0, and that R7.0.9 prints the hint and exits with status 2. Reported upstream as `epics-base/epics-base#1034`; R7.0.11 (published 2026-10-27) and the `7.0` branch tip `c277e97` still held the same code on 2026-10-31. On 2026-11-02 the upstream maintainer opened epics-base/epics-base#1035, a pull request against `7.0` that fixes #1034 differently: it ends the suggestion with `S_stdlib_noConversion` when the field has no `ftPvt`, before the menu is read. The patch can be dropped when a base release runs the Reproduction without a segmentation fault, whether by that change or by a NULL check of the device menu. |
 
-### 7.0.10-site03-lsi-udf
+### 7.0.11-site03-lsi-udf
 
-`7.0.10-site03-lsi-udf.p0.patch` changes `read_string` in
+`7.0.11-site03-lsi-udf.p0.patch` changes `read_string` in
 `modules/database/src/std/dev/devLsiSoft.c`.
 
 | Item | Content |
@@ -307,9 +275,9 @@ suggestion of `dbRecordField` in
 | Tested | The comparison above with the base rebuilt once with every downstream patch reverted and once with all applied: EPICS base R7.0.10 on Debian 13 with GCC 14.2.0, and R7.0.11 on Debian 13 and on Rocky Linux 8.10 with GCC 8.5.0, 2026-10-27. In each run `public.UDF` is 1 without the patch and 0 with it; the four link cases above were run on Rocky Linux 8.10 with R7.0.11. `make patch` and `make patch.revert` return the source to the pinned state. |
 | Upstream | `devLsiSoft.c` of R7.0.11 has no `UDF` handling either; its read path has never cleared `UDF` since the record type was added in 2012 (e01a42805), and the two other callers of `dbGetLinkLS()` in base, `lsoRecord.c` and the `lsi` simulation path, clear `UDF` on a zero return without the length guard. Reported as epics-base/epics-base#1031 on 2026-10-27, asking whether the behavior is intended; the patch stays until a base release settles it. Tracked as issue #112 of this repository. |
 
-### 7.0.10-site04-makerpath-perl
+### 7.0.11-site04-makerpath-perl
 
-`7.0.10-site04-makerpath-perl.p0.patch` adds `src/tools/makeRPath.pl`, points
+`7.0.11-site04-makerpath-perl.p0.patch` adds `src/tools/makeRPath.pl`, points
 `MAKERPATH` in `configure/CONFIG_BASE` at it, and installs it instead of
 `makeRPath.py` through `PERL_SCRIPTS` in `src/tools/Makefile`. It also adds
 the unit test `test/tools/makeRPath.plt`, listed in `test/tools/Makefile`,

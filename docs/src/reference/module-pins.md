@@ -17,7 +17,7 @@ make print-SRC_TAG_<MODULE_KEY>
 
 | Repository | Pin | Version | Install directory |
 | --- | --- | --- | --- |
-| <https://github.com/epics-base/epics-base> | `tags/R7.0.10` | `7.0.10` | `base` |
+| <https://github.com/epics-base/epics-base> | `tags/R7.0.11` | `7.0.11` | `base` |
 
 ## Module repositories and pins
 

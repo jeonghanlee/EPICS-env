@@ -50,14 +50,14 @@ creating directories or generated files. The default is `${HOME}/epics`.
    number of the checkout, for example `1.5.0`:
 
    ```
-   <install_location>/<release>/debian-13/7.0.10
+   <install_location>/<release>/debian-13/7.0.11
    ```
 
    With `<custom_release>` set to `<release>-site`, for example `1.5.0-site`,
    the output is:
 
    ```
-   <install_location>/<release>-site/debian-13/7.0.10
+   <install_location>/<release>-site/debian-13/7.0.11
    ```
 
    The path is `<install_location>/<release>/<os_id>-<os_version>/<base_version>`.

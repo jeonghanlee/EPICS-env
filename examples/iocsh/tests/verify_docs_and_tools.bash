@@ -38,6 +38,6 @@ iocsh_test_check "help names the four options and the three directive keywords" 
 cd "${D}" || exit 2
 printf 'exit\n' | iocsh.bash "${EX}" > "${D}/example.log" 2>&1; s=$?
 iocsh_test_plain "${D}/example.log" > "${D}/example.plain"
-grep -n -E 'runs as /dev/fd/4; generated startup|iocRun: All initialization complete|^7.0.10 >' "${D}/example.plain" | sed "s|${IOCSH_TEST_REPO}|<repo>|" | cut -c1-160
-iocsh_test_check "the documented start shows the mapping line, iocInit, and the prompt, and exit leaves with 0" bash -c "[[ ${s} -eq 0 ]] && grep -q 'iocsh.bash: ${EX} runs as /dev/fd/4; generated startup runs as /dev/fd/3' '${D}/example.plain' && grep -q -- '${IOCSH_TEST_READY_TEXT}' '${D}/example.plain' && grep -q '^7.0.10 > ' '${D}/example.plain'"
+grep -n -E 'runs as /dev/fd/4; generated startup|iocRun: All initialization complete|^7.0.11 >' "${D}/example.plain" | sed "s|${IOCSH_TEST_REPO}|<repo>|" | cut -c1-160
+iocsh_test_check "the documented start shows the mapping line, iocInit, and the prompt, and exit leaves with 0" bash -c "[[ ${s} -eq 0 ]] && grep -q 'iocsh.bash: ${EX} runs as /dev/fd/4; generated startup runs as /dev/fd/3' '${D}/example.plain' && grep -q -- '${IOCSH_TEST_READY_TEXT}' '${D}/example.plain' && grep -q '^7.0.11 > ' '${D}/example.plain'"
 iocsh_test_summary

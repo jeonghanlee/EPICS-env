@@ -14,7 +14,7 @@ that a build with `LINKER_USE_RPATH=ORIGIN` links. Its contract has two parts:
   each dependency, in place and after the tree is copied.
 
 The script under test is `src/tools/makeRPath.pl`, added by
-`patch/7.0.10-site04-makerpath-perl.p0.patch`. It needs Perl 5.10.1, the
+`patch/7.0.11-site04-makerpath-perl.p0.patch`. It needs Perl 5.10.1, the
 minimum of EPICS Base, and the core module `Cwd`. The tests run it under every
 interpreter named in `MAKERPATH_PERLS`, with and without `-CSD`, which is the
 `PERL` of the Base build.
@@ -30,7 +30,7 @@ interpreter named in `MAKERPATH_PERLS`, with and without `-CSD`, which is the
 | Base build comparison | Base with the patches built twice into the same install path, once with `makeRPath.py` and once with the `site04` patch and a `python` and `python3` that fail and record their calls | Both builds finish, the Perl build calls neither command, the lists of installed files differ only by `makeRPath.py` against `makeRPath.pl`, and the `RUNPATH` and `NEEDED` lines of every installed ELF file are equal |
 | Module build comparison | One clone of this repository built twice by the flow in the install location of the machine (Base, sequencer, sscan, calc, asyn, autosave, busy), once without and once with the `site04` patch and a failing `python` and `python3`; the `makeRPath` calls of the module builds are recorded | The dynamic sections of all installed ELF files and the file lists are equal apart from the script names, the Perl build calls neither command, the recorded calls of both builds are the same set and a replay through both scripts is identical, and every distinct call belongs to a class of the input and output scenarios |
 | `test/tools/makeRPath.plt` (in the patch) | Under `make runtests` of Base, the installed script on the inputs of the build (the 14 scenarios), the option forms, `EPICS_DEBUG_RPATH`, and a symbolic link that changes the depth of an entry; 24 cases, each checked on stdout, exit status and stderr, with no reference script | Every check passes under the Perl that runs the tests; the expected texts are the ones derived from the build rules, so the test needs no `makeRPath.py` |
-| Patch round trip | Every `7.0.10-*` patch applied in name order on a fresh Base clone, then reverted in reverse order with `tools/revert_patch.bash` | Both legs exit 0 and the tree returns to its original state, without `makeRPath.pl` |
+| Patch round trip | Every EPICS base patch of the pin (`<base_version>-*`) applied in name order on a fresh Base clone, then reverted in reverse order with `tools/revert_patch.bash` | Both legs exit 0 and the tree returns to its original state, without `makeRPath.pl` |
 
 ## Chosen command lines
 
@@ -104,7 +104,7 @@ no output because the code cannot run.
 
 `makeRPath.pl` keeps the options, the path functions, the stdout text, and the exit statuses of `makeRPath.py`,
 and improves on it where the reference breaks the purpose of the script. Each difference, its reason, and
-the test that pins it are in the table of `7.0.10-site04-makerpath-perl` in `patch/README.md`; in short:
+the test that pins it are in the table of `7.0.11-site04-makerpath-perl` in `patch/README.md`; in short:
 
 - It writes bytes unchanged whatever `-C` options `PERL` carries, because `perl -CSD` encodes the output a
   second time.

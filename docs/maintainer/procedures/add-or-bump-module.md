@@ -235,7 +235,7 @@ of `caPutLog`, which `configure/RELEASE` holds at `tags/R4.2`, to the commit
    The last path component carries the version from step 2:
 
    ```
-   <install_location>/<release>/debian-13/7.0.10/modules/caPutLog-6f9eb3f
+   <install_location>/<release>/debian-13/7.0.11/modules/caPutLog-6f9eb3f
    ```
 
    `<install_location>` is the `INSTALL_LOCATION` of the checkout, and

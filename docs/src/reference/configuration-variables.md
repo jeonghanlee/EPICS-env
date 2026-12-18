@@ -70,8 +70,8 @@ directory or predict quota, mount, or concurrent filesystem failures.
 | `SRC_URL_EPICSMODULES` | `https://github.com/epics-modules` | `RELEASE.local` | Default organization for modules, used when a module sets no `SRC_BASE_<module_key>` |
 | `SRC_URL_<ORG>` | One GitHub organization each | `RELEASE.local` | Organizations for modules hosted elsewhere: `CHANNELFINDER`, `JEONGHANLEE`, `BRUNOSEIVAM`, `PSI`, `MOTOR`, `MD`, `BERKELEYLAB`, `PMAC` |
 | `SRC_NAME_BASE` | `epics-base` | `RELEASE.local` | EPICS base repository name |
-| `SRC_TAG_BASE` | `tags/R7.0.10` | `RELEASE.local` | EPICS base tag to check out |
-| `SRC_VER_BASE` | `7.0.10` | `RELEASE.local` | EPICS base version; the last level of the installed tree |
+| `SRC_TAG_BASE` | `tags/R7.0.11` | `RELEASE.local` | EPICS base tag to check out |
+| `SRC_VER_BASE` | `7.0.11` | `RELEASE.local` | EPICS base version; the last level of the installed tree |
 | `SRC_NAME_<MODULE_KEY>` | Per module | `RELEASE.local` | Module repository name |
 | `SRC_TAG_<MODULE_KEY>` | Per module | `RELEASE.local` | Module tag or commit to check out |
 | `SRC_VER_<MODULE_KEY>` | Per module | `RELEASE.local` | Module version; part of the module install directory name |

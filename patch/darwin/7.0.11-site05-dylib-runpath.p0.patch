@@ -1,11 +1,11 @@
 diff --git configure/os/CONFIG.darwinCommon.darwinCommon configure/os/CONFIG.darwinCommon.darwinCommon
-index 2c12b2fbb..fb5aae3b3 100644
+index 643b4d8..15cbab9 100644
 --- configure/os/CONFIG.darwinCommon.darwinCommon
 +++ configure/os/CONFIG.darwinCommon.darwinCommon
-@@ -60,8 +60,17 @@ GNU = NO
+@@ -62,8 +62,17 @@ GNU = NO
  #
- # Darwin shared libraries
- #
+ FLAT_NAMESPACE = $(shell \
+     test $(or $(CLANG_MAJOR),99) -lt 15 && echo -flat_namespace)
 +DARWIN_INSTALL_NAME = $(if $(filter ORIGIN,$(LINKER_USE_RPATH)),@rpath,$(abspath $(INSTALL_LIB)))/$@
 +DARWIN_COMMA := ,
 +darwin_rpath = $(filter-out -Wl$(DARWIN_COMMA)-rpath-link$(DARWIN_COMMA)%,$(shell $(MAKERPATH) -O @loader_path -F $(FINAL_DIR) -R $(LINKER_ORIGIN_ROOT) $(1))) $(if $(filter-out 0,$(.SHELLSTATUS)),$(error $(MAKERPATH) failed))
@@ -15,7 +15,7 @@ index 2c12b2fbb..fb5aae3b3 100644
 +PRODDIR_RPATH_LDFLAGS_YES = $(PROD_DEPLIB_DIRS:%=-Wl,-rpath,%)
 +SHRLIBDIR_LDFLAGS += $(SHRLIBDIR_RPATH_LDFLAGS_$(LINKER_USE_RPATH))
 +PRODDIR_LDFLAGS += $(PRODDIR_RPATH_LDFLAGS_$(LINKER_USE_RPATH))
- SHRLIB_LDFLAGS = -dynamiclib -flat_namespace \
+ SHRLIB_LDFLAGS = -dynamiclib $(FLAT_NAMESPACE) \
 -    -install_name $(abspath $(INSTALL_LIB))/$@ \
 +    -install_name $(DARWIN_INSTALL_NAME) \
      $(addprefix -compatibility_version , $(SHRLIB_VERSION)) \

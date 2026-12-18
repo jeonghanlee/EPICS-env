@@ -44,7 +44,7 @@ The placeholders in the names mean:
   `<pydevsup_version>` and `<stream_version>` are the values of `SRC_VER_BASE`,
   `SRC_VER_PVXS`, `SRC_VER_AUTOSAVE`, `SRC_VER_LINSTAT`, `SRC_VER_MODBUS`,
   `SRC_VER_SSCAN`, `SRC_VER_ADCORE`, `SRC_VER_PYDEVSUP` and `SRC_VER_STREAM`,
-  such as `7.0.10`, `1.5.3`, `6.0.0`, `1.2.1`, `3.5.0`, `ce9660c`, `ee039d2`,
+  such as `7.0.11`, `1.5.3`, `6.0.0`, `1.2.1`, `3.5.0`, `ce9660c`, `ee039d2`,
   `2.1.0` and `2.8.26`.
 - `<NNNN>` is the number of the upstream pull request (PR) that merged the
   fix, written with four digits.
@@ -52,8 +52,9 @@ The placeholders in the names mean:
   characters of the upstream commit.
 - `<slug>` is a short description of the fix.
 
-For the pins in `configure/RELEASE`, `patch/` holds 18 EPICS base carry
-patches for `7.0.10` and two pvxs carry patches for `1.5.3`: an unmarked
+For the pins in `configure/RELEASE`, `patch/` holds no EPICS base carry
+patch for `7.0.11`, whose source holds every fix that was carried on `7.0.10`,
+and two pvxs carry patches for `1.5.3`: an unmarked
 single-PUT value guard and a TCP listener backlog increase. It also holds
 two autosave carry patches for `6.0.0`, five linStat carry patches and one
 linStat site patch for `1.2.1`, one sscan
@@ -62,12 +63,12 @@ holds a fix for a bug in the module itself that no upstream release contains
 yet, and its name has no pull request number and no commit. An EPICS base site
 patch applies and reverts with the carry patches of EPICS base. The first two
 of the four EPICS base site patches keep the database loader from ending with
-a segmentation fault. `7.0.10-site01-dbyacc-eof.p0.patch` covers a file that
-ends inside an open construct. `7.0.10-site02-dbstatic-device-menu.p0.patch`
+a segmentation fault. `7.0.11-site01-dbyacc-eof.p0.patch` covers a file that
+ends inside an open construct. `7.0.11-site02-dbstatic-device-menu.p0.patch`
 covers a record of another type that redefines an existing record and sets a
-field that the existing type lacks. `7.0.10-site03-lsi-udf.p0.patch` clears
+field that the existing type lacks. `7.0.11-site03-lsi-udf.p0.patch` clears
 the undefined flag `UDF` of a `lsi` record that reads a value from a link.
-`7.0.10-site04-makerpath-perl.p0.patch` replaces the one Python script of
+`7.0.11-site04-makerpath-perl.p0.patch` replaces the one Python script of
 EPICS base, `makeRPath.py`, with a Perl script, so a build needs no Python.
 The module site patch
 `StreamDevice-dbd-tab.p0.patch` indents three recipe lines of StreamDevice
@@ -133,9 +134,8 @@ definition.
 
 Sorting compares names as text. Within the EPICS base set, the two-digit
 commit form sorts before the pull request form, because a digit sorts before
-`p`. The EPICS base set for `7.0.10` therefore applies
-`7.0.10-01-b2d2758-putnotify-type-check.p0.patch` first, followed by the pull
-request patches in ascending number. A site patch named
+`p`. A set that holds both forms therefore applies its commit form patches first,
+followed by the pull request patches in ascending number. A site patch named
 `<base_version>-site<NN>-<slug>.p0.patch` sorts after both, because `s`
 sorts after `p`: it applies on top of the upstream fixes and reverts first.
 A site patch that must apply before the pull request patches takes the name

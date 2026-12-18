@@ -102,7 +102,7 @@ only to the corresponding Linux release.
    ```
 
    The printed directory is the installed tree for one host, such as
-   `<install_location>/<release>/debian-13/7.0.10`, where `<release>` is the
+   `<install_location>/<release>/debian-13/7.0.11`, where `<release>` is the
    EPICS-env release number, for example `1.5.0`. This procedure calls it
    `<installed_tree>`.
 

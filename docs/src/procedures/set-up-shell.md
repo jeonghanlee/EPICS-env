@@ -195,7 +195,7 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
    ...
    iocRun: All initialization complete
    ...
-   7.0.10 >
+   7.0.11 >
    ```
 
    Type `exit` at the prompt to leave the IOC. The startup file names the

@@ -75,7 +75,7 @@ run_case "missing digest" 'Module linStat 1.2.1 has no metadata digest: .*iocsh.
 mv "${D}/digest.moved" "${M}/linStat-1.2.1/cfg/iocsh.conf.sha256"
 fault_conf linStat-1.2.1 's/^format=1$/format=2/' "format mismatch" 'Unsupported metadata format in .*: 2 \(this wrapper reads format 1\)' "${LS}"
 fault_conf linStat-1.2.1 's/^arch=.*/arch=linux-aarch64/' "architecture mismatch" 'Module linStat 1.2.1 is built for linux-aarch64, not linux-x86_64' "${LS}"
-fault_conf linStat-1.2.1 's/^base=.*/base=7.0.9/' "Base version mismatch" 'Module linStat 1.2.1 is built against Base 7.0.9, not the selected Base 7.0.10' "${LS}"
+fault_conf linStat-1.2.1 's/^base=.*/base=7.0.9/' "Base version mismatch" 'Module linStat 1.2.1 is built against Base 7.0.9, not the selected Base 7.0.11' "${LS}"
 fault_conf linStat-1.2.1 's/^name=.*/name=other/' "metadata names another module" 'names module other, not linStat' "${LS}"
 fault_conf linStat-1.2.1 's/^version=.*/version=0.0.1/' "metadata records another version" 'records version 0.0.1, not 1.2.1' "${LS}"
 fault_conf linStat-1.2.1 '$a this line has no separator' "line without a separator" 'Malformed metadata line in .*linStat-1.2.1/cfg/iocsh.conf' "${LS}"

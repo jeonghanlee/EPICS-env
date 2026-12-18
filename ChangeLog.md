@@ -1,6 +1,7 @@
 
 ### Unreleased
 
+* Update EPICS base to 7.0.11 and retire the 18 carry patches, whose fixes the release holds; keep the four site patches under the names of the new pin and write the macOS dylib runpath patch again on the changed Darwin configuration file
 * Update opcua to `1fe8fb6`, the upstream fix that keeps a custom type description alive while a cached value or a queued update uses it (epics-modules/opcua#230), and retire the two site patches `opcua-disconnect-type-order` and `opcua-type-reload-cache`, which that fix replaces
 * Update measComp to `c5f4c30`, which fills the records processed once at the IOC start when the TC32 first connects, shows an alarm on the bank settings until the unit reports them, links the support library to ULDAQ itself, and takes the start values of the thermocouple type and open detection from the database (the shipped template gives type J with the detection disabled); `conf.measComp` no longer adds the ULDAQ link line, and the reconnection check of `tools/module-check` runs the nine new cases of the fork
 * Update measComp to `f95e8a3`, which sends the saved thermocouple type again after a sensor write, processes the type and open detection records again when the TC32 connects through the new template `measCompTemperatureInReconnect.template`, and reads the E-TC channels in one request; add the eight new cases of the fork to the reconnection check of `tools/module-check`

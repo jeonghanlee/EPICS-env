@@ -8,8 +8,11 @@ naming below is applied without any Makefile change; a patch for any other
 module has its own targets, listed in
 [Upstream patch targets](../../src/reference/make-targets.md#upstream-patch-targets).
 The example regenerates the EPICS base carry patch
-`7.0.10-01-b2d2758-putnotify-type-check.p0.patch` from upstream commit
-`b2d2758`, a fix of one file merged without a pull request.
+`7.0.10-01-b2d2758-putnotify-type-check.p0.patch` of release 1.5.0 from
+upstream commit `b2d2758`, a fix of one file merged without a pull request.
+Release 1.5.0 carried it on EPICS base R7.0.10. R7.0.11 holds the fix, so
+`patch/` no longer holds the file, and the example compares its result with
+the file of the tag `1.5.0`.
 [Upstream patch carry](../concepts/upstream-patch-carry.md) explains the
 kinds of downstream patch. Run every command from the top of the EPICS-env
 checkout.
@@ -31,7 +34,7 @@ checkout.
    The command prints the version:
 
    ```
-   7.0.10
+   7.0.11
    ```
 
    For pvxs, print `SRC_VER_PVXS` instead.
@@ -86,25 +89,37 @@ checkout.
    which `patch -p0` applies from the top of the source tree:
 
    ```bash
-   git -C epics-base-src diff --no-prefix b2d2758^ b2d2758 > patch/7.0.10-01-b2d2758-putnotify-type-check.p0.patch
+   mkdir -p work
+   git -C epics-base-src diff --no-prefix b2d2758^ b2d2758 > work/example.p0.patch
    ```
 
    `b2d2758^` stands for `<first_commit>^`, the parent of the first commit
    of the fix, and `b2d2758` stands for `<last_commit>`, its last commit.
    For a fix of one commit, both name the same commit. For pvxs, run the
-   command against `pvxs-src`. The example writes the file that `patch/`
-   already holds, so `git status --short patch` prints nothing when the
-   regenerated file equals the shipped one.
+   command against `pvxs-src`. For a fix that you carry, write the file to
+   `patch/` under the name of step 5. The example writes to `work/`, which Git
+   ignores and the first command creates, and compares the file with the one that release 1.5.0 shipped:
 
-7. Apply the downstream patches, including the file from step 6:
+   ```bash
+   git show 1.5.0:patch/7.0.10-01-b2d2758-putnotify-type-check.p0.patch | cmp - work/example.p0.patch; echo $?
+   ```
+
+   The command prints `0` when the regenerated file equals the shipped one.
+   The commit stays in the history of `epics-base-src`, so the result does
+   not depend on the pinned version.
+
+7. Apply the downstream patches, including the file of a fix that you wrote
+   to `patch/` in step 6:
 
    ```bash
    make patch.base.pr.apply
    ```
 
-   The output begins with an empty line and the file from step 6, because its
-   `<sequence>` name sorts before every `pr` file, and continues with the
-   other patch files in name order:
+   The output has an empty line and a `Patching` line for each patch file, in
+   name order, each followed by the files it changes. The file of the example
+   is not applied on the current pin, because the source already holds its
+   fix. In release 1.5.0 the output began with that file, because its
+   `<sequence>` name sorted before every `pr` file:
 
    ```
 
@@ -148,7 +163,7 @@ The command prints `0` when every patch file applies:
 ```
 
 After the apply, the status command of step 3 also lists the files that the
-patches change, such as `configure/os/CONFIG.Common.linuxCommon`.
+patches change, such as `modules/database/src/ioc/dbStatic/dbYacc.y`.
 
 When a patch file does not apply, the target stops at that file, and make
 reports the error and exits 2:

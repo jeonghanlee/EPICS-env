@@ -10,7 +10,7 @@ process variable (PV). Last, you read and write that PV over Channel Access
 
 At the end of the lesson you have:
 
-- An installed tree at `<install_location>/<release>/debian-13/7.0.10`, where
+- An installed tree at `<install_location>/<release>/debian-13/7.0.11`, where
   `<release>` is the EPICS-env release number, for example `1.5.0`, with EPICS
   base, every module, and the uldaq and open62541 vendor libraries.
 - A shell whose `PATH` and `LD_LIBRARY_PATH` point at that tree.
@@ -61,11 +61,11 @@ The lesson runs on a Debian 13 host. It needs:
    The output is:
 
    ```
-   <install_location>/<release>/debian-13/7.0.10
+   <install_location>/<release>/debian-13/7.0.11
    ```
 
    The path adds the EPICS-env release `<release>`, the operating system
-   `debian-13`, and the EPICS base version `7.0.10` under your location. The
+   `debian-13`, and the EPICS base version `7.0.11` under your location. The
    stages below create this tree and fill it.
 
 ## Build the vendor libraries
@@ -100,7 +100,7 @@ directory of the installed tree.
    The file holds two lines:
 
    ```
-   VENDOR_ULDAQ_PATH=<install_location>/<release>/debian-13/7.0.10/vendor
+   VENDOR_ULDAQ_PATH=<install_location>/<release>/debian-13/7.0.11/vendor
    OPEN62541_PATH=\$$\$$\(\_OPEN62541_CONFIG_OPCUA\)/../../../vendor
    ```
 
@@ -206,21 +206,23 @@ directory of the installed tree.
    locale; under another locale, such as `C`, `ls` orders the names
    differently.
 
-3. Apply the upstream fixes that EPICS-env carries:
+3. Apply the downstream patches that EPICS-env carries, which are upstream
+   fixes and site patches:
 
    ```bash
    make patch
    ```
 
-   The output starts with the first two patches of EPICS base:
+   The output starts with the first two patches of EPICS base, which are site
+   patches:
 
    ```
 
-   Patching epics-base-src with the file : <clone>/patch/7.0.10-01-b2d2758-putnotify-type-check.p0.patch
-   patching file modules/database/src/ioc/db/dbPutNotifyBlocker.cpp
+   Patching epics-base-src with the file : <clone>/patch/7.0.11-site01-dbyacc-eof.p0.patch
+   patching file modules/database/src/ioc/dbStatic/dbYacc.y
 
-   Patching epics-base-src with the file : <clone>/patch/7.0.10-pr0817-mbbi-cosv-aftc.p0.patch
-   patching file modules/database/src/std/rec/mbbiRecord.c
+   Patching epics-base-src with the file : <clone>/patch/7.0.11-site02-dbstatic-device-menu.p0.patch
+   patching file modules/database/src/ioc/dbStatic/dbLexRoutines.c
    ```
 
    `<clone>` is the absolute path of your EPICS-env clone. Each `Patching`
@@ -246,7 +248,7 @@ directory of the installed tree.
    The file holds two lines:
 
    ```
-   EPICS_BASE:=<install_location>/<release>/debian-13/7.0.10/base
+   EPICS_BASE:=<install_location>/<release>/debian-13/7.0.11/base
    SUPPORT=
    ```
 
@@ -282,7 +284,7 @@ directory of the installed tree.
    see the links, list two of them from the installed tree:
 
    ```bash
-   ls -l <install_location>/<release>/debian-13/7.0.10/modules/asyn <install_location>/<release>/debian-13/7.0.10/modules/pvxs
+   ls -l <install_location>/<release>/debian-13/7.0.11/modules/asyn <install_location>/<release>/debian-13/7.0.11/modules/pvxs
    ```
 
    Each line ends with the link and its target, such as
@@ -297,7 +299,7 @@ directory of the installed tree.
    The output is:
 
    ```
-   <install_location>/<release>/debian-13/7.0.10
+   <install_location>/<release>/debian-13/7.0.11
    |-- .versions
    |-- base
    |-- modules
@@ -316,7 +318,7 @@ directory of the installed tree.
 1. Source the environment script from the installed tree:
 
    ```bash
-   source <install_location>/<release>/debian-13/7.0.10/setEpicsEnv.bash
+   source <install_location>/<release>/debian-13/7.0.11/setEpicsEnv.bash
    ```
 
    The script prints a summary that starts with these lines:
@@ -325,10 +327,10 @@ directory of the installed tree.
 
    Set the EPICS Environment as follows:
    THIS Source NAME    : setEpicsEnv.bash
-   THIS Source PATH    : <install_location>/<release>/debian-13/7.0.10
-   EPICS_BASE          : <install_location>/<release>/debian-13/7.0.10/base
+   THIS Source PATH    : <install_location>/<release>/debian-13/7.0.11
+   EPICS_BASE          : <install_location>/<release>/debian-13/7.0.11/base
    EPICS_HOST_ARCH     : linux-x86_64
-   EPICS_MODULES       : <install_location>/<release>/debian-13/7.0.10/modules
+   EPICS_MODULES       : <install_location>/<release>/debian-13/7.0.11/modules
    ```
 
 2. Find the IOC program that the lesson uses:
@@ -340,7 +342,7 @@ directory of the installed tree.
    The output is:
 
    ```
-   <install_location>/<release>/debian-13/7.0.10/modules/pvxs/bin/linux-x86_64/softIocPVX
+   <install_location>/<release>/debian-13/7.0.11/modules/pvxs/bin/linux-x86_64/softIocPVX
    ```
 
    `softIocPVX` comes from the `pvxs` module. It serves its records over both
@@ -390,16 +392,16 @@ directory of the installed tree.
    INFO: PVXS QSRV2 is loaded, permitted, and ENABLED.
    Starting iocInit
    ############################################################################
-   ## EPICS R7.0.10-github.com/jeonghanlee/EPICS-env
-   ## Rev. R7.0.10-dirty
-   ## Rev. Date Git: 2025-12-15 17:11:22 -0600
+   ## EPICS R7.0.11-github.com/jeonghanlee/EPICS-env
+   ## Rev. R7.0.11-dirty
+   ## Rev. Date Git: 2026-10-26 21:41:13 -0500
    ############################################################################
    iocRun: All initialization complete
-   7.0.10 >
+   7.0.11 >
    ```
 
    The banner names the EPICS-env site version. `dirty` marks the base source
-   tree that `make patch` changed. The prompt `7.0.10 >` waits for IOC shell
+   tree that `make patch` changed. The prompt `7.0.11 >` waits for IOC shell
    commands. The output above is from a terminal; when the IOC output goes to
    a pipe, the same lines can appear in a different order.
 
@@ -421,7 +423,7 @@ directory of the installed tree.
    the same environment without the summary:
 
    ```bash
-   source <install_location>/<release>/debian-13/7.0.10/setEpicsEnv.bash disable
+   source <install_location>/<release>/debian-13/7.0.11/setEpicsEnv.bash disable
    export EPICS_CA_AUTO_ADDR_LIST=NO EPICS_CA_ADDR_LIST=127.0.0.1 EPICS_CAS_INTF_ADDR_LIST=127.0.0.1
    export EPICS_PVA_AUTO_ADDR_LIST=NO EPICS_PVA_ADDR_LIST=127.0.0.1 EPICS_PVAS_INTF_ADDR_LIST=127.0.0.1
    ```

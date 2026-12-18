@@ -173,7 +173,7 @@ These targets install Base and the environment scripts.
     `modules` directory of the installed tree:
 
     ```bash
-    ls -l <install_location>/<release>/debian-13/7.0.10/modules/asyn <install_location>/<release>/debian-13/7.0.10/modules/pvxs
+    ls -l <install_location>/<release>/debian-13/7.0.11/modules/asyn <install_location>/<release>/debian-13/7.0.11/modules/pvxs
     ```
 
     Each line ends with the link and its target, such as
@@ -226,7 +226,7 @@ into that same tree, following their dependency order.
    for example `1.5.0`:
 
    ```
-   <install_location>/<release>/debian-13/7.0.10
+   <install_location>/<release>/debian-13/7.0.11
    |-- .versions
    |-- base
    |-- modules

@@ -84,7 +84,7 @@ Placeholders in the `Interface` column:
   `1`; its path is printed. `distribution-report.pl` keeps the `TMPDIR` it was
   given when the clone cannot take the directory.
 - The four programs in `tools/makerpath` test `makeRPath.pl`, which
-  `7.0.10-site04-makerpath-perl.p0.patch` adds to EPICS base. They need the Base
+  `7.0.11-site04-makerpath-perl.p0.patch` adds to EPICS base. They need the Base
   source with `make patch` applied, `python3` to run the reference
   `makeRPath.py`, and, for `link_makeRPath.pl`, a C compiler. A fifth test,
   `test/tools/makeRPath.plt`, travels inside the patch and runs under
@@ -356,7 +356,7 @@ Placeholders in the `Interface` column:
 
   ```
   --- Checking for Updates (Read-Only) ---
-  BASE           : OK (Current: tags/R7.0.10 is latest)
+  BASE           : OK (Current: tags/R7.0.11 is latest)
   RECSYNC        : UPDATE AVAILABLE
       Current: 9834b94
       Latest:  79ebf6c
@@ -498,7 +498,7 @@ file. The run evidence contains `guest-logs/` with the paths above,
 | `install_apps.bash` | Executed with `bash`, with an optional argument `<prefix>` | Installs PMD 7.22.0 into `<prefix>/apps/pmd`; on Rocky it also builds splint and installs ShellCheck under `<prefix>/apps`. Writes `<prefix>/setEnv`, which sources `<prefix>/epics/R<base_version>/setEpicsEnv.bash` from `build_epics.bash` | No |
 
 `<prefix>` defaults to `/usr/local`. `<base_version>` is an EPICS base version,
-such as `7.0.10`; `build_epics.bash` and `install_apps.bash` take it from
+such as `7.0.11`; `build_epics.bash` and `install_apps.bash` take it from
 `make print-PATH_NAME_EPICSVERS`. `<os_id>` and `<os_version>` are the `ID`
 and `VERSION_ID` values in `/etc/os-release`. `<arch>` is the value of
 `EPICS_HOST_ARCH`. `setEpicsEnv.bash` takes `EPICS_HOST_ARCH` from

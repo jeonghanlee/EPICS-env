@@ -17,8 +17,8 @@ SRC_URL_BERKELEYLAB:=https://github.com/BerkeleyLab
 ## https://github.com/epics-base/epics-base
 ## 2025-12-08
 SRC_NAME_BASE:=epics-base
-SRC_TAG_BASE:=tags/R7.0.10
-SRC_VER_BASE:=7.0.10
+SRC_TAG_BASE:=tags/R7.0.11
+SRC_VER_BASE:=7.0.11
 
 ## Different source URL should be overrided in CONFIG_GEN
 ## after we create all automatically

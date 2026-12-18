@@ -303,7 +303,7 @@ suffices).
 Environment: a target-OS host requested from cloud-provision, carrying an
 EPICS-env distribution built from the release branch and installed at
 `<install-root>/<env-version>/<os>/<base-version>/` (for example
-`/opt/epics/<release>/debian-13/7.0.10`), holding `base` and `modules`
+`/opt/epics/<release>/debian-13/7.0.11`), holding `base` and `modules`
 including the installed `commonIocsh`.
 
 The verification scripts take the installed locations through their environment
