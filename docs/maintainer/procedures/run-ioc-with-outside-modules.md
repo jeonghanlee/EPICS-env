@@ -57,7 +57,7 @@ describes the start with installed modules only. Do not use
    ```
    # dev_iocsh.bash: startup written for iocsh.bash
    on error break
-   module seq 2.2.9
+   module seq 2.2.10
    module sscan ce9660c
    module calc 3.8.0
    # dev_iocsh.bash: asyn from outside the tree: <module_directory>

@@ -61,7 +61,7 @@ the modules that build first. MCoreUtils is part of the set only on Linux.
 | ADGenICam | `ADGENICAM` | <https://github.com/areaDetector/ADGenICam> | `ba5b9b8` | `ba5b9b8` | `ADGenICam-ba5b9b8` | asyn, ADCore |
 | ADVimba | `ADVIMBA` | <https://github.com/areaDetector/ADVimba> | `tags/R1-5` | `1.5.0` | `ADVimba-1.5.0` | asyn, ADCore, ADGenICam |
 | scaler | `SCALER` | <https://github.com/epics-modules/scaler> | `baa8e1c` | `baa8e1c` | `scaler-baa8e1c` | asyn, autosave |
-| sequencer | `SNCSEQ` | <https://github.com/epics-modules/sequencer> | `tags/R2-2-9` | `2.2.9` | `seq-2.2.9` | EPICS base only |
+| sequencer | `SNCSEQ` | <https://github.com/epics-modules/sequencer> | `tags/R2-2-10` | `2.2.10` | `seq-2.2.10` | EPICS base only |
 | snmp | `SNMP` | <https://github.com/jeonghanlee/snmp> | `tags/v1.1.0.4ja` | `1.1.0.4ja` | `snmp-1.1.0.4ja` | EPICS base only |
 | sscan | `SSCAN` | <https://github.com/epics-modules/sscan> | `ce9660c` | `ce9660c` | `sscan-ce9660c` | sequencer |
 | std | `STD` | <https://github.com/epics-modules/std> | `27b6967` | `27b6967` | `std-27b6967` | asyn, sequencer |

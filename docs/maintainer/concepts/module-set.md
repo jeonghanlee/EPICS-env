@@ -179,7 +179,7 @@ directory of each dependency into the module's own
 `configure/RELEASE.local`. `conf.asyn`, for example,
 writes `SNCSEQ`, `SSCAN`, and `CALC`, each set to the absolute path of a
 versioned directory, such as
-`/home/user/epics/<release>/debian-13/7.0.11/modules/seq-2.2.9`, where
+`/home/user/epics/<release>/debian-13/7.0.11/modules/seq-2.2.10`, where
 `<release>` is the EPICS-env release number.
 Two targets write other files:
 `conf.motorMotorSim` writes the module's `configure/RELEASE` and

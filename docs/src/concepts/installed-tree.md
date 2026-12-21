@@ -47,8 +47,8 @@ One tree has this layout, shown for two of its modules:
 |   |       |-- iocsh.conf
 |   |       `-- iocsh.conf.sha256
 |   |-- asyn -> ./asyn-4.46.0
-|   |-- seq-2.2.9/
-|   |-- seq -> ./seq-2.2.9
+|   |-- seq-2.2.10/
+|   |-- seq -> ./seq-2.2.10
 |   `-- commonIocsh/
 |       `-- iocsh/
 `-- vendor/
