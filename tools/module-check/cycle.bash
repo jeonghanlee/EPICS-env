@@ -165,6 +165,7 @@ function module_scripts {
         autosave|caPutLog|linStat|retools) scripts="${scripts} verify_fixture_tc32sim" ;;
         StreamDevice) scripts="${scripts} verify_fixture_tc32sim verify_fixture_ioc_demo" ;;
         opcua) scripts="${scripts} verify_fixture_opcua" ;;
+        sequencer|std) scripts="${scripts} verify_fixture_seq_program" ;;
     esac
     printf '%s' "${scripts}"
 }

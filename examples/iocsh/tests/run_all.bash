@@ -48,6 +48,7 @@ readonly ORDER=(
     verify_fixture_tc32sim
     verify_fixture_ioc_demo
     verify_fixture_opcua
+    verify_fixture_seq_program
     verify_multiple_versions
     verify_resolved_paths
     verify_failure_diagnostics

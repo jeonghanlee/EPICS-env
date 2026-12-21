@@ -158,6 +158,7 @@ sub module_scripts {
         linStat => ['verify_fixture_tc32sim'], retools => ['verify_fixture_tc32sim'],
         StreamDevice => ['verify_fixture_tc32sim', 'verify_fixture_ioc_demo'],
         opcua => ['verify_fixture_opcua'],
+        sequencer => ['verify_fixture_seq_program'], std => ['verify_fixture_seq_program'],
     );
     push @scripts, @{ $fixture{$module} } if $fixture{$module};
     return @scripts;
