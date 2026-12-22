@@ -6,7 +6,9 @@ merged after `1.5.4` and kept two scored commits out. M36 generates and wires
 the patches of all three when it moves the pin (D71, D75); the source pin in
 `configure/RELEASE` is still `tags/1.5.3` when this record is written. The
 labels `M36`, `D71` and `D75` are the item and the decisions of the work
-register, [`milestone-441e2e0.md`](milestone-441e2e0.md).
+register, [`milestone-441e2e0.md`](milestone-441e2e0.md). The stages and the rule
+named here are those of
+[the carry procedure](procedures/upstream-fix-carry-procedure.md).
 
 ## Source range
 
@@ -103,11 +105,11 @@ warning.
 
 ## Ordered apply-selection list
 
-| Order | Commit | Patch file | Total /80 | Basis |
-| --- | --- | --- | ---: | --- |
-| 1 | `70e3c0a` | `1.5.4-01-70e3c0a-skip-unresolved-name-servers.p0.patch` | 42 | total, bug, urgency |
-| 2 | `1db6f24` | `1.5.4-02-1db6f24-empty-address-list-warning.p0.patch` | 31 | bug |
-| 3 | `340fecb` | `1.5.4-03-340fecb-pvalink-null-lset.p0.patch` | 37 | safety |
+| Order | Commit | Patch file | Total /80 | Basis | Overlap with selected set |
+| --- | --- | --- | ---: | --- | --- |
+| 1 | `70e3c0a` | `1.5.4-01-70e3c0a-skip-unresolved-name-servers.p0.patch` | 42 | total, bug, urgency | `1db6f24` in `test/testconfig.cpp` |
+| 2 | `1db6f24` | `1.5.4-02-1db6f24-empty-address-list-warning.p0.patch` | 31 | bug | `70e3c0a` in `test/testconfig.cpp` |
+| 3 | `340fecb` | `1.5.4-03-340fecb-pvalink-null-lset.p0.patch` | 37 | safety | none |
 
 The numbers depart from the upstream merge order, in which `340fecb` comes
 before `1db6f24`: D71 fixed the numbers 01 and 02 before `340fecb` was adopted,

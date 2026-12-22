@@ -7,7 +7,9 @@ one stays as it is. The source pin stays `tags/R7.0.11`. This record covers the
 survey, the selection, the patch work and the checks of the candidate commit
 `2bc8de7`. The labels `M43`, `T1` to `T4` and `D70` to `D75` are the item, its
 checks and the decisions of the work register,
-[`milestone-441e2e0.md`](milestone-441e2e0.md).
+[`milestone-441e2e0.md`](milestone-441e2e0.md). The stages and the rule named here
+are those of
+[the carry procedure](procedures/upstream-fix-carry-procedure.md).
 
 ## Source range
 
@@ -162,16 +164,19 @@ of it, and the carry patch stays as upstream wrote it (D72).
 
 ## Ordered apply-selection list
 
-| Order | Commit | Patch file | Total /80 | Basis |
-| --- | --- | --- | ---: | --- |
-| 1 | `a25ba58` | `7.0.11-01-a25ba58-dbyacc-yyerror-null.p0.patch` | 34 | safety |
-| 2 | `159430d` | `7.0.11-02-159430d-dbreportdeviceconfig-overflow.p0.patch` | 35 | safety |
-| 3 | `8f182c0` | `7.0.11-03-8f182c0-unknown-field-no-devsup.p0.patch` | 40 | total, bug, safety |
-| 4 | `70c074b` | `7.0.11-04-70c074b-tab-completion.p0.patch` | 38 | bug, safety |
+| Order | Commit | Patch file | Total /80 | Basis | Overlap with selected set |
+| --- | --- | --- | ---: | --- | --- |
+| 1 | `a25ba58` | `7.0.11-01-a25ba58-dbyacc-yyerror-null.p0.patch` | 34 | safety | none |
+| 2 | `159430d` | `7.0.11-02-159430d-dbreportdeviceconfig-overflow.p0.patch` | 35 | safety | none |
+| 3 | `8f182c0` | `7.0.11-03-8f182c0-unknown-field-no-devsup.p0.patch` | 40 | total, bug, safety | none |
+| 4 | `70c074b` | `7.0.11-04-70c074b-tab-completion.p0.patch` | 38 | bug, safety | none |
+
+Each of the four changes a different file. Outside the list, `7.0.11-01` and the
+site patch `7.0.11-site01` both change `dbYacc.y`; the site patch applies after it.
 
 The numbers follow the merge order of the commits in the range. Each file is
 the `git diff --no-prefix` output of the commit, limited as the table of
-decisions says. The family glob `$(SRC_VER_EPICS_BASE)-*.p0.patch` picks them
+decisions says. The family glob `$(SRC_VER_BASE)-*.p0.patch` picks them
 up before the site patches in the C-locale sort order, so the apply order is
 `01 02 03 04 site01 site03 site04`; the Darwin patch is in `patch/darwin/`.
 [The patch summary](../patch/README.md) has one row per file. Re-examine all
@@ -193,9 +198,22 @@ Checks of the candidate commit `2bc8de7f239dbe33595e9d94edaf5fc8f508572b`
 The CI failure of the macOS workflow is not a result of the Base patches: the
 same check failed in the run of `cfb4f54`, the sequencer move, which does not
 hold them. Its cause is looked for on a Mac (D70). The Linux modules and the
-loader suite pass with the same sequencer fixture. Behavior of the carried fixes
-at run time was not exercised beyond the reproductions named above and the
-loader suite; the upstream tests of the commits are not part of the patches.
+loader suite pass with the same sequencer fixture.
+
+Run-time effect of the carried fixes, from a Base `R7.0.11` build without patches
+and one with the seven Base patches, on the local Debian 13 host
+(2026-12-22T05:50Z to 06:01Z, 2026-12-21 21:50 to 22:01 PST):
+
+| Commit | Input | Without the patches | With the patches |
+| --- | --- | --- | --- |
+| `a25ba58`, with `7.0.11-site01` | a `.dbd` and a `.db` file that end inside an open construct | status 139 | prints ` at end of input`, no fault |
+| `159430d` | `dbReportDeviceConfig` with a DTYP choice of 300 characters | status 139 | prints the shortened choice, status 0 |
+| `8f182c0` | a field that the record type lacks, on each of the ten record types without device support | status 139 | prints the loader errors, status 2 |
+| `70c074b` | the upstream test `dbCompleteRecordTest`, added to both builds | status 139 | 13 of 13 checks pass |
+
+`make runtests` of Base ends with status 0 on the build with the patches. This
+comparison was not run on Rocky Linux 8.10. The upstream tests of the commits are
+not part of the patches.
 
 ## Raw score appendix
 
