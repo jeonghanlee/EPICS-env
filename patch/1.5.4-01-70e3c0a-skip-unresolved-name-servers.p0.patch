@@ -1,0 +1,44 @@
+diff --git src/client.cpp src/client.cpp
+index 9480977..3816291 100644
+--- src/client.cpp
++++ src/client.cpp
+@@ -624,6 +624,7 @@ ContextImpl::ContextImpl(const Config& conf, const evbase& tcp_loop)
+             saddr.setAddress(addr.c_str(), effective.tcp_port);
+         }catch(std::runtime_error& e) {
+             log_err_printf(setup, "%s  Ignoring...\n", e.what());
++            continue;
+         }
+ 
+         log_info_printf(io, "Searching to TCP %s\n", saddr.tostring().c_str());
+diff --git test/testconfig.cpp test/testconfig.cpp
+index a41f076..d9746cc 100644
+--- test/testconfig.cpp
++++ test/testconfig.cpp
+@@ -213,13 +213,26 @@ void testDNS()
+             conf.expand();
+         });
+     }
++    {
++        // an unresolvable name server is skipped, it must not abort the context
++        client::Config conf;
++        conf.nameServers.push_back("127.0.0.1");
++        conf.nameServers.push_back("16name.invalid"); // expect failure unless host resolver is hijacking
++        conf.autoAddrList = false;
++        try {
++            auto ctxt(conf.build());
++            testPass("context with unresolvable name server");
++        } catch(std::exception& e) {
++            testFail("context with unresolvable name server: %s", e.what());
++        }
++    }
+ }
+ 
+ } // namespace
+ 
+ MAIN(testconfig)
+ {
+-    testPlan(35);
++    testPlan(36);
+     testSetup();
+     testDefs();
+     logger_config_env();

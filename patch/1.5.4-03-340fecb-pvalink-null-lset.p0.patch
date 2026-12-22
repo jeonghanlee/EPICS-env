@@ -1,0 +1,16 @@
+diff --git ioc/pvalink_jlif.cpp ioc/pvalink_jlif.cpp
+index bde6a8c..49af9b1 100644
+--- ioc/pvalink_jlif.cpp
++++ ioc/pvalink_jlif.cpp
+@@ -222,7 +222,10 @@ jlif_result pva_parse_end_map(jlink *pjlink) noexcept
+ 
+ struct lset* pva_get_lset(const jlink *pjlink) noexcept
+ {
+-    return &pva_lset;
++    if(linkGlobal)
++        return &pva_lset;
++    else
++        return nullptr; // initialization incomplete due to previous error.
+ }
+ 
+ void pva_report(const jlink *rpjlink, int lvl, int indent) noexcept

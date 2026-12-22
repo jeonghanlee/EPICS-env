@@ -1,0 +1,30 @@
+diff --git src/config.cpp src/config.cpp
+index 4be9e21..38ecf9f 100644
+--- src/config.cpp
++++ src/config.cpp
+@@ -286,9 +286,6 @@ std::vector<SockEndpoint> parseAddresses(const std::vector<std::string>& addrs)
+             continue;
+         }
+     }
+-    if(!addrs.empty() && ret.empty() && firsterr) {
+-        std::rethrow_exception(firsterr);
+-    }
+     return ret;
+ }
+ 
+diff --git test/testconfig.cpp test/testconfig.cpp
+index d9746cc..b9002b0 100644
+--- test/testconfig.cpp
++++ test/testconfig.cpp
+@@ -209,9 +209,8 @@ void testDNS()
+         client::Config conf;
+         conf.addressList.push_back("16name.invalid"); // expect failure unless host resolver is hijacking
+         conf.autoAddrList = false;
+-        testThrowsMatch<std::runtime_error>(".*resolving.*16name\\.invalid.*", [&] {
+-            conf.expand();
+-        });
++        conf.expand();
++        testArrEq(conf.addressList, expect)<<" empty address list";
+     }
+     {
+         // an unresolvable name server is skipped, it must not abort the context

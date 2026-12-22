@@ -44,7 +44,7 @@ The placeholders in the names mean:
   `<pydevsup_version>` and `<stream_version>` are the values of `SRC_VER_BASE`,
   `SRC_VER_PVXS`, `SRC_VER_AUTOSAVE`, `SRC_VER_LINSTAT`, `SRC_VER_MODBUS`,
   `SRC_VER_SSCAN`, `SRC_VER_ADCORE`, `SRC_VER_PYDEVSUP` and `SRC_VER_STREAM`,
-  such as `7.0.11`, `1.5.3`, `6.0.0`, `1.2.1`, `3.5.0`, `ce9660c`, `ee039d2`,
+  such as `7.0.11`, `1.5.4`, `6.0.0`, `1.2.1`, `3.5.0`, `ce9660c`, `ee039d2`,
   `2.1.0` and `2.8.26`.
 - `<NNNN>` is the number of the upstream pull request (PR) that merged the
   fix, written with four digits.
@@ -55,8 +55,9 @@ The placeholders in the names mean:
 For the pins in `configure/RELEASE`, `patch/` holds four EPICS base carry
 patches for `7.0.11`, which fix a crash of the database loader, a stack overflow of
 `dbReportDeviceConfig`, a crash on an unknown field, and a crash of the tab completion of the IOC shell; the source of `7.0.11` holds every fix that was carried on `7.0.10`.
-It also holds two pvxs carry patches for `1.5.3`: an unmarked
-single-PUT value guard and a TCP listener backlog increase. It also holds
+It also holds three pvxs carry patches for `1.5.4`, which skip a name server
+that does not resolve, accept an address list without a valid entry with a warning,
+and guard a pva link whose initialization did not complete. It also holds
 two autosave carry patches for `6.0.0`, five linStat carry patches and one
 linStat site patch for `1.2.1`, one sscan
 carry patch for `ce9660c`, one ADCore carry patch for `ee039d2`, two pyDevSup carry patches for `2.1.0`, and one StreamDevice carry patch for `2.8.26`. A site patch
@@ -105,7 +106,7 @@ it was not written for.
 
 The hyphen after the version keeps the carry pattern apart from the files
 of the earlier form `<version>.base.p0.patch`, which no target reads. The
-pvxs pattern `1.5.3-*` also never matches the file `pvxs-1.3.1.p0.patch`.
+pvxs pattern `1.5.4-*` also never matches the file `pvxs-1.3.1.p0.patch`.
 
 ## Sorted apply and exact reverse revert
 

@@ -2,12 +2,12 @@
 
 Decision date: 2026-12-21. The survey runs on the release `1.5.4`, the pin
 that the item M36 moves pvxs to. The Maintainer selected three upstream commits
-merged after `1.5.4` and kept two scored commits out. M36 generates and wires
-the patches of all three when it moves the pin (D71, D75); the source pin in
-`configure/RELEASE` is still `tags/1.5.3` when this record is written. The
-labels `M36`, `D71` and `D75` are the item and the decisions of the work
-register, [`milestone-441e2e0.md`](milestone-441e2e0.md). The stages and the rule
-named here are those of
+merged after `1.5.4` and kept two scored commits out. The item M36 moves the pin
+in `configure/RELEASE` from `tags/1.5.3` to `tags/1.5.4` and adds the patches of
+all three in the same change (D71, D75). The labels `M36`, `D71` and `D75` are
+the item and the decisions of the work register,
+[`milestone-441e2e0.md`](milestone-441e2e0.md). The stages and the rule named
+here are those of
 [the carry procedure](procedures/upstream-fix-carry-procedure.md).
 
 ## Source range
@@ -84,6 +84,12 @@ aborts (status 134) on a malformed `EPICS_PVA_NAME_SERVERS` token and crashes
 all start and print `All initialization complete`. `70e3c0a` is the fix of
 the abort; `1db6f24` is the fix of the crash.
 
+With `340fecb` alone on `1.5.4` (local Debian 13 host, 2026-12-22T06:50Z,
+2026-12-21 22:50 PST; T7 of M36 in the register) the IOC with a pva link also
+starts on an address list without a valid entry, while the abort on a malformed
+name server token stays. `1db6f24` removes the cause of that crash, the exception
+in the pvxs setup; `340fecb` guards the pva link when the setup failed for any reason.
+
 Reviewer findings on the commits that are not carried: `5c88079` throws
 `std::logic_error` from the `Credentials` constructor when `asActive` is false
 and `interruptAccept` is not yet set, and the comment justifies the ordering
@@ -114,22 +120,26 @@ warning.
 The numbers depart from the upstream merge order, in which `340fecb` comes
 before `1db6f24`: D71 fixed the numbers 01 and 02 before `340fecb` was adopted,
 so it takes the next number. `340fecb` changes one file,
-`ioc/pvalink_jlif.cpp`; M36 verifies the apply order by a dry-run.
+`ioc/pvalink_jlif.cpp`, which the other two do not change.
 
-M36 generates the three patches from the upstream commits, adds them to
-`patch/` with their rows in [the patch summary](../patch/README.md), and
-retires the two `1.5.3` carry patches, whose commits are in `1.5.4`. No `1.5.4`
-patch is in `patch/` before the pin moves, because the glob of the `1.5.3` pin
-does not match it and the counts of the summary would disagree with the files.
+Each file is the complete `git diff --no-prefix` output of its commit. The change
+that moves the pin adds the three files to `patch/` with their rows in
+[the patch summary](../patch/README.md) and removes the two `1.5.3` carry
+patches, whose commits are in `1.5.4`.
 
 ## Verification
 
-This survey did not change the files of `patch/` for pvxs, so the patch round
-trip and the summary agreement of the pvxs track are unchanged (2 files, 2
-rows, heading (2) at `1.5.3`). The apply checks of the three commits are the
-Stage 2b results above, and the run-time evidence is the T6 row quoted above.
-The apply, revert and build checks of the three patch files, with the wiring
-and the summary rows, belong to M36 after the pin changes.
+Checks of the three patch files on the local Debian 13 host, 2026-12-22T06:50Z to
+06:52Z (2026-12-21 22:50 to 22:52 PST), before the change was committed:
+
+| Check | Observed result |
+| --- | --- |
+| Apply and revert with the make rules, in a clone that holds the change | `make patch.pvxs.commit.apply` names the three files in order; the revert leaves `git status` of `pvxs-src` empty; a second revert skips each file; the apply after it succeeds; every command ends with status 0, and no `.orig` or `.rej` file exists |
+| Summary agreement | 3 files, 3 table rows, heading (3) |
+| Upstream test `testconfig` | with the three patches 36 of 36 checks pass; with the test hunks only it aborts (status 134) |
+| `softIocPVX`, five client settings, with and without a pva link record | with the three patches all ten runs end with status 0 and print `All initialization complete` |
+
+The checks on the test machines and in CI are T2 to T6 of M36 in the register.
 
 ## Raw score appendix
 

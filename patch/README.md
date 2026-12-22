@@ -12,7 +12,7 @@ The patch tracks and file kinds are:
 | Kind | File pattern | Applied by | Lifecycle key |
 | :-- | :-- | :-- | :-- |
 | Carry patch, epics-base | `7.0.11-pr<NNNN>-<slug>.p0.patch` (PR unit) or `7.0.11-<NN>-<sha>-<slug>.p0.patch` (direct-commit unit) | `patch.base.pr.apply`, glob `$(SRC_VER_BASE)-*.p0.patch`, C-locale ascending | base pin 7.0.11; four fixes merged after the release are carried |
-| Carry patch, pvxs | `<pvxs_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.pvxs.commit.apply`, ascending `NN` = upstream merge order | pvxs pin 1.5.3; two post-release commits carried |
+| Carry patch, pvxs | `<pvxs_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.pvxs.commit.apply`, ascending `NN` = upstream merge order, except `1.5.4-03` (see the pvxs section) | pvxs pin 1.5.4; three post-release commits carried |
 | Carry patch, autosave | `<autosave_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.autosave.commit.apply`, ascending `NN` = upstream merge order | autosave pin R6-0, version 6.0.0; two post-release commits carried |
 | Carry patch, linStat | `<linstat_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.linStat.commit.apply`, ascending `NN` = upstream merge order | linStat pin 1.2.1; five post-release commits carried |
 | Site patch, linStat | `<linstat_version>-site<NN>-<slug>.p0.patch` | `patch.linStat.commit.apply`, same version glob after the carries | linStat pin 1.2.1; RTC parse and DST correction |
@@ -40,12 +40,12 @@ fix of each, and the two fixes that were deferred at R7.0.10 for lack of target
 code (epics-base/epics-base#917 and epics-base/epics-base#856). Their score tables, the swept and
 deferred fixes, and the maintainer decisions are in
 [`docs/archive/base-carry-1.3.0.md`](../docs/archive/base-carry-1.3.0.md). The retired pvxs carry patches
-keep their record in [`docs/archive/pvxs-carry-1.3.0.md`](../docs/archive/pvxs-carry-1.3.0.md).
+keep their record in [`docs/archive/pvxs-carry-1.3.0.md`](../docs/archive/pvxs-carry-1.3.0.md)
+and [`docs/archive/pvxs-carry-1.5.0.md`](../docs/archive/pvxs-carry-1.5.0.md).
 The retired modbus carry patch keeps its record in [`docs/archive/modbus-carry-1.5.0.md`](../docs/archive/modbus-carry-1.5.0.md).
 The two retired opcua site patches keep their record in [`docs/archive/opcua-site-patches-62e4918.md`](../docs/archive/opcua-site-patches-62e4918.md).
-The current pvxs selection, including the Maintainer-requested sixth
-assessment, is recorded in
-[`docs/archive/pvxs-carry-1.5.0.md`](../docs/archive/pvxs-carry-1.5.0.md).
+The current pvxs selection is recorded in
+[`docs/pvxs-carry-1.5.4.md`](../docs/pvxs-carry-1.5.4.md).
 
 Downstream patches are recorded against the pinned version exactly. When a
 pin moves, every downstream patch is re-examined (a carry patch dropped if
@@ -56,25 +56,26 @@ either one re-based if the region moved) before the new version ships; see
 and "Base-bump obligation" in
 [`docs/archive/base-carry-1.3.0.md`](../docs/archive/base-carry-1.3.0.md).
 
-## pvxs 1.5.3 carry (2)
+## pvxs 1.5.4 carry (3)
 
-Apply order is the file-name sort order. Totals are the sum of per-axis
-medians across five independent reviewers and the Executor's frozen sixth
-assessment, as requested by the Maintainer; the five-reviewer comparison is
-in the [decision record](../docs/archive/pvxs-carry-1.5.0.md).
+Apply order is the file-name sort order. The totals are the sum of per-axis
+medians across five independent reviewers; the [decision record](../docs/pvxs-carry-1.5.4.md)
+preserves the complete set.
 
 | File | Upstream | Total /80 | Basis | Record |
 | :-- | :-- | :--: | :-- | :-- |
-| `1.5.3-01-7176098-single-put-marked-value` | commit `7176098` single PUT writes only a marked value | 46.5 | total, bug, urgency | 1.5.0 initial run |
-| `1.5.3-02-96345dd-tcp-listener-backlog` | commit `96345dd` adjust TCP listener backlog | 36.5 | maintainer (increase pending-connection capacity on non-RTOS targets) | 1.5.0 initial run |
+| `1.5.4-01-70e3c0a-skip-unresolved-name-servers` | commit `70e3c0a` client: skip name servers that do not resolve | 42 | total, bug, urgency | Carry survey 2026-12-21 |
+| `1.5.4-02-1db6f24-empty-address-list-warning` | commit `1db6f24` demote an empty address list from error to warning | 31 | bug | Carry survey 2026-12-21 |
+| `1.5.4-03-340fecb-pvalink-null-lset` | commit `340fecb` ioc: mitigate incomplete initialization of pvalink | 37 | safety | Carry survey 2026-12-21 |
 
-Scored and not carried: `a9f8b7b` (13.5) and `d23de00` (31), deferred as a
-configuration pair because the latter needs the former and the refactor
-exposes a malformed-name-server path requiring runtime verification. The
-documentation-only commits `61e4230` (20) and `4311a85` (18.5) were scored by
-request but remain excluded from code carries. No selected patch has an
-unmet applicability prerequisite. Build and runtime acceptance remains for
-the module cycle; see the decision record's verification status.
+`1.5.4-02` applies after `1.5.4-01`, because its test hunk needs the test that
+`1.5.4-01` adds. The numbers depart from the upstream merge order, in which
+`340fecb` comes before `1db6f24`: `340fecb` was adopted after the first two
+numbers were fixed, and it changes a file that the other two do not. Scored and
+not carried: `d81ca89` (29, clearer messages of `iocInit`; it swallows
+exceptions) and `5c88079` (28, a shorter access-security lookup; the exception
+that it adds is not verified for EPICS base 7.0.11). None was deferred at the
+applicability gate.
 
 ## autosave R6-0 carry (2)
 

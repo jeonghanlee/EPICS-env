@@ -1,6 +1,7 @@
 
 ### Unreleased
 
+* Update pvxs to 1.5.4 and retire its two carry patches, whose fixes the release holds; carry three later fixes, without which a name server that does not resolve aborts an IOC, an address list without a valid entry crashes an IOC with a pva link, and a pva link is used after an incomplete initialization
 * Update sequencer to 2.2.10, whose program structure changed, so that every program built against an earlier sequencer must be compiled again; the installed modules that use it are rebuilt with it, and the loader suite gains a fixture that runs a sequencer program of the std module in an IOC
 * Carry four upstream fixes of EPICS base 7.0.11 as patches (a NULL guard of the database parser at the end of a file, the stack buffers of `dbReportDeviceConfig`, a crash on an unknown field of a record type without device support, and a crash of the tab completion before a database is loaded), and retire the site patch `7.0.11-site02-dbstatic-device-menu`, which the fix of the unknown field replaces; the site patch `7.0.11-site01-dbyacc-eof` stays, because the NULL guard alone leaves a read of a freed buffer on a file that ends inside an open construct
 * Update EPICS base to 7.0.11 and retire the 18 carry patches, whose fixes the release holds; keep the four site patches under the names of the new pin and write the macOS dylib runpath patch again on the changed Darwin configuration file
