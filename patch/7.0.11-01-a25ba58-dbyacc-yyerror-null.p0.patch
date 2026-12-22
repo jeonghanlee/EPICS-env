@@ -1,0 +1,13 @@
+diff --git modules/database/src/ioc/dbStatic/dbYacc.y modules/database/src/ioc/dbStatic/dbYacc.y
+index aad7ca3..1dbbdae 100644
+--- modules/database/src/ioc/dbStatic/dbYacc.y
++++ modules/database/src/ioc/dbStatic/dbYacc.y
+@@ -378,7 +378,7 @@ static int yyerror(char *str)
+         dbIncludePrint();
+         yyFailed = TRUE;
+     }
+-    fprintf(stderr, "\n %d | %s\n", pinputFileNow->line_num, my_buffer);
++    fprintf(stderr, "\n %d | %s\n", pinputFileNow ? pinputFileNow->line_num : -1, my_buffer);
+     return(0);
+ }
+ static long pvt_yy_parse(void)

@@ -75,8 +75,8 @@ git -C "${S}/epics-base-src" status --short | tee "${D}/base-status.reverted"
 iocsh_test_check "the reverted Base source differs only in the two files of make conf" iocsh_test_eq "$(awk '{print $2}' "${D}/base-status.reverted" | tr '\n' ' ')" "configure/CONFIG_SITE_ENV configure/os/CONFIG_SITE.linux-x86_64.linux-x86_64 "
 mk patch patch; s=$?
 iocsh_test_check "make patch ends with status 0" iocsh_test_eq "${s}" 0
-iocsh_test_check "4 Base patches apply" iocsh_test_eq "$(grep -c 'Patching epics-base-src' "${D}/make-patch.out")" 4
-iocsh_test_check "the site patches apply last, in name order" iocsh_test_eq "$(grep 'Patching epics-base-src' "${D}/make-patch.out" | tail -n 4 | grep -o '7.0.11-site0[0-9]-[a-z-]*' | tr '\n' ' ')" "7.0.11-site01-dbyacc-eof 7.0.11-site02-dbstatic-device-menu 7.0.11-site03-lsi-udf 7.0.11-site04-makerpath-perl "
+iocsh_test_check "7 Base patches apply" iocsh_test_eq "$(grep -c 'Patching epics-base-src' "${D}/make-patch.out")" 7
+iocsh_test_check "the 4 carry patches apply first and the 3 site patches last, each in name order" iocsh_test_eq "$(grep 'Patching epics-base-src' "${D}/make-patch.out" | grep -o '7.0.11-[0-9a-z]*-[0-9a-z-]*' | tr '\n' ' ')" "7.0.11-01-a25ba58-dbyacc-yyerror-null 7.0.11-02-159430d-dbreportdeviceconfig-overflow 7.0.11-03-8f182c0-unknown-field-no-devsup 7.0.11-04-70c074b-tab-completion 7.0.11-site01-dbyacc-eof 7.0.11-site03-lsi-udf 7.0.11-site04-makerpath-perl "
 snap > "${D}/snap.after"
 iocsh_test_check "every source tree has the same difference as before" cmp -s "${D}/snap.before" "${D}/snap.after"
 mk pr-revert patch.base.pr.revert; s=$?

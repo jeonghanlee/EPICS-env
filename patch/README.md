@@ -11,7 +11,7 @@ The patch tracks and file kinds are:
 
 | Kind | File pattern | Applied by | Lifecycle key |
 | :-- | :-- | :-- | :-- |
-| Carry patch, epics-base | `7.0.11-pr<NNNN>-<slug>.p0.patch` (PR unit) or `7.0.11-<NN>-<sha>-<slug>.p0.patch` (direct-commit unit) | `patch.base.pr.apply`, glob `$(SRC_VER_BASE)-*.p0.patch`, C-locale ascending | base pin 7.0.11; no fix merged after the release is carried |
+| Carry patch, epics-base | `7.0.11-pr<NNNN>-<slug>.p0.patch` (PR unit) or `7.0.11-<NN>-<sha>-<slug>.p0.patch` (direct-commit unit) | `patch.base.pr.apply`, glob `$(SRC_VER_BASE)-*.p0.patch`, C-locale ascending | base pin 7.0.11; four fixes merged after the release are carried |
 | Carry patch, pvxs | `<pvxs_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.pvxs.commit.apply`, ascending `NN` = upstream merge order | pvxs pin 1.5.3; two post-release commits carried |
 | Carry patch, autosave | `<autosave_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.autosave.commit.apply`, ascending `NN` = upstream merge order | autosave pin R6-0, version 6.0.0; two post-release commits carried |
 | Carry patch, linStat | `<linstat_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.linStat.commit.apply`, ascending `NN` = upstream merge order | linStat pin 1.2.1; five post-release commits carried |
@@ -221,7 +221,20 @@ ambiguous without an offset, and impossible calendar dates are not newly
 validated by this narrow correction. These limits remain explicit in the
 decision record.
 
-## epics-base 7.0.11 site patches (4)
+## epics-base 7.0.11 carry (4)
+
+Apply order is the file-name sort order, which puts the carry patches before the site patches. The totals are the sum of per-axis medians across five independent reviewers; the scores are those of the survey of 2026-12-21.
+
+| File | Upstream | Total /80 | Basis | Record |
+| :-- | :-- | :--: | :-- | :-- |
+| `7.0.11-01-a25ba58-dbyacc-yyerror-null` | commit `a25ba58` dbYacc `yyerror` avoids a NULL `pinputFileNow` | 34 | safety | Carry survey 2026-12-21 |
+| `7.0.11-02-159430d-dbreportdeviceconfig-overflow` | commit `159430d` fix possible stack overflows in `dbReportDeviceConfig`; the source file only, without the release note | 35 | safety | Carry survey 2026-12-21 |
+| `7.0.11-03-8f182c0-unknown-field-no-devsup` | commit `8f182c0` fix crash if a record uses an unknown field and has no device support | 40 | total, bug, safety | Carry survey 2026-12-21 |
+| `7.0.11-04-70c074b-tab-completion` | commit `70c074b` fix IOC shell tab completion of record names; the source file `dbCompleteRecord.cpp` only, without the test and the release note | 38 | bug, safety | Carry survey 2026-12-21 |
+
+The site patch `7.0.11-site02-dbstatic-device-menu` is retired by the carry patch `7.0.11-03`, which guards the same pointer earlier. The site patch `7.0.11-site01-dbyacc-eof` stays beside `7.0.11-01`: `a25ba58` guards only the last `fprintf` of `yyerror`, and on a file that ends inside an open construct the earlier ` at or before` output still reads the freed scanner buffer and prints garbage bytes (run on 2026-12-21 on a build with the carry patches and without site01), which the early return of site01 avoids; site01 applies after `7.0.11-01` and, running first, makes its `-1` line unreachable. Scored and not carried: `5225007` (26, changes the link initialization of every CA link, no test in the commit), `473509a` (18, changes only the `LINKER_USE_RPATH=YES` branch; it edits the file that site04 patches, so the bump that brings it needs a test of site04 against it), and ten others of 19 or less (RTEMS and loongarch64 targets, the `casmatch` command, the version bump `bc9c95f`, and the submodule pointer commit `c277e97`, which no patch can apply).
+
+## epics-base 7.0.11 site patches (3)
 
 A site patch holds a fix for a bug in the module itself, or a change that
 removes a build requirement, that no upstream release contains yet, and its name
@@ -242,23 +255,7 @@ pin moves.
 | Change | At the end of input the reader closes and frees the last input file and sets `pinputFileNow` to NULL, and the scanner frees its input buffer; `yyerror` then reads `pinputFileNow->line_num` and prints `yytext`. The report shows in `gdb` that `pinputFileNow` and the scanner's `yy_current_buffer` are both NULL at the crash. When no input file is open, the patched `yyerror` prints ` at end of input` and returns; it reads neither `yytext`, which no longer holds input text at that point, nor the line buffer. |
 | Result with the patch | The same commands print `ERROR: syntax error` and ` at end of input`; with `on error break` the startup ends with status 2 and `iocInit` does not run. |
 | Tested | EPICS base R7.0.10 with the carry patches, on Debian 13 with GCC 14.2.0 and on Rocky Linux 8.10 with GCC 8.5.0, 2026-10-04. |
-| Upstream | The read was added by commit `f9e53dded658b21bbf93155766fe34085ec47099`, "show buffered line along with DB parse error", first released in R7.0.9; the `7.0` branch held the same code on 2026-10-04. R7.0.8 and earlier do not have it. The report states that R7.0.9, R7.0.10, R7.0.11 and the `7.0` tip crash on Debian 13 with GCC 14.2.0 in `softIoc`, `softIocPVA` and, linked against R7.0.10, `softIocPVX` of PVXS 1.5.2, and that R7.0.8.1 prints the error and exits with status 2. Reported upstream as `epics-base/epics-base#1033`; R7.0.11 (published 2026-10-27) and the `7.0` branch tip `c277e97` still held the same code on 2026-10-31. The patch can be dropped when a base release runs the Reproduction without a segmentation fault. |
-
-### 7.0.11-site02-dbstatic-device-menu
-
-`7.0.11-site02-dbstatic-device-menu.p0.patch` changes the field-name
-suggestion of `dbRecordField` in
-`modules/database/src/ioc/dbStatic/dbLexRoutines.c`.
-
-| Item | Content |
-| :-- | :-- |
-| Case | A database file sets a field that the record type does not have, on a record type that has no `device()` entries (`aSub`, `calc`, `compress`, `dfanout`, `fanout`, `permissive`, `sel`, `seq`, `state`, `sub`), with a value that is not empty and a field name that has a non-zero similarity to `DTYP` in the suggestion (`XYZ` does on all ten types, `NOFIELD` does not; `INP` does on eight, not on `compress`, which has an `INP` field, nor on `dfanout`, where the loader maps `INP` to its `DOL` field before it builds the suggestion); for example `record(calc, "x") { field(INP, "@x") }`. Loading a record whose name already exists with another record type is one way to reach the same code, not a requirement. |
-| Effect without the patch | `softIoc` and `softIocPVX` print the loader errors and end with a segmentation fault, status 139, in `dbRecordField` at `dbLexRoutines.c:1345`. `softIocPVA` ends the same way. |
-| Reproduction | Write `record(calc, "T:X") {}` to `a.db` and `record(ai, "T:X") { field(INP, "@x") }` to `b.db`, write `dbLoadRecords("a.db")` and `dbLoadRecords("b.db")` to `x.cmd`, and run `iocsh.bash x.cmd < /dev/null`. One record is enough: `record(calc, "x") { field(INP, "@x") }` in `x.db`, run as `softIoc -D <base>/dbd/softIoc.dbd -d x.db < /dev/null`, ends with the same fault without the patch. |
-| Change | The suggestion walks the fields of the record type of the record being defined, or of the existing record type when the name was already defined with another one. For the device type field of a record type without device support the device menu is NULL; the patch takes no choices from a missing menu instead of reading it. `dbGetDeviceMenu()` creates no menu for a record type without `device()` entries, so the `ftPvt` of its `DTYP` field stays NULL. The suggestion first applies the list of commonly confused field names (`dbFieldConfusionMap`, for example `INP` to `DOL`); only when that list gives no field of the type does it rate the fields by `epicsStrSimilarity`, and reaches the device menu of `DTYP`. |
-| Result with the patch | The same commands print the loader errors and `Failed to load` and end without a fault; the messages of the cases that did not fault are unchanged. |
-| Tested | EPICS base R7.0.10 with the carry patches, on Debian 13 with GCC 14.2.0 and on Rocky Linux 8.10 with GCC 8.5.0, 2026-10-06. |
-| Upstream | The `7.0` branch held the same code on 2026-10-05. The fault was introduced by commit `54ca2cb595ef736c2f8f958bff72fb13efc82f64`, "support menus and devsups" (committed 2025-10-08), first released in R7.0.10; the field-name suggestion itself is in R7.0.8 and later. The report states that R7.0.10, R7.0.11 and the `7.0` tip crash in `softIoc`, `softIocPVA` and `softIocPVX` on Debian 13 with GCC 14.2.0, and that R7.0.9 prints the hint and exits with status 2. Reported upstream as `epics-base/epics-base#1034`; R7.0.11 (published 2026-10-27) and the `7.0` branch tip `c277e97` still held the same code on 2026-10-31. On 2026-11-02 the upstream maintainer opened epics-base/epics-base#1035, a pull request against `7.0` that fixes #1034 differently: it ends the suggestion with `S_stdlib_noConversion` when the field has no `ftPvt`, before the menu is read. The patch can be dropped when a base release runs the Reproduction without a segmentation fault, whether by that change or by a NULL check of the device menu. |
+| Upstream | The read was added by commit `f9e53dded658b21bbf93155766fe34085ec47099`, "show buffered line along with DB parse error", first released in R7.0.9; the `7.0` branch held the same code on 2026-10-04. R7.0.8 and earlier do not have it. The report states that R7.0.9, R7.0.10, R7.0.11 and the `7.0` tip crash on Debian 13 with GCC 14.2.0 in `softIoc`, `softIocPVA` and, linked against R7.0.10, `softIocPVX` of PVXS 1.5.2, and that R7.0.8.1 prints the error and exits with status 2. Reported upstream as `epics-base/epics-base#1033`; R7.0.11 (published 2026-10-27) and the `7.0` branch tip `c277e97` still held the same code on 2026-10-31. On 2026-11-02 the `7.0` branch received commit `a25ba58`, "dbYacc yyerror avoid *NULL", which guards only the last `fprintf` of `yyerror`; a build with it and without this patch runs the Reproduction without a segmentation fault but prints garbage bytes after ` at or before` from the freed scanner buffer (run on 2026-12-21). The patch can be dropped when a base release runs the Reproduction without a segmentation fault and without reading the freed buffer, which means that the output after ` at or before` is empty or the line is not printed. |
 
 ### 7.0.11-site03-lsi-udf
 

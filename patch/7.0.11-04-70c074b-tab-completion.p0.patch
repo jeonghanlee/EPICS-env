@@ -1,0 +1,28 @@
+diff --git modules/database/src/ioc/dbStatic/dbCompleteRecord.cpp modules/database/src/ioc/dbStatic/dbCompleteRecord.cpp
+index ee8a08e..fb77a0b 100644
+--- modules/database/src/ioc/dbStatic/dbCompleteRecord.cpp
++++ modules/database/src/ioc/dbStatic/dbCompleteRecord.cpp
+@@ -89,6 +89,11 @@ public:
+ 
+ char** dbCompleteRecord(const char *cword)
+ {
++    // The completion hook is installed before main() runs, while pdbbase
++    // stays NULL until the first dbLoadDatabase.
++    if(!cword || !pdbbase)
++        return NULL;
++
+     const CStr word(cword);
+ 
+     DBENTRY ent;
+@@ -118,6 +123,11 @@ char** dbCompleteRecord(const char *cword)
+             }
+         }
+ 
++        if(first) { // no record matches 'word'
++            dbFinishEntry(&ent);
++            return NULL;
++        }
++
+         // with prefix size known, iterate again to find suggestions
+         typedef std::set<CStr> suggestions_t;
+         suggestions_t suggestions;

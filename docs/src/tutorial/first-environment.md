@@ -213,16 +213,16 @@ directory of the installed tree.
    make patch
    ```
 
-   The output starts with the first two patches of EPICS base, which are site
+   The output starts with the first two patches of EPICS base, which are carry
    patches:
 
    ```
 
-   Patching epics-base-src with the file : <clone>/patch/7.0.11-site01-dbyacc-eof.p0.patch
+   Patching epics-base-src with the file : <clone>/patch/7.0.11-01-a25ba58-dbyacc-yyerror-null.p0.patch
    patching file modules/database/src/ioc/dbStatic/dbYacc.y
 
-   Patching epics-base-src with the file : <clone>/patch/7.0.11-site02-dbstatic-device-menu.p0.patch
-   patching file modules/database/src/ioc/dbStatic/dbLexRoutines.c
+   Patching epics-base-src with the file : <clone>/patch/7.0.11-02-159430d-dbreportdeviceconfig-overflow.p0.patch
+   patching file modules/database/src/ioc/dbStatic/dbStaticLib.c
    ```
 
    `<clone>` is the absolute path of your EPICS-env clone. Each `Patching`

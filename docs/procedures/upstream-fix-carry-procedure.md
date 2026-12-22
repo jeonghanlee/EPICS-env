@@ -399,7 +399,7 @@ File naming, so that a lexicographic sort equals the apply order:
 
 Commit hashes carry no order, so the sequence number supplies it. Assign the
 numbers of carry patches from the Stage 6 list and never renumber a released
-set; site patches are numbered in the order they are written.
+set; site patches are numbered in the order they are written. A retired patch leaves its number unused for good: a new site patch takes the next number above the highest one given so far, and a site patch that stays keeps its number when its file name moves to the new pin at a bump.
 
 ## Wiring
 

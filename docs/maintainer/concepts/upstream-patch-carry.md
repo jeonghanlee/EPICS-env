@@ -52,21 +52,18 @@ The placeholders in the names mean:
   characters of the upstream commit.
 - `<slug>` is a short description of the fix.
 
-For the pins in `configure/RELEASE`, `patch/` holds no EPICS base carry
-patch for `7.0.11`, whose source holds every fix that was carried on `7.0.10`,
-and two pvxs carry patches for `1.5.3`: an unmarked
+For the pins in `configure/RELEASE`, `patch/` holds four EPICS base carry
+patches for `7.0.11`, which fix a crash of the database loader, a stack overflow of
+`dbReportDeviceConfig`, a crash on an unknown field, and a crash of the tab completion of the IOC shell; the source of `7.0.11` holds every fix that was carried on `7.0.10`.
+It also holds two pvxs carry patches for `1.5.3`: an unmarked
 single-PUT value guard and a TCP listener backlog increase. It also holds
 two autosave carry patches for `6.0.0`, five linStat carry patches and one
 linStat site patch for `1.2.1`, one sscan
 carry patch for `ce9660c`, one ADCore carry patch for `ee039d2`, two pyDevSup carry patches for `2.1.0`, and one StreamDevice carry patch for `2.8.26`. A site patch
 holds a fix for a bug in the module itself that no upstream release contains
 yet, and its name has no pull request number and no commit. An EPICS base site
-patch applies and reverts with the carry patches of EPICS base. The first two
-of the four EPICS base site patches keep the database loader from ending with
-a segmentation fault. `7.0.11-site01-dbyacc-eof.p0.patch` covers a file that
-ends inside an open construct. `7.0.11-site02-dbstatic-device-menu.p0.patch`
-covers a record of another type that redefines an existing record and sets a
-field that the existing type lacks. `7.0.11-site03-lsi-udf.p0.patch` clears
+patch applies and reverts with the carry patches of EPICS base. The three EPICS
+base site patches are `7.0.11-site01-dbyacc-eof.p0.patch`, which keeps the database loader from ending with a segmentation fault or reading a freed buffer when a file ends inside an open construct, `7.0.11-site03-lsi-udf.p0.patch`, which clears
 the undefined flag `UDF` of a `lsi` record that reads a value from a link.
 `7.0.11-site04-makerpath-perl.p0.patch` replaces the one Python script of
 EPICS base, `makeRPath.py`, with a Perl script, so a build needs no Python.
