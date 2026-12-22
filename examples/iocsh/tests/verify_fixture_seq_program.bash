@@ -55,9 +55,11 @@ iocsh_test_ioc_cmd seqprog 'seqShow'
 iocsh_test_sleep 1
 iocsh_test_ioc_stop seqprog > "${D}/stop"; cat "${D}/stop"
 iocsh_test_plain "${D}/ioc.log" > "${D}/ioc.plain"
-sed -n '/> seqShow/,$p' "${D}/ioc.plain" | head -n 8
+# On macOS readline does not echo commands read from the FIFO of the test, so
+# the output of seqShow is found by its own text and not by the command.
+grep -E -A 3 'Program Name +Thread ID|No active state programs' "${D}/ioc.plain"
 iocsh_test_check "program: seqShow lists delayDo with its state set" \
-    bash -c "sed -n '/> seqShow/,\$p' '${D}/ioc.plain' | grep -q '^delayDo .*delayDoMain'"
+    grep -q '^delayDo .*delayDoMain' "${D}/ioc.plain"
 iocsh_test_check "stop: the IOC ends with status 0" grep -q '^ioc seqprog exit status 0$' "${D}/stop"
 printf 'suspicious lines:\n'; iocsh_test_suspicious "${D}/ioc.log" | head -n 20
 iocsh_test_summary
