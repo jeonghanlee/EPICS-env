@@ -139,7 +139,16 @@ Checks of the three patch files on the local Debian 13 host, 2026-12-22T06:50Z t
 | Upstream test `testconfig` | with the three patches 36 of 36 checks pass; with the test hunks only it aborts (status 134) |
 | `softIocPVX`, five client settings, with and without a pva link record | with the three patches all ten runs end with status 0 and print `All initialization complete` |
 
-The checks on the test machines and in CI are T2 to T6 of M36 in the register.
+Checks of commit `dc805a4`, which moves the pin, on the Debian 13 and Rocky Linux
+8.10 test machines and in CI, 2026-12-22T07:17Z to 07:47Z (2026-12-21 23:17 to
+23:47 PST; T2 to T6 of M36 in the register):
+
+| Check | Observed result |
+| --- | --- |
+| Module cycle | the build with the three patches, the rebuild of ADCore, the consumers and the checks of the installed tree pass on both machines; the patch round trip passes on Debian 13 |
+| `softIocPVX` and `pvxget` with malformed client settings | on both machines the ten IOC runs end with status 0 and print `All initialization complete`; the eight `pvxget` runs end at their timeout of 3 s without a signal |
+| Whole loader suite | no failed check on either machine |
+| CI | the six Linux workflows end with success; the macOS workflow fails only on `verify_fixture_seq_program`, which it also did before this change (D70) |
 
 ## Raw score appendix
 
