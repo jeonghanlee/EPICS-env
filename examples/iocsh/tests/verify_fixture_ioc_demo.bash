@@ -52,7 +52,9 @@ pvxget jeonglee:myoffice:Cmd-RB | grep -E 'value|severity'
 iocsh_test_ioc_cmd demo 'dbl'
 iocsh_test_ioc_stop demo
 iocsh_test_plain "${D}/ioc-1.log" > "${D}/ioc-1.plain"
-printf 'records: %s\n' "$(sed -n '/> dbl/,/> exit/p' "${D}/ioc-1.plain" | grep -c '^jeonglee')"
+# On macOS readline does not echo commands read from the FIFO of the test, so
+# the first record of dbl can follow the prompt on the same line.
+printf 'records: %s\n' "$(grep -cE '^([^ ]+ > )?jeonglee:' "${D}/ioc-1.plain")"
 iocsh_test_check "startup: dlload lines are unique" iocsh_test_eq "$(grep -c '^dlload' "${D}/ioc-1.plain")" "$(grep '^dlload' "${D}/ioc-1.plain" | sort -u | wc -l)"
 printf 'suspicious lines:\n'; iocsh_test_suspicious "${D}/ioc-1.log" | head -n 20
 
