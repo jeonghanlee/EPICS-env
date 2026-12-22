@@ -223,7 +223,7 @@ decision record.
 
 ## epics-base 7.0.11 carry (4)
 
-Apply order is the file-name sort order, which puts the carry patches before the site patches. The totals are the sum of per-axis medians across five independent reviewers; the scores are those of the survey of 2026-12-21.
+Apply order is the file-name sort order, which puts the carry patches before the site patches. The totals are the sum of per-axis medians across five independent reviewers; the scores are those of the survey of 2026-12-21. The [decision record](../docs/base-carry-7.0.11.md) preserves the complete set.
 
 | File | Upstream | Total /80 | Basis | Record |
 | :-- | :-- | :--: | :-- | :-- |
@@ -232,7 +232,7 @@ Apply order is the file-name sort order, which puts the carry patches before the
 | `7.0.11-03-8f182c0-unknown-field-no-devsup` | commit `8f182c0` fix crash if a record uses an unknown field and has no device support | 40 | total, bug, safety | Carry survey 2026-12-21 |
 | `7.0.11-04-70c074b-tab-completion` | commit `70c074b` fix IOC shell tab completion of record names; the source file `dbCompleteRecord.cpp` only, without the test and the release note | 38 | bug, safety | Carry survey 2026-12-21 |
 
-The site patch `7.0.11-site02-dbstatic-device-menu` is retired by the carry patch `7.0.11-03`, which guards the same pointer earlier. The site patch `7.0.11-site01-dbyacc-eof` stays beside `7.0.11-01`: `a25ba58` guards only the last `fprintf` of `yyerror`, and on a file that ends inside an open construct the earlier ` at or before` output still reads the freed scanner buffer and prints garbage bytes (run on 2026-12-21 on a build with the carry patches and without site01), which the early return of site01 avoids; site01 applies after `7.0.11-01` and, running first, makes its `-1` line unreachable. Scored and not carried: `5225007` (26, changes the link initialization of every CA link, no test in the commit), `473509a` (18, changes only the `LINKER_USE_RPATH=YES` branch; it edits the file that site04 patches, so the bump that brings it needs a test of site04 against it), and ten others of 19 or less (RTEMS and loongarch64 targets, the `casmatch` command, the version bump `bc9c95f`, and the submodule pointer commit `c277e97`, which no patch can apply).
+The site patch `7.0.11-site02-dbstatic-device-menu` is retired by the carry patch `7.0.11-03`, which guards the same pointer earlier. The site patch `7.0.11-site01-dbyacc-eof` stays beside `7.0.11-01`: `a25ba58` guards only the last `fprintf` of `yyerror`, and on a file that ends inside an open construct the earlier ` at or before` output still reads the freed scanner buffer and prints garbage bytes (run on 2026-12-21 on a build with the carry patches and without site01), which the early return of site01 avoids; site01 applies after `7.0.11-01` and, running first, makes its `-1` line unreachable. Scored and not carried: `5225007` (26, changes the link initialization of every CA link, no test in the commit), `473509a` (18, changes only the `LINKER_USE_RPATH=YES` branch; it edits `CONFIG.Common.linuxCommon`, which runs the `makeRPath` tool that site04 replaces, so the bump that brings it needs a test of the two together), and ten others of 19 or less (RTEMS and loongarch64 targets, the `casmatch` command, the version bump `bc9c95f`, and the submodule pointer commit `c277e97`, which no patch can apply).
 
 ## epics-base 7.0.11 site patches (3)
 

@@ -710,8 +710,8 @@ changes. The nine named patches of `configure/RULES_PATCH` were not run.
 the earlier patches of a family and a check of the place of a hunk, or when a
 family that holds no such patch is to move to the tool; the trial for a family
 is two applies in a scratch copy, of which the second says `Already applied`
-for every patch. The page `docs/src/concepts/upstream-patch-carry.md` states
-the sequence to use with the direct calls.
+for every patch. The page `docs/maintainer/concepts/upstream-patch-carry.md`
+states the sequence to use with the direct calls.
 
 Decision Date: 2026-11-16.
 Examined at `30c6919343bb0fdfb4d168627b8d12440852906b`; recorded in the commit that carries this file.
