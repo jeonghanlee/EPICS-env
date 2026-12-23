@@ -61,7 +61,7 @@ iocsh_test_check "iocInit completed" iocsh_test_eq "${s}" 0
 sed -n '/^# End \/dev\/fd\/3/,$p' "${D}/ioc.plain" | grep -E '^[A-Z]+=' 
 printf 'mapped module libraries:\n'; sed "s|${EPICS_MODULES}/||" "${D}/maps"
 # Every library the metadata selects is mapped; no other library of the selected modules is.
-grep '^dlload' "${D}/show" | sed 's/^dlload("\(.*\)")$/\1/' | xargs -r readlink -e | LC_ALL=C sort > "${D}/expected.libs"
+grep '^dlload' "${D}/show" | sed 's/^dlload("\(.*\)")$/\1/' | xargs -d '\n' -r readlink -e | LC_ALL=C sort > "${D}/expected.libs"
 grep -v '/pvxs-' "${D}/maps" | LC_ALL=C sort > "${D}/mapped.libs"
 iocsh_test_check "mapped module libraries equal the resolved metadata entries" diff "${D}/expected.libs" "${D}/mapped.libs"
 iocsh_test_check "no asyn test library is mapped" bash -c "! grep -q 'libtest' '${D}/maps'"
@@ -83,7 +83,7 @@ iocsh_test_ioc_start all "${D}/all.log" "${ALL}"; s=$?
 iocsh_test_maps "${IOCSH_TEST_IOC_PID[all]}" | grep -F '/modules/' > "${D}/all.maps"
 iocsh_test_ioc_stop all
 iocsh_test_check "iocInit completed with every module" iocsh_test_eq "${s}" 0
-grep '^dlload' "${D}/all.show" | sed 's/^dlload("\(.*\)")$/\1/' | xargs -r readlink -e | LC_ALL=C sort > "${D}/all.expected"
+grep '^dlload' "${D}/all.show" | sed 's/^dlload("\(.*\)")$/\1/' | xargs -d '\n' -r readlink -e | LC_ALL=C sort > "${D}/all.expected"
 grep -v '/pvxs-' "${D}/all.maps" | LC_ALL=C sort > "${D}/all.mapped"
 printf 'libraries selected %s, mapped %s\n' "$(wc -l < "${D}/all.expected")" "$(wc -l < "${D}/all.mapped")"
 iocsh_test_check "mapped module libraries equal the resolved metadata entries" diff "${D}/all.expected" "${D}/all.mapped"

@@ -30,7 +30,7 @@ iocsh_test_ioc_start demo "${D}/ioc-1.log" -v "${RUN}/st.cmd"; s=$?
 pid="${IOCSH_TEST_IOC_PID[demo]}"
 iocsh_test_check "startup: iocInit completed" iocsh_test_eq "${s}" 0
 iocsh_test_maps "${pid}" | grep -F '/modules/' > "${D}/maps"; sed "s|${EPICS_MODULES}/||" "${D}/maps"
-grep '^dlload' "${D}/show" | sed 's/^dlload("\(.*\)")$/\1/' | xargs -r readlink -e | LC_ALL=C sort > "${D}/expected.libs"
+grep '^dlload' "${D}/show" | sed 's/^dlload("\(.*\)")$/\1/' | xargs -d '\n' -r readlink -e | LC_ALL=C sort > "${D}/expected.libs"
 grep -v '/pvxs-' "${D}/maps" | LC_ALL=C sort > "${D}/mapped.libs"
 iocsh_test_check "startup: mapped module libraries equal the resolved metadata entries" diff "${D}/expected.libs" "${D}/mapped.libs"
 sleep 2

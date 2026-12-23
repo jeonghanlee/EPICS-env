@@ -28,11 +28,11 @@ iocsh_test_check "the report calls itself a static inspection" grep -q '^# iocsh
 iocsh_test_ioc_start mix "${D}/mix.log" "${MIX}"; s=$?
 iocsh_test_maps "${IOCSH_TEST_IOC_PID[mix]}" > "${D}/mix.maps"; iocsh_test_ioc_stop mix
 iocsh_test_check "real IOC with the four modules reaches iocInit" iocsh_test_eq "${s}" 0
-grep -E '^# elf: (vendor|module|base)' "${D}/mix.show" | awk '{print $5}' | xargs -r readlink -e | sort -u > "${D}/mix.static"
+sed -n -E '/^# elf: (vendor|module|base) /{s/^# elf: [^ ]+ [^ ]+ //; s/ buildid [^ ]+( not recorded)?$//; p}' "${D}/mix.show" | xargs -d '\n' -r readlink -e | sort -u > "${D}/mix.static"
 grep -F "${T}/" "${D}/mix.maps" | sort -u > "${D}/mix.native"
 printf 'tree files in the static report %s, mapped natively %s, in the report but not mapped %s, mapped but not in the report %s\n' "$(wc -l < "${D}/mix.static")" "$(wc -l < "${D}/mix.native")" "$(comm -23 "${D}/mix.static" "${D}/mix.native" | wc -l)" "$(comm -13 "${D}/mix.static" "${D}/mix.native" | wc -l)"
 comm -3 "${D}/mix.static" "${D}/mix.native" | sed "s|${T}/||" | head -n 8
-grep '^dlload' "${D}/mix.show" | sed 's/^dlload("\(.*\)")$/\1/' | xargs -r readlink -e | sort -u > "${D}/mix.loaded"
+grep '^dlload' "${D}/mix.show" | sed 's/^dlload("\(.*\)")$/\1/' | xargs -d '\n' -r readlink -e | sort -u > "${D}/mix.loaded"
 iocsh_test_check "every tree file of the static report is mapped natively" iocsh_test_eq "$(comm -23 "${D}/mix.static" "${D}/mix.native" | wc -l)" 0
 iocsh_test_check "every other mapped tree file is a library the startup loads" iocsh_test_eq "$(comm -13 "${D}/mix.static" "${D}/mix.native" | comm -23 - "${D}/mix.loaded" | wc -l)" 0
 
