@@ -63,7 +63,9 @@ when it ends; after an interrupted run, check those places. `<log_dir>` must
 be an absolute path without white space, outside the checkout and outside the
 install location: the relocated-tree script renames both while it runs, the
 install-metadata script compares the file lists of both before and after its
-queries, and the tc32sim fixture refuses a path with white space. The scripts
+queries, and the tc32sim fixture refuses a path with white space. The rebuild
+part of `verify_elf_inspection.bash` needs an install location without white
+space, because the make rules pass that path without quotes. The scripts
 name the architecture `linux-x86_64` and need an x86_64 host. They source
 `<installed_tree>/setEpicsEnv.bash` themselves.
 
