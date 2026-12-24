@@ -97,6 +97,8 @@ readonly -a cases=(
     "temperature-cold-start-reapply|150s|temperature|"
     "temperature-cold-start-values|150s|temperature|"
     "temperature-cold-start-online|150s|temperature|"
+    "temperature-write-count-on|120s|temperature|"
+    "temperature-write-count-off|120s|temperature|"
     "temperature-first-start-on|120s|temperature|"
     "temperature-first-start-on-reapply|120s|temperature|"
     "temperature-first-start-off-reapply|120s|temperature|"
