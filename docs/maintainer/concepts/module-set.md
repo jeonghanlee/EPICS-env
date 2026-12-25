@@ -246,6 +246,7 @@ without a DBD. The current exceptions are:
 | `feed-core` | `feed` | `feed.dbd` |
 | `recsync` | `reccaster` | `reccaster.dbd` |
 | `snmp` | `devSnmp` | `devSnmp.dbd` |
+| `snmp3` | `snmp3Wire`, `snmp3` | default |
 | `MCoreUtils` | `mcoreutils` | `mcoreutils.dbd` |
 | `motor` | `motor`, `softMotor` | `motorSupport.dbd`, `devSoftMotor.dbd` |
 | `motorMotorSim` | `motorSimSupport` | `motorSimSupport.dbd` |

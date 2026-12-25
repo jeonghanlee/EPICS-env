@@ -42,6 +42,10 @@ recsync_IOCSH_DBDS:=reccaster.dbd
 snmp_IOCSH_LIBS:=devSnmp
 snmp_IOCSH_DBDS:=devSnmp.dbd
 
+## libsnmp3.so needs libsnmp3Wire.so of the same module, so the IOC maps both.
+## libsnmp3Native.so belongs to the worker program and is not an entry.
+snmp3_IOCSH_LIBS:=snmp3Wire snmp3
+
 std_IOCSH_DBDS:=stdSupport.dbd
 
 modbus_IOCSH_DBDS:=modbusSupport.dbd
