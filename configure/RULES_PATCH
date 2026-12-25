@@ -240,3 +240,19 @@ patch.StreamDevice.dbd-tab.apply:
 
 patch.StreamDevice.dbd-tab.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_STREAM)" "$(TOP)/patch/StreamDevice-dbd-tab.p0.patch"
+
+.PHONY: patch.snmp3.base-version.make patch.snmp3.base-version.apply patch.snmp3.base-version.revert
+
+## snmp3 Base version check: snmp3 0.2.0 stops the build on every EPICS base
+## other than 7.0.10, the version it was tested on. The patch accepts 7.0.10
+## and later. Remove it with the snmp3 release that accepts the pinned base.
+patch.snmp3.base-version.make:
+	$(QUIET) mkdir -p $(TOP)/patch
+	$(QUIET) cd $(SRC_PATH_SNMP3) && git diff --no-prefix -- snmp3App/src/BaseVersion.h > $(TOP)/patch/snmp3-base-version.p0.patch
+
+patch.snmp3.base-version.apply:
+	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_SNMP3)" "snmp3-base-version.p0.patch";
+	$(QUIET) if patch -R -f --dry-run -s -d "$(SRC_PATH_SNMP3)" -p0 < "$(TOP)/patch/snmp3-base-version.p0.patch" >/dev/null; then printf "Already applied\n"; else patch -f -d "$(SRC_PATH_SNMP3)" -p0 < "$(TOP)/patch/snmp3-base-version.p0.patch"; fi
+
+patch.snmp3.base-version.revert:
+	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_SNMP3)" "$(TOP)/patch/snmp3-base-version.p0.patch"

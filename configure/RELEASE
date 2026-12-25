@@ -160,6 +160,16 @@ SRC_NAME_SNMP:=snmp
 SRC_TAG_SNMP:=tags/v1.1.0.4ja
 SRC_VER_SNMP:=1.1.0.4ja
 
+## https://github.com/jeonghanlee/snmp3
+## 2026-12-18
+## Linux only: snmp3 names no other operating system.
+ifneq ($(UNAME_S),Darwin)
+SRC_BASE_SNMP3=$(SRC_URL_JEONGHANLEE)
+SRC_NAME_SNMP3:=snmp3
+SRC_TAG_SNMP3:=tags/0.2.0
+SRC_VER_SNMP3:=0.2.0
+endif
+
 ## https://github.com/epics-modules/opcua
 ## 2025-11-17
 SRC_NAME_OPCUA:=opcua

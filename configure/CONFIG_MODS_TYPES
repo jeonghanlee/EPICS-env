@@ -8,6 +8,7 @@ pscdrv_CONF_TYPE:=auto
 reccaster_CONF_TYPE:=auto
 retools_CONF_TYPE:=auto
 snmp_CONF_TYPE:=auto
+snmp3_CONF_TYPE:=auto
 
 asyn_CONF_TYPE:=custom
 busy_CONF_TYPE:=custom

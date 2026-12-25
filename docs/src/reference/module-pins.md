@@ -25,7 +25,8 @@ make print-SRC_TAG_<MODULE_KEY>
 `Key` is the upper-case name of its `SRC_*` variables in `configure/RELEASE`.
 `Install directory` is the directory under `modules/` in the installed tree;
 `make symlinks` adds a link without the version suffix. `Depends on` lists
-the modules that build first. MCoreUtils is part of the set only on Linux.
+the modules that build first. ADVimba, linStat,
+MCoreUtils, measComp, rgamv2, and snmp3 are part of the set only on Linux.
 
 | Module | Key | Repository | Pin | Version | Install directory | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -63,6 +64,7 @@ the modules that build first. MCoreUtils is part of the set only on Linux.
 | scaler | `SCALER` | <https://github.com/epics-modules/scaler> | `baa8e1c` | `baa8e1c` | `scaler-baa8e1c` | asyn, autosave |
 | sequencer | `SNCSEQ` | <https://github.com/epics-modules/sequencer> | `tags/R2-2-10` | `2.2.10` | `seq-2.2.10` | EPICS base only |
 | snmp | `SNMP` | <https://github.com/jeonghanlee/snmp> | `tags/v1.1.0.4ja` | `1.1.0.4ja` | `snmp-1.1.0.4ja` | EPICS base only |
+| snmp3 | `SNMP3` | <https://github.com/jeonghanlee/snmp3> | `tags/0.2.0` | `0.2.0` | `snmp3-0.2.0` | EPICS base only |
 | sscan | `SSCAN` | <https://github.com/epics-modules/sscan> | `ce9660c` | `ce9660c` | `sscan-ce9660c` | sequencer |
 | std | `STD` | <https://github.com/epics-modules/std> | `27b6967` | `27b6967` | `std-27b6967` | asyn, sequencer |
 | StreamDevice | `STREAM` | <https://github.com/paulscherrerinstitute/StreamDevice> | `tags/2.8.26` | `2.8.26` | `StreamDevice-2.8.26` | asyn, calc |

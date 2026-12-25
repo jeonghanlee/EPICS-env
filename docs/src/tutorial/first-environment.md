@@ -195,6 +195,7 @@ directory of the installed tree.
    scaler-src
    sequencer-src
    snmp-src
+   snmp3-src
    sscan-src
    std-src
    StreamDevice-src

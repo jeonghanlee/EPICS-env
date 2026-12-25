@@ -25,7 +25,7 @@ the 32 active pins in the distribution. Each row describes the Darwin check.
 | `verify_failure_diagnostics`, `verify_build_ids`, `verify_elf_inspection` | Missing versions and defaults, Mach-O UUIDs, static dependency resolution and runtime library paths including vendor open62541. |
 | `verify_docs_and_tools`, `verify_shell_lifecycle` | Tutorial fixture contents, command locations, shell setup and reset, interactive IOC command and clean exit. |
 | `verify_fixture_seq_program` | The sequencer program `delayDo` of the std module runs in an IOC and its state record follows it. |
-| `verify_dev_loader`, `observe_truncated_library` | SKIP. The development loader is distributed on Linux. The fault observation tests the Linux ELF loader. |
+| `verify_dev_loader`, `observe_truncated_library`, `verify_snmp3` | SKIP. The development loader is distributed on Linux. The fault observation tests the Linux ELF loader. The snmp3 module is built on Linux only. |
 
 Native tests use `lsof`, `dwarfdump`, and the installed Mach-O inspector.
 The Linux tests below also cover the interval before native exec using
@@ -100,6 +100,7 @@ scripts check the loader itself and run once per release, on the final tree.
 | `verify_fixture_ioc_demo.bash` | The EPICS-IOC-Demo fixture |
 | `verify_fixture_opcua.bash` | The opcua-IOC-demo fixture: the opcua-server-sim server built from source, the IOC of the simulator, the two libraries, values, server identity, timestamps, IOC restart, server stop and start |
 | `verify_fixture_seq_program.bash` | The seq-program fixture: the sequencer program `delayDo` of the std module runs in an IOC, and its state record follows the program through idle, disable, and idle |
+| `verify_snmp3.bash` | The snmp3 module: an IOC reads a value from the fixture agent of the module on the loopback address through the installed worker program, shows an alarm when the agent stops, and leaves no worker behind |
 | `verify_multiple_versions.bash` | A second linStat and a second asyn through the shipped rules, exact and default selection, stale build identities |
 | `verify_resolved_paths.bash` | A default link changed after resolution does not change the running startup |
 | `verify_failure_diagnostics.bash` | The 35 refusal cases below |
@@ -136,6 +137,7 @@ installed. Historical run logs retain the counts of the suite revision used.
 | `verify_fixture_ioc_demo.bash` | 10 | 10 |
 | `verify_fixture_opcua.bash` | 31 | 31 |
 | `verify_fixture_seq_program.bash` | 7 | 7 |
+| `verify_snmp3.bash` | 9 | 9 |
 | `verify_multiple_versions.bash` | 25 | 25 |
 | `verify_resolved_paths.bash` | 11 | 11 |
 | `verify_failure_diagnostics.bash` | 37 | 37 |

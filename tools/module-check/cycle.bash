@@ -166,6 +166,7 @@ function module_scripts {
         StreamDevice) scripts="${scripts} verify_fixture_tc32sim verify_fixture_ioc_demo" ;;
         opcua) scripts="${scripts} verify_fixture_opcua" ;;
         sequencer|std) scripts="${scripts} verify_fixture_seq_program" ;;
+        snmp3) scripts="${scripts} verify_snmp3" ;;
     esac
     printf '%s' "${scripts}"
 }

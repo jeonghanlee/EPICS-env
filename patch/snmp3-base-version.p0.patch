@@ -1,0 +1,15 @@
+diff --git snmp3App/src/BaseVersion.h snmp3App/src/BaseVersion.h
+index 3953c2e..d243095 100644
+--- snmp3App/src/BaseVersion.h
++++ snmp3App/src/BaseVersion.h
+@@ -3,8 +3,8 @@
+ 
+ #include <epicsVersion.h>
+ 
+-#if EPICS_VERSION != 7 || EPICS_REVISION != 0 || EPICS_MODIFICATION != 10
+-#  error "snmp3 requires EPICS Base 7.0.10"
++#if EPICS_VERSION != 7 || EPICS_REVISION != 0 || EPICS_MODIFICATION < 10
++#  error "snmp3 requires EPICS Base 7.0.10 or later"
+ #endif
+ 
+ #endif

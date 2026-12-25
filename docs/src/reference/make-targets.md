@@ -64,7 +64,7 @@ lists every such variable and its default.
 | `patch.ADCore.commit.apply`, `patch.ADCore.commit.revert` | Applies the ADCore patches `patch/<adcore_version>-*.p0.patch` in sorted order, or reverts them in the reverse order |
 | `patch.pyDevSup.commit.apply`, `patch.pyDevSup.commit.revert` | Applies the pyDevSup patches `patch/<pydevsup_version>-*.p0.patch` in sorted order, or reverts them in the reverse order |
 | `patch.StreamDevice.commit.apply`, `patch.StreamDevice.commit.revert` | Applies the StreamDevice carry patches `patch/<stream_version>-*.p0.patch` in sorted order, before the two local StreamDevice patches, or reverts them in the reverse order |
-| `patch.<name>.apply`, `patch.<name>.revert` | Applies or reverts one module patch; `<name>` is `StreamDevice.dbd-tab` for the module site patch, and `mca`, `measComp`, `opcua`, `feed-core`, `QPC`, or `StreamDevice` for the local build patches. The `mca` targets act only on macOS and do nothing on Linux |
+| `patch.<name>.apply`, `patch.<name>.revert` | Applies or reverts one module patch; `<name>` is `StreamDevice.dbd-tab` or `snmp3.base-version` for the module site patches, and `mca`, `measComp`, `opcua`, `feed-core`, `QPC`, or `StreamDevice` for the local build patches. The `mca` targets act only on macOS and do nothing on Linux |
 | `patch.<name>.make` | Writes the current source changes of that module as its patch file; `patch.mca.make` acts only on macOS |
 
 Revert targets skip only confirmed unapplied patches and stop on conflicts,
@@ -81,9 +81,9 @@ platform-inactive targets succeed without changes.
 | `conf.base.env` | Writes `epics-base-src/configure/CONFIG_SITE_ENV`: time zone, Network Time Protocol (NTP) server, iocsh prompt and history, and input/output controller (IOC) log settings |
 | `conf.modules` | `conf.release.modules`, `conf.modules.zero`, and `conf.modules.one` |
 | `conf.release.modules` | Writes the `RELEASE.local` and `CONFIG_SITE.local` files that every module reads from the repository top |
-| `conf.modules.zero` | Runs the configuration targets of `MCoreUtils`, `autosave`, `caPutLog`, `ether_ip`, `iocStats`, `pcas`, `pscdrv`, `retools`, `snmp`, `recsync`, `reccaster`, `sequencer`, `sscan`, `opcua`, `pvxs`, `linStat`, `feed-core`, `QPC`, and `pyDevSup` |
+| `conf.modules.zero` | Runs the configuration targets of `MCoreUtils`, `autosave`, `caPutLog`, `ether_ip`, `iocStats`, `pcas`, `pscdrv`, `retools`, `snmp`, `snmp3`, `recsync`, `reccaster`, `sequencer`, `sscan`, `opcua`, `pvxs`, `linStat`, `feed-core`, `QPC`, and `pyDevSup` |
 | `conf.modules.one` | Runs the configuration targets of `calc`, `asyn`, `modbus`, `lua`, `std`, `StreamDevice`, `busy`, `scaler`, `mca`, `measComp`, `motor`, `motorMotorSim`, `pmac`, and `rgamv2` |
-| `conf.<module>` | Configures one module; `<module>` is one of `MCoreUtils`, `autosave`, `caPutLog`, `ether_ip`, `iocStats`, `pcas`, `pscdrv`, `retools`, `snmp`, `recsync`, `reccaster`, `sequencer`, `sscan`, `opcua`, `pvxs`, `linStat`, `feed-core`, `QPC`, `pyDevSup`, `calc`, `asyn`, `modbus`, `lua`, `std`, `StreamDevice`, `busy`, `scaler`, `mca`, `measComp`, `motor`, `motorMotorSim`, `pmac`, or `rgamv2` |
+| `conf.<module>` | Configures one module; `<module>` is one of `MCoreUtils`, `autosave`, `caPutLog`, `ether_ip`, `iocStats`, `pcas`, `pscdrv`, `retools`, `snmp`, `snmp3`, `recsync`, `reccaster`, `sequencer`, `sscan`, `opcua`, `pvxs`, `linStat`, `feed-core`, `QPC`, `pyDevSup`, `calc`, `asyn`, `modbus`, `lua`, `std`, `StreamDevice`, `busy`, `scaler`, `mca`, `measComp`, `motor`, `motorMotorSim`, `pmac`, or `rgamv2` |
 | `conf.show`, `conf.base.show`, `conf.modules.show`, `conf.<module>.show` | Prints the files the matching configuration target writes |
 | `conf.gz.base`, `conf.gz.modules` | Same as `conf.base` and `conf.modules`, and appends `-g0 -gz=zlib` to `USR_CFLAGS`, `USR_CXXFLAGS`, and `USR_LDFLAGS` |
 | `user.conf` | Copies `configure_user/CONFIG_USER` and `configure_user/RULES_USER` into `${HOME}/configure` |

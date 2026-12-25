@@ -79,7 +79,7 @@ followed by `/<name>`. A module that lives in `https://github.com/epics-modules`
 needs nothing more than its triple. A module hosted elsewhere sets
 `SRC_BASE_<MODULE_KEY>` in its block of `configure/RELEASE` to the
 organization variable it uses, and the generator takes that value in place of
-`SRC_URL_EPICSMODULES`. The twelve modules hosted elsewhere set it as follows:
+`SRC_URL_EPICSMODULES`. The modules hosted elsewhere set it as follows:
 
 | Organization variable | Modules |
 | --- | --- |
@@ -87,7 +87,7 @@ organization variable it uses, and the generator takes that value in place of
 | `SRC_URL_CHANNELFINDER` | recsync, reccaster |
 | `SRC_URL_BRUNOSEIVAM` | retools |
 | `SRC_URL_PSI` | StreamDevice |
-| `SRC_URL_JEONGHANLEE` | snmp, QPC, rgamv2 |
+| `SRC_URL_JEONGHANLEE` | snmp, snmp3, measComp, QPC, rgamv2 |
 | `SRC_URL_AREADETECTOR` | ADCore, ADSimDetector, ADGenICam, ADVimba |
 | `SRC_URL_MOTOR` | motorMotorSim |
 | `SRC_URL_PMAC` | pmac |
@@ -139,7 +139,7 @@ set to the module's install directory. Three optional variables extend it:
 | `<module>_CONF_PLATFORM` | Runs the target only when `uname -s` prints this value | `MCoreUtils` |
 
 The `auto` modules are `MCoreUtils`, `autosave`, `caPutLog`, `ether_ip`,
-`iocStats`, `pcas`, `pscdrv`, `retools`, and `snmp`. A `custom` module has a
+`iocStats`, `pcas`, `pscdrv`, `retools`, `snmp`, and `snmp3`. A `custom` module has a
 hand-written `conf.<module>` target in `configure/RULES_MODS_CONFIG`, which
 can write any site setting the module needs.
 

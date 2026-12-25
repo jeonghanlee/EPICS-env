@@ -345,6 +345,25 @@ patch does not apply to the changed source.
 | Tested | `make patch.revert`, `make patch`, a second `make patch.revert` returning every source tree to its pin, and `make build.StreamDevice` with status 0, on Debian 13 and Rocky Linux 8.10 with base R7.0.11 and on Debian 13 with base R7.0.10, 2026-10-27. |
 | Upstream | Fixed by StreamDevice commit `f473f4d6d` (2026-05-08, "fix wrong (non-tab) indent in Makefile"), which is 18 commits after the 2.8.26 tag and in no release tag; the patch stays until the pin includes that commit. |
 
+## snmp3 0.2.0 site patches (1)
+
+The patch is applied by its own rule, `patch.snmp3.base-version.apply`, on
+Linux only, because snmp3 is not built on macOS.
+
+### snmp3-base-version
+
+`snmp3-base-version.p0.patch` changes `snmp3App/src/BaseVersion.h`.
+
+| Item | Content |
+| :-- | :-- |
+| Case | The pinned EPICS base is R7.0.11, and a header of snmp3 0.2.0 stops the build on every version other than 7.0.10, the version that snmp3 was tested on. |
+| Effect without the patch | `make build.snmp3` ends with status 2: `#error "snmp3 requires EPICS Base 7.0.10"`. |
+| Reproduction | Build the tag `0.2.0` with base R7.0.11 (observed 2026-12-25 on Debian 13). |
+| Change | The check accepts 7.0.10 and later within 7.0. |
+| Result with the patch | The module builds, and 15 test programs of snmp3 end with status 0 and no failed check on base R7.0.11. |
+| Tested | The apply and the revert each run twice, the second without a change, `make build.snmp3` with status 0, and `verify_snmp3.bash` with 9 of 9 checks, on Debian 13 with base R7.0.11, 2026-12-25. |
+| Upstream | Not fixed in 0.2.0. The patch is removed with the snmp3 release that accepts the pinned base. |
+
 ## Local build patches
 
 | File | Target | Purpose | Rule |

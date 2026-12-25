@@ -181,8 +181,9 @@ mode does not remove this decision or the later approvals required below.
       `module-bump-procedure.md`, The checks, item 3, against the combined tree.
       Give `guest-suite.bash` the EPICS-env checkout, the log directory
       `<sandbox>/iocsh-tests/release`, and the site checkout, with no script
-      list. This runs all 17 scripts in their defined order, including the
-      eleven loader-specific scripts omitted from the individual module cycles.
+      list. This runs every script of `run_all.bash` in its defined order,
+      including the loader-specific scripts omitted from the individual module
+      cycles.
       Record every script's result, the minimal IOC result, and the metadata
       counts for the combined inventory. Inspect the printed results and logs;
       the wrapper's exit status alone does not prove the suite passed.

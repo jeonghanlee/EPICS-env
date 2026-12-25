@@ -49,6 +49,7 @@ readonly ORDER=(
     verify_fixture_ioc_demo
     verify_fixture_opcua
     verify_fixture_seq_program
+    verify_snmp3
     verify_multiple_versions
     verify_resolved_paths
     verify_failure_diagnostics
@@ -101,6 +102,10 @@ function main {
                 verify_install_metadata|verify_fixture_*|verify_readme_update_command) ;;
                 verify_dev_loader)
                     printf 'SKIP %s: dev_iocsh.bash is not installed on Darwin\n' "${script}" | tee "${IOCSH_TEST_OUT}/${script}.log"
+                    skipped=$((skipped + 1))
+                    continue ;;
+                verify_snmp3)
+                    printf 'SKIP %s: snmp3 is not built on Darwin\n' "${script}" | tee "${IOCSH_TEST_OUT}/${script}.log"
                     skipped=$((skipped + 1))
                     continue ;;
                 observe_truncated_library)
