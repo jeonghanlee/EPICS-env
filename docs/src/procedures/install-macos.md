@@ -1,10 +1,10 @@
 # Install EPICS on macOS
 
 Install Experimental Physics and Industrial Control System (EPICS) Base,
-32 Darwin modules from the 37 pinned modules, and the open62541 library
+32 Darwin modules from the 38 pinned modules, and the open62541 library
 used by the OPC Unified Architecture module, `opcua`.
 
-Darwin excludes `linStat`, `MCoreUtils`, `rgamv2`, `measComp`, and `ADVimba`
+Darwin excludes `linStat`, `MCoreUtils`, `rgamv2`, `measComp`, `ADVimba`, and `snmp3`
 from the pinned module set. The `pmac` module excludes its Power PMAC
 Secure Shell driver, `powerPmacAsynPort`. The installation includes `pscdrv`
 and `ADGenICam`.

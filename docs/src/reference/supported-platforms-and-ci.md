@@ -18,7 +18,7 @@ connects pscdrv to a loopback peer, and acquires a simulated detector frame
 over Channel Access. See the [native build procedure](../procedures/install-macos.md).
 
 Darwin includes pscdrv, ADGenICam, and the pmac IP and motor drivers. linStat,
-MCoreUtils, rgamv2, and the Power PMAC SSH driver require Linux. The pinned
+MCoreUtils, rgamv2, snmp3, and the Power PMAC SSH driver require Linux. The pinned
 measComp and ADVimba driver Makefiles select Linux and Windows.
 
 In ORIGIN mode, Linux and Darwin pass the install directories and dependencies
