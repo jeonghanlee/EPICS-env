@@ -1,6 +1,7 @@
 
 ### Unreleased
 
+* Update measComp to `2a4d74f`, whose driver marks the poll duration `PollTimeMS` as invalid while a unit is disconnected, where it kept its last value without an alarm; add the new case of the fork to the reconnection check of `tools/module-check`
 * Add snmp3 0.2.0, device support for SNMP v1, v2c and v3 that does the network work in a worker program outside the IOC, beside `snmp`, which stays; it is built on Linux only, and a site patch lets it build on EPICS base 7.0.11
 * Update measComp to `1f3d7ad`, whose driver no longer writes the thermocouple type and the open detection by itself when a unit connects: only the records of `measCompTemperatureInReconnect.template` write them, so an IOC that does not load that template no longer restores the two settings after a power cycle of the unit; a database that loads it sets the new macro `PINI=NO` of `measCompTemperatureIn.template` so that each setting is written once at a start; add the two new cases of the fork to the reconnection check of `tools/module-check`
 * Update pvxs to 1.5.4 and retire its two carry patches, whose fixes the release holds; carry three later fixes, without which a name server that does not resolve aborts an IOC, an address list without a valid entry crashes an IOC with a pva link, and a pva link is used after an incomplete initialization

@@ -105,6 +105,7 @@ readonly -a cases=(
     "temperature-first-start-default|120s|temperature|"
     "temperature-calibration-reported|100s|temperature|"
     "etc-calibration-reported|100s|temperature|"
+    "poll-time-status|120s|temperature|"
 )
 readonly attempts=3
 readonly exit_loop_case=endpoint-same-ip
