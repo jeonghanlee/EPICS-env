@@ -17,7 +17,7 @@ function common_iocsh_trash {
 # COMMONIOCSH defaults to the commonIocsh directory of the repository that holds
 # this script; the installed tree and the test IOC checkout have no default.
 : "${COMMONIOCSH:=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../commonIocsh" && pwd)}"
-: "${DIST_TOP:?set DIST_TOP to the installed tree, such as <install_location>/1.4.0/debian-13/7.0.10}"
+: "${DIST_TOP:?set DIST_TOP to the installed tree, such as <install_location>/1.5.0/debian-13/7.0.11}"
 : "${TC32SIM:?set TC32SIM to the tc32sim checkout that holds the test IOC}"
 : "${ARCH:=linux-x86_64}"
 

@@ -16,7 +16,7 @@ set -uo pipefail
 # shellcheck source=../../../tools/test-trash.bash disable=SC1091
 source "$(dirname "${BASH_SOURCE[0]}")/../../../tools/test-trash.bash" || exit 1
 
-: "${DIST_TOP:?set DIST_TOP, e.g. /opt/epics/1.4.0/debian-13/7.0.10}"
+: "${DIST_TOP:?set DIST_TOP, e.g. /opt/epics/1.5.0/debian-13/7.0.11}"
 : "${SRC_EPICS:=/opt/epics-env-src/EPICS-env}"
 : "${TC32SIM_SRC:=${HOME}/tc32sim}"
 : "${BUNDLE:=${HOME}/t3-bundle}"

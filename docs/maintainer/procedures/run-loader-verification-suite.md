@@ -30,7 +30,7 @@ sockets, and free ports 9399, 9400, 4840, 7004, 55064, 55065, 55075 and
 55076. Run one suite at a time. Set these variables to your actual paths:
 
 ```bash
-export IOCSH_TEST_TREE=/absolute/path/to/1.5.0/macOS-26.6.2/7.0.10
+export IOCSH_TEST_TREE=/absolute/path/to/1.5.0/macOS-26.6.2/7.0.11
 export IOCSH_TEST_REPO=/absolute/path/to/dedicated-build
 export IOCSH_TEST_OUT=/absolute/path/to/loader-logs
 bash "$IOCSH_TEST_REPO/examples/iocsh/tests/run_all.bash"
