@@ -84,6 +84,11 @@ iocsh_test_check "make patch.base.pr.revert ends with status 0 and reverts dbYac
 mk pr-apply patch.base.pr.apply; s=$?
 snap > "${D}/snap.after2"
 iocsh_test_check "make patch.base.pr.apply restores the same difference" bash -c "[[ '${s}' == 0 ]] && cmp -s '${D}/snap.before' '${D}/snap.after2'"
+mk pr-again patch.base.pr.apply; s=$?
+snap > "${D}/snap.after3"
+iocsh_test_check "a second make patch.base.pr.apply ends with status 0 and changes no source tree" bash -c "[[ '${s}' == 0 ]] && cmp -s '${D}/snap.before' '${D}/snap.after3'"
+iocsh_test_check "the second apply names each of the 7 Base patches as already applied" iocsh_test_eq "$(grep -c '^Already applied: source=epics-base-src ' "${D}/make-pr-again.out")" 7
+iocsh_test_check "the second apply leaves no .rej file in the Base source" iocsh_test_eq "$(find "${S}/epics-base-src" -name '*.rej' | wc -l)" 0
 mk patch-base patch.base; s=$?
 iocsh_test_check "make patch.base does nothing and ends with status 0" bash -c "[[ '${s}' == 0 ]] && ! grep -q Patching '${D}/make-patch-base.out'"
 for t in patch.base.apply patch.base.revert patch.base.make; do

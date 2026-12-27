@@ -77,7 +77,7 @@ there. Run every command from the top of the EPICS-env checkout.
 
 	patch.<module>.<slug>.apply:
 		$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_<module_key>)" "<module>-<slug>.p0.patch";
-		$(QUIET) patch -d $(SRC_PATH_<module_key>) --ignore-whitespace -p0 < $(TOP)/patch/<module>-<slug>.p0.patch;
+		$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_<module_key>)" "$(TOP)/patch/<module>-<slug>.p0.patch"
 
 	patch.<module>.<slug>.revert:
 		$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_<module_key>)" "$(TOP)/patch/<module>-<slug>.p0.patch"
@@ -88,8 +88,9 @@ there. Run every command from the top of the EPICS-env checkout.
 	uncommitted changes of those files only. For an added file, run
 	`git add -N <added_file>` in the source directory before `git diff` in the
 	same recipe line, as `patch.measComp.make` does in `configure/RULES_PATCH`.
-	The `.apply` target applies the patch with `patch -p0`. The `.revert` target
-	runs `tools/revert_patch.bash`, which reverses an applied patch and skips an
+	The `.apply` target runs `tools/apply_patch.bash`, which applies an unapplied
+	patch and skips an applied one. The `.revert` target runs
+	`tools/revert_patch.bash`, which reverses an applied patch and skips an
 	unapplied one.
 
 6. Register the targets in `configure/RULES_SRC`:
@@ -184,12 +185,13 @@ Apply the patch again:
 make patch.<module>.<slug>.apply
 ```
 
-The command prints an empty line, the name of the patch file, and the patched
-source file:
+The command prints an empty line, the name of the patch file, the source and
+the patch that the tool applies, and the patched source file:
 
 ```
 
 Patching sscan-src with the file : sscan-example.p0.patch
+Applying patch: source=sscan-src patch=<checkout>/patch/sscan-example.p0.patch
 patching file sscanApp/src/sscanRecord.c
 ```
 

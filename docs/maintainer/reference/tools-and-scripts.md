@@ -37,6 +37,7 @@ Placeholders in the `Interface` column:
 | --- | --- | --- | --- | --- |
 | `distribution-report.pl` | Classifies manifest differences, scans debug sections, and aggregates recorded test summaries | `diff`, `debug`, or `results`; see [Distribution reports](#distribution-reports) | 0 report complete; 1 differences in `diff` or reported test failure in `results`; 2 incomplete or invalid input/scan | Distribution operator |
 | `site-dependency-audit.pl` | Accepts a failed site dependency audit only when every finding that is not declared-unobserved is an unknown token found by a source scan in an existing file below a module source directory outside `configure` | `<site_checkout>`, with the strict JSON report of `make check.module-deps FORMAT=json` on stdin; `--help` | 0 findings accepted; 2 report rejected or usage error | `install-distribution.bash` |
+| `apply_patch.bash` | Classifies a whole patch, applies a confirmed unapplied patch, and skips a confirmed applied patch; with `check`, reports whether the patch is applied and changes nothing | `[--fuzz=N] apply\|check <source> <patch>` | 0 applied, already applied, or confirmed by `check`; 1 `check` found the patch not applied, or `patch` failed while it changed the source; 2 usage or input error; 3 the state cannot be classified | Every active `patch.*.apply` target |
 | `audit_module_deps.bash` | Compares each module's declared dependencies (`<module>_DEPS`) with the dependencies found in its source tree: `configure/RELEASE.local`, Makefiles, `.dbd`, database, startup, and C or C++ source files | `--top <repo>`, `--module <name>`, `--format text` or `json`, `--platform <name>`, `--strict`, `--help` | 0 report printed with no strict failure; 1 argument error or no module matched; 2 with `--strict` when an undeclared-observed or unknown finding exists | `audit.module-deps`, `check.module-deps`, and every OS workflow: through `github.check` on Debian 12, Debian 13, and Rocky 8, and directly on Rocky 10 and both Ubuntu workflows |
 | `check_deps.bash` | Scans each canonical installed executable once and scans the shared libraries of base, modules, and `vendor/lib`. It reports each file that has a run-time search path (RPATH) entry, each absolute RPATH or run-time library search path (RUNPATH) entry outside system library directories, and each shared library that needs a tree library without `$ORIGIN` in its RPATH or RUNPATH | `-v` or `--verbose`, `--report-only`, then an optional `<installed_tree>`; without a positional argument the tool reads `INSTALL_LOCATION_EPICS` from make in the current directory | 0 no finding, or any finding with `--report-only`; 1 unknown option; 2 any finding without `--report-only`, invalid installed-tree input, unresolved host architecture, missing `bin/<host_arch>` or `lib/<host_arch>` under `base`, unresolved executable path, or `readelf` not found | `audit.deps` (with `--report-only`), `check.deps`, every operating system (OS) workflow, and `prep-vendors.bash check-deps` |
 | `check_env.bash` | Sources the installed `setEpicsEnv.bash` in a shell started with `env -i`, and reports each `LD_LIBRARY_PATH` entry that contains a `pvxs/bundle` path component | `--epics <installed_tree>` (required), `--strict`, `--require-run`, `--help` | 0 no finding, a finding without `--strict`, or check skipped; 1 argument error; 2 with `--strict` when a finding exists; 3 with `--require-run` when the script is absent, `EPICS_MODULES` or `EPICS_HOST_ARCH` stays empty, or `LD_LIBRARY_PATH` stays empty | `audit.env`, `check.env` (with `--strict --require-run`), and every OS workflow |
@@ -316,10 +317,15 @@ Placeholders in the `Interface` column:
   `iocRun lines:`, `minimal IOC ERROR lines:`, `run_all rc=`, `FAIL lines:`,
   `records listed:`, `readme update count:`, the `cut at` lines of the
   truncated-library test, `free after:`, `finished:`, and `SUITE-DONE`.
-- `revert_patch.bash` is a copy of the revert tool of the skill `patch` of the
-  `dev-env` repository; `tools/revert_patch.bash.source` names the commit and
-  the digest it was taken from. A change of the tool is made in the skill and
-  taken from there, and the copy is not edited.
+- `apply_patch.bash` and `revert_patch.bash` are copies of the two tools of the
+  skill `patch` of the `dev-env` repository; the `.source` file beside each
+  names the commit and the digest it was taken from. A change of a tool is made
+  in the skill and taken from there, and the copy is not edited.
+- `apply_patch.bash` tries the patch in both directions with
+  `patch --dry-run` before it changes a source. It cannot classify a patch whose
+  lines a later patch of the same family changed, a patch whose hunk also
+  matches at a second place of the file, or a partly applied patch; it then
+  stops with status 3 and changes nothing.
 - `revert_patch.bash` runs noninteractive GNU patch dry-runs before changing
   sources. For supported single-file, single-hunk patches, it checks that
   changed lines match the uniquely named static C function in the hunk header;

@@ -116,7 +116,9 @@ checkout.
    ```
 
    The output has an empty line and a `Patching` line for each patch file, in
-   name order, each followed by the files it changes. The file of the example
+   name order, each followed by an `Applying patch` line and the files it
+   changes, or by an `Already applied` line when the source carries the patch
+   already. The file of the example
    is not applied on the current pin, because the source already holds its
    fix. In release 1.5.0 the output began with that file, because its
    `<sequence>` name sorted before every `pr` file:
@@ -165,18 +167,19 @@ The command prints `0` when every patch file applies:
 After the apply, the status command of step 3 also lists the files that the
 patches change, such as `modules/database/src/ioc/dbStatic/dbYacc.y`.
 
-When a patch file does not apply, the target stops at that file, and make
-reports the error and exits 2:
+When a patch file does not apply, the target stops at that file with the
+message `Cannot classify apply state`, and make reports the status 3 of the
+tool and exits 2:
 
 ```
-make: *** [<checkout>/configure/RULES_PATCH:7: patch.base.pr.apply] Error 1
+make: *** [<checkout>/configure/RULES_PATCH:7: patch.base.pr.apply] Error 3
 2
 ```
 
-The failed `patch` leaves `<source_file>.rej` with the hunks that did not apply
-beside the source file it tried to change, and `<source_file>.orig` too when
-the hunks did not match the source. The status command lists them as untracked
-files until you remove them.
+The message shows the output of `patch` for both directions, which names the
+hunks that did not match. The tool stops before it changes a file, so the source
+keeps the patches that applied before this one and holds no `.rej` or `.orig`
+file.
 
 For pvxs, the same check uses `make patch.pvxs.commit.revert`, `pvxs-src`,
 and `make patch.pvxs.commit.apply`.

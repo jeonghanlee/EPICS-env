@@ -21,7 +21,7 @@ endif
 patch.mca.apply:
 ifeq ($(UNAME_S),Darwin)
 	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_MCA)" "mca-libnet.p0.patch";
-	$(QUIET) patch -d $(SRC_PATH_MCA) --ignore-whitespace -p0 < $(TOP)/patch/mca-libnet.p0.patch;
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_MCA)" "$(TOP)/patch/mca-libnet.p0.patch"
 endif
 
 patch.mca.revert:
@@ -37,7 +37,7 @@ OPCUA_VERSION_PATCH := $(TOP)/patch/darwin/opcua-version-header.p0.patch
 patch.opcua.apply: patch.opcua.version-header.apply
 patch.opcua.revert: patch.opcua.version-header.revert
 patch.opcua.version-header.apply:
-	$(QUIET) if ! patch -R -f --dry-run -s -d "$(SRC_PATH_OPCUA)" -p0 < "$(OPCUA_VERSION_PATCH)" >/dev/null; then patch -f -d "$(SRC_PATH_OPCUA)" -p0 < "$(OPCUA_VERSION_PATCH)"; fi
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_OPCUA)" "$(OPCUA_VERSION_PATCH)"
 patch.opcua.version-header.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_OPCUA)" "$(OPCUA_VERSION_PATCH)"
 endif
@@ -48,7 +48,7 @@ patch.opcua.make:
 
 patch.opcua.apply:
 	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_OPCUA)" "opcua-CONFIG_OPCUA.p0.patch";
-	$(QUIET) patch -d $(SRC_PATH_OPCUA) --ignore-whitespace -p0 < $(TOP)/patch/opcua-CONFIG_OPCUA.p0.patch;
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_OPCUA)" "$(TOP)/patch/opcua-CONFIG_OPCUA.p0.patch"
 
 patch.opcua.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_OPCUA)" "$(TOP)/patch/opcua-CONFIG_OPCUA.p0.patch"
@@ -66,7 +66,7 @@ patch.feed-core.make:
 
 patch.feed-core.apply:
 	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_FEEDCORE)" "feed-core-libonly.p0.patch";
-	$(QUIET) patch -d $(SRC_PATH_FEEDCORE) --ignore-whitespace -p0 < $(TOP)/patch/feed-core-libonly.p0.patch;
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_FEEDCORE)" "$(TOP)/patch/feed-core-libonly.p0.patch"
 
 patch.feed-core.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_FEEDCORE)" "$(TOP)/patch/feed-core-libonly.p0.patch"
@@ -84,7 +84,7 @@ patch.QPC.make:
 
 patch.QPC.apply:
 	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_QPC)" "QPC-dataonly.p0.patch";
-	$(QUIET) patch -d $(SRC_PATH_QPC) --ignore-whitespace -p0 < $(TOP)/patch/QPC-dataonly.p0.patch;
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_QPC)" "$(TOP)/patch/QPC-dataonly.p0.patch"
 
 patch.QPC.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_QPC)" "$(TOP)/patch/QPC-dataonly.p0.patch"
@@ -200,7 +200,7 @@ patch.measComp.make:
 
 patch.measComp.apply:
 	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_MEASCOMP)" "measComp-CONFIG_MEASCOMP.p0.patch";
-	$(QUIET) patch -d $(SRC_PATH_MEASCOMP) --ignore-whitespace -p0 < $(TOP)/patch/measComp-CONFIG_MEASCOMP.p0.patch;
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_MEASCOMP)" "$(TOP)/patch/measComp-CONFIG_MEASCOMP.p0.patch"
 
 patch.measComp.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_MEASCOMP)" "$(TOP)/patch/measComp-CONFIG_MEASCOMP.p0.patch"
@@ -216,7 +216,7 @@ patch.StreamDevice.make:
 
 patch.StreamDevice.apply:
 	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_STREAM)" "StreamDevice-no-vxi11.p0.patch";
-	$(QUIET) patch -d $(SRC_PATH_STREAM) --ignore-whitespace -p0 < $(TOP)/patch/StreamDevice-no-vxi11.p0.patch;
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_STREAM)" "$(TOP)/patch/StreamDevice-no-vxi11.p0.patch"
 
 patch.StreamDevice.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_STREAM)" "$(TOP)/patch/StreamDevice-no-vxi11.p0.patch"
@@ -236,7 +236,7 @@ patch.StreamDevice.dbd-tab.make:
 
 patch.StreamDevice.dbd-tab.apply:
 	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_STREAM)" "StreamDevice-dbd-tab.p0.patch";
-	$(QUIET) patch -d $(SRC_PATH_STREAM) --ignore-whitespace -p0 < $(TOP)/patch/StreamDevice-dbd-tab.p0.patch;
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_STREAM)" "$(TOP)/patch/StreamDevice-dbd-tab.p0.patch"
 
 patch.StreamDevice.dbd-tab.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_STREAM)" "$(TOP)/patch/StreamDevice-dbd-tab.p0.patch"
@@ -252,7 +252,7 @@ patch.snmp3.base-version.make:
 
 patch.snmp3.base-version.apply:
 	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_SNMP3)" "snmp3-base-version.p0.patch";
-	$(QUIET) if patch -R -f --dry-run -s -d "$(SRC_PATH_SNMP3)" -p0 < "$(TOP)/patch/snmp3-base-version.p0.patch" >/dev/null; then printf "Already applied\n"; else patch -f -d "$(SRC_PATH_SNMP3)" -p0 < "$(TOP)/patch/snmp3-base-version.p0.patch"; fi
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_SNMP3)" "$(TOP)/patch/snmp3-base-version.p0.patch"
 
 patch.snmp3.base-version.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_SNMP3)" "$(TOP)/patch/snmp3-base-version.p0.patch"

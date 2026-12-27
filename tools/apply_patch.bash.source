@@ -1,0 +1,20 @@
+Original: shared/skills/patch/scripts/apply_patch.bash
+Skill commit: 08db433d06649c7682c6ab9bdb10654f8a714597
+sha256: af93c7a8a9692b0907efcad1b42dbcdaa61ce744b43b36739abdb3918906832d
+Copied on: 2026-12-27
+Skill: skill patch of the dev-env repository; the file was taken from a clean
+  checkout and no line was added. A change of the tool is made in the skill
+  and taken from there; this copy is not edited.
+Needs: bash and patch
+Callers: the ten apply macros of configure/RULES_FUNC and the nine named
+  .apply recipes of configure/RULES_PATCH, through APPLY_PATCH, each with the
+  source and one file.
+Exit status of the tool: 0 applied or already applied, 1 patch failed while
+  applying, 2 usage or input error, 3 the state cannot be classified. Every
+  caller passes the value on, so make reports it as Error <status>.
+Check of this copy: bash <skill directory>/scripts/check-copy.bash, run in the
+  repository root.
+Limit stated in the skill: a patch whose lines a later patch of its family
+  changes, or whose hunk also matches at a second place of the file, stops at a
+  second apply with status 3. On 2026-12-27 this was so for one patch under
+  patch/, 1.2.1-02-6ea15c7-rtc-status.

@@ -220,9 +220,11 @@ directory of the installed tree.
    ```
 
    Patching epics-base-src with the file : <clone>/patch/7.0.11-01-a25ba58-dbyacc-yyerror-null.p0.patch
+   Applying patch: source=epics-base-src patch=<clone>/patch/7.0.11-01-a25ba58-dbyacc-yyerror-null.p0.patch
    patching file modules/database/src/ioc/dbStatic/dbYacc.y
 
    Patching epics-base-src with the file : <clone>/patch/7.0.11-02-159430d-dbreportdeviceconfig-overflow.p0.patch
+   Applying patch: source=epics-base-src patch=<clone>/patch/7.0.11-02-159430d-dbreportdeviceconfig-overflow.p0.patch
    patching file modules/database/src/ioc/dbStatic/dbStaticLib.c
    ```
 

@@ -431,8 +431,11 @@ set; site patches are numbered in the order they are written. A retired patch le
 
 ## Verification
 
-- `make patch` exits 0, and every downstream patch prints one `patching file`
-  line for each file it touches.
+- `make patch` on unpatched sources exits 0, and every downstream patch prints
+  one `patching file` line for each file it touches.
+- A second run of the apply target of the family exits 0 and says
+  `Already applied` for every patch. A patch for which it stops with status 3
+  overlaps a later patch of the family; report it with the carry set.
 - Patch apply-and-revert test: `make patch` then `make patch.revert` leaves
   each patched source tree as it was before the apply, with no `.orig` /
   `.rej` residue. `git status --short` in `pvxs-src` prints nothing; in

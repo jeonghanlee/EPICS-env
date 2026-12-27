@@ -1,6 +1,7 @@
 
 ### Unreleased
 
+* Apply every downstream patch through `tools/apply_patch.bash`, which skips a patch that the source already carries and stops before any change when it cannot tell, where a second `make patch` failed at the first patch and left a `.rej` file; the patched sources are the same as before. A second `make patch` still stops at one linStat patch, so run `make patch.revert` before it
 * Update measComp to `2a4d74f`, whose driver marks the poll duration `PollTimeMS` as invalid while a unit is disconnected, where it kept its last value without an alarm; add the new case of the fork to the reconnection check of `tools/module-check`
 * Add snmp3 0.2.0, device support for SNMP v1, v2c and v3 that does the network work in a worker program outside the IOC, beside `snmp`, which stays; it is built on Linux only, and a site patch lets it build on EPICS base 7.0.11
 * Update measComp to `1f3d7ad`, whose driver no longer writes the thermocouple type and the open detection by itself when a unit connects: only the records of `measCompTemperatureInReconnect.template` write them, so an IOC that does not load that template no longer restores the two settings after a power cycle of the unit; a database that loads it sets the new macro `PINI=NO` of `measCompTemperatureIn.template` so that each setting is written once at a start; add the two new cases of the fork to the reconnection check of `tools/module-check`

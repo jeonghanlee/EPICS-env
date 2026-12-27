@@ -4,8 +4,8 @@ Patches applied to the fetched module sources by `make patch` and removed
 by `make patch.revert` ([`configure/RULES_SRC`](../configure/RULES_SRC),
 [`configure/RULES_PATCH`](../configure/RULES_PATCH)).
 All files are `p0` diffs generated with `git diff --no-prefix` and applied
-with `patch -p0 --ignore-whitespace` from the module source root (the pvxs, autosave, linStat, lua, modbus, sscan,
-ADCore, pyDevSup and StreamDevice rules add `--no-backup-if-mismatch`).
+from the module source root by `tools/apply_patch.bash`, which skips a patch
+that the source already carries.
 
 The patch tracks and file kinds are:
 

@@ -140,20 +140,33 @@ A site patch that must apply before the pull request patches takes the name
 `<base_version>-<NN>-site-<slug>.p0.patch` instead, with a sequence number
 that places it among the two-digit names.
 
-Each file goes through `patch -d <source_tree> --ignore-whitespace -p0`.
+Each file goes through `tools/apply_patch.bash apply <source_tree> <patch>`,
+and each revert goes through `tools/revert_patch.bash`. Both tools try the
+patch in both directions with `patch --dry-run` before they change a file.
 The carry targets stop at the first file that fails, so a later success cannot
-hide an earlier failure. The pvxs, autosave, linStat, lua, modbus, sscan, ADCore, pyDevSup and StreamDevice patch targets also pass `--no-backup-if-mismatch`,
-so a patch that applies at an offset leaves no `.orig` backup file in the
-source tree.
-All revert targets suppress mismatch backups and preserve existing backups.
+hide an earlier failure. Neither tool leaves an `.orig` backup file when a
+patch applies at an offset.
 
-A revert target can run again on a source it already reverted: it finds the
-patch unapplied, skips it, and ends with status 0. An apply target cannot.
-`make patch` on a source that already carries the patches stops at the first
-of them with `Reversed (or previously applied) patch detected`, and `patch`
-leaves a file that ends in `.rej` beside the source file. To apply the patch
-set again, for example after a patch was added to it, run `make patch.revert`
-first and then `make patch`; remove a `.rej` file that an earlier attempt left.
+Both directions can run again on the same source. An apply target says
+`Already applied` for a patch that the source carries, changes nothing, and
+applies only the patches that are missing, for example one that was added to
+the set. A revert target skips a patch that the source does not carry. Both end
+with status 0.
+
+A tool that cannot tell whether the source carries a patch stops with status 3
+before it changes a file, and no `.rej` file is left. Make reports `Error 3` for
+an apply target and `Error 1` for the revert target of a family.
+This happens when the source does not match the patch in either direction, and
+when only a part of a patch is applied. It also happens at a second apply of a
+patch whose lines a later patch of the same family changes: on the present pins,
+`1.2.1-02-6ea15c7-rtc-status` of linStat, so a second `make patch` stops there.
+To apply the whole set again, run `make patch.revert` and then `make patch`.
+
+A partly applied patch stops the revert as well. The message of the tool names
+the source tree and the patch. Put each file that the patch changes back to the
+pin with `git -C <source_tree> checkout -- <file>`, remove each file that the
+patch creates (its `---` line in the patch is `/dev/null`), and run
+`make patch.revert` and `make patch` again.
 
 The `patch` aggregate applies every family in a fixed order, and
 `patch.revert` lists the same targets in the exact reverse order:
