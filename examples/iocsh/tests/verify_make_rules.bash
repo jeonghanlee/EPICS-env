@@ -43,6 +43,12 @@ iocsh_test_check "the wrapper selects linStat again" bash -c "iocsh.bash -n '${S
 iocsh_test_check "the link count is back" iocsh_test_eq "$(links)" "${LINKS_BEFORE}"
 
 iocsh_test_section "metadata generation with a truncated dependency library"
+# A patch round trip gives the StreamDevice sources a new time, also the one at
+# the end of an earlier run of this script. The install links again then, so it
+# runs before the library is cut; otherwise the link stops at the cut library
+# before the metadata step that is checked here.
+mk install-current install.StreamDevice; s=$?
+iocsh_test_check "install.StreamDevice is up to date before the library is cut" iocsh_test_eq "${s}" 0
 cp -p "${M}/StreamDevice-2.8.26/cfg/iocsh.conf" "${D}/stream.conf.keep"
 cp -p "${ASYN_LIB}" "${D}/libasyn.keep"
 END=$(readelf -lW "${ASYN_LIB}" | awk '$1=="LOAD"{e=strtonum($2)+strtonum($5)} END{print e}')

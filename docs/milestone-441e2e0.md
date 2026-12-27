@@ -7,7 +7,7 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/EPICS-env; the open issues are in the GitHub milestone Backlog
 
-Next session entry point: M47 in this file, In progress, at the first step of its Implementation Plan whose check has no result; M48 follows it, with an accepted plan and no authorization yet. After both, the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the present pins (M46, T4); the release surveys every pin again in its steps 3 and 4.
+Next session entry point: M48 in this file, whose plan is accepted; the owner authorizes its implementation, which starts at step 1 of its Implementation Plan. The two test machines of M47 are ready for it. After M48, the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the present pins (M46, T4); the release surveys every pin again in its steps 3 and 4.
 
 - Before the release is published, the owner decides whether it waits for two results on the real TC32: the cause of lost thermocouple type writes, which `LAB-measComp` and `LAB-tcmd` examine and which can lead to a change of the driver and a new pin (as `LAB-measComp` reported on 2026-12-26, the unit kept 18 of 32 types that a plain ULDAQ client wrote back to back, without an error, and all 32 in two IOC runs on `2a21850`); and the run of 24 h of `LAB-tcmd` with `2a4d74f`. `LAB-measComp` asked on 2026-12-26 to keep the pin at `2a4d74f` until it reports a new commit.
 - Not needed for the release: snmp3 0.2.1. The `master` of snmp3 accepts EPICS Base 7.0.10 and later since `e865a82` (2026-12-26), and no release holds it yet. What to change then is in the Closure Evidence of M45.
@@ -70,8 +70,8 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M44 | Move measComp to the next pin of the fork | Milestone | Complete | No | M40, D69, D76 | `SRC_TAG_MEASCOMP` and `SRC_VER_MEASCOMP` name `1f3d7ad`, the carry patch of measComp applies and reverts at it, the module cycle, the measComp reconnection check with its 49 cases and the whole loader suite pass on both test machines, and the book and the six OS workflows pass; [detail](#m44---move-meascomp-to-the-next-pin-of-the-fork) |
 | M45 | Add snmp3 as a module beside snmp | Milestone | Complete | No | D69, D77 | `configure/RELEASE` pins snmp3 at the release 0.2.0 beside `snmp`, which stays, the module builds, loads and reads a value through its worker on both test machines, and the six OS workflows pass; [detail](#m45---add-snmp3-as-a-module-beside-snmp) |
 | M46 | Move measComp to the fix of PollTimeMS | Milestone | Complete | No | M44, D78, G7 | `SRC_TAG_MEASCOMP` and `SRC_VER_MEASCOMP` name the fork commit that holds the fix, the module cycle, the measComp reconnection check and the whole loader suite pass on both test machines, and the six OS workflows pass; [detail](#m46---move-meascomp-to-the-fix-of-polltimems) |
-| M47 | Apply every downstream patch through the apply tool of the skill | Milestone | In progress | No | D79 | Every apply rule calls an unchanged copy of `apply_patch.bash`, the first `make patch` gives the same sources as before, a second apply skips every applied patch except the one of linStat that M48 removes, and the make rule checks pass on both test machines and in the workflows; [detail](#m47---apply-every-downstream-patch-through-the-apply-tool-of-the-skill) |
-| M48 | Move linStat to df0f547 and retire its five carry patches | Milestone | Not started | No | M47, D80 | `SRC_TAG_LINSTAT` and `SRC_VER_LINSTAT` name `df0f547`, one site patch is left, `make patch` runs twice with status 0, and the module cycle, the record check and the whole loader suite pass on both test machines and the workflows pass; [detail](#m48---move-linstat-to-df0f547-and-retire-its-five-carry-patches) |
+| M47 | Apply every downstream patch through the apply tool of the skill | Milestone | Complete | No | D79 | Every apply rule calls an unchanged copy of `apply_patch.bash`, the first `make patch` gives the same sources as before, a second apply skips every applied patch except the one of linStat that M48 removes, and the make rule checks pass on both test machines and in the workflows; [detail](#m47---apply-every-downstream-patch-through-the-apply-tool-of-the-skill) |
+| M48 | Move linStat to df0f547 and retire its five carry patches | Milestone | Not started | Yes | M47, D80 | `SRC_TAG_LINSTAT` and `SRC_VER_LINSTAT` name `df0f547`, one site patch is left, `make patch` runs twice with status 0, and the module cycle, the record check and the whole loader suite pass on both test machines and the workflows pass; [detail](#m48---move-linstat-to-df0f547-and-retire-its-five-carry-patches) |
 | G1 | open62541-env changes committed | External gate | Complete | No | | The changes that `opcua-server-sim` needs in `open62541-env` (`CMAKE_EXTRA_OPTIONS` support and `patch/1.5.10.p0.patch`) are committed in that repository; [detail](#g1---open62541-env-changes-committed) |
 | G2 | uldaq-env and open62541-env pin tags | External gate | Complete | No | | Each of the two repositories has a tag that names the source of the vendor library version that EPICS-env pins, with the commit recorded by its owner; [detail](#g2---uldaq-env-and-open62541-env-pin-tags) |
 | G3 | recceiver test image available | External gate | Complete | No | | The image `jeonghanlee/debian13-epics-recceiver-test:1.5.0.1` holds the recsync server at `9834b94` with its packages pinned by version and is published on Docker Hub at the digest recorded in the detail; [detail](#g3---recceiver-test-image-available) |
@@ -4111,7 +4111,7 @@ Each check runs once on each machine that it names. A check that fails is not ru
 Origin: 441e2e0 / M47
 Identity History: none
 GitHub Issue: none
-Status: In progress
+Status: Complete
 
 ##### Summary
 
@@ -4181,12 +4181,15 @@ Superseded Plan Artifacts: none
 | T2 | 2026-12-27T09:18Z to 09:28Z (01:18 to 01:28 PST) | local Debian 13, GNU patch 2.8, two fresh clones of `59ad1c2`, one with the changed rules and the tool laid over it | Pass | `make -k patch`: 26 `Already applied` lines and one stop, `Cannot classify apply state` for `1.2.1-02-6ea15c7-rtc-status` with `patch.linStat.commit.apply] Error 3`. The digests are those of T1, and no `.orig` or `.rej` file exists. Control on the clone without the change: a second `make patch` stopped at `patch.base.pr.apply` with `Error 1` and left one `.rej` file. |
 | T3 | 2026-12-27T09:18Z to 09:28Z (01:18 to 01:28 PST) | local Debian 13, GNU patch 2.8, two fresh clones of `59ad1c2`, one with the changed rules and the tool laid over it | Pass | `make patch.revert`, a second `make patch.revert` and `make patch` ended with status 0. After the reverts `git status --short --ignored` printed nothing in any source tree, and the digests of T1 returned after the apply. |
 | T4 | 2026-12-27T09:18Z to 09:28Z (01:18 to 01:28 PST) | local Debian 13, GNU patch 2.8, two fresh clones of `59ad1c2`, one with the changed rules and the tool laid over it | Pass | With `configure/CONFIG_BASE` of the Base source put back to the pin, `make patch.base.pr.apply` said `Already applied` for the first six patches and stopped at `7.0.11-site04-makerpath-perl` with `Error 3`. No file changed, and no `.rej` file was left. |
-| T5 | - | - | Pending | - |
-| T6 | - | - | Pending | - |
+| T5 | 2026-12-27T22:21Z to 22:23Z (14:21 to 14:23 PST), cause of the extra failures after it | new Debian 13 (GNU patch 2.8) and Rocky Linux 8.10 (GNU patch 2.7.6) test machines, whole tree built from `a36c79e` | Pass | `verify_make_rules.bash` through `guest-suite.bash`: 36 checks pass and none fails on each machine, with the three new checks of the second apply. Control with `configure/RULES_FUNC` and `configure/RULES_PATCH` of `59ad1c2` in the same checkouts: the three new checks fail on both machines, and `dbYacc.y.rej` is left. The control also failed five checks of the truncated library. They come from the second run of the script in one checkout and not from the rules: with the new rules a further run on Debian 13 failed the same five, and on Rocky Linux 8.10, after `make build.StreamDevice`, all 36 passed. The patch round trip at the end of the script gives the StreamDevice sources a new time, so the next `make install.StreamDevice` links again and stops at the cut library before the metadata step. The script now runs `make install.StreamDevice` before it cuts the library. With that change (sha256 `803910f290d9ebe2` of the script, laid over `a36c79e`), three runs in a row passed all 37 checks on each machine, 2026-12-27T22:45Z to 22:47Z (14:45 to 14:47 PST); in the second and the third run the new step did the link. |
+| T6 | 2026-12-27T22:01Z (14:01 PST) | GitHub Actions, `a36c79e` | Pass | Debian 12, Debian 13, Rocky 8, Rocky 10, Ubuntu 24.04, Ubuntu 26.04, macOS installed IOC, Linter Run and Deploy Docs end with success. The macOS run (52174634803) applied 26 patches through the tool, the three Darwin patches among them, and its loader scripts ended with 18 passed, 0 failed and 3 skipped. |
 
 ##### Closure Evidence
 
-none
+- Landing: `a8ed1df` (the tool, the rules, the check and the documents) and `a36c79e` (this plan and the decisions) are on `origin/master` (a fetch at 2026-12-27T21:32Z, 13:32 PST).
+- The change that lets `verify_make_rules.bash` run again in the same checkout (T5), which the owner asked for on 2026-12-27, and its expected count of 37 in `examples/iocsh/tests/README.md` are in the commit that carries this record. At `a36c79e` the script has 36 checks and passes only once in a checkout.
+- `check-copy.bash` of the skill reports `tools/apply_patch.bash` and `tools/revert_patch.bash` as the same as the originals.
+- Test machines: both stay for M48. Their checkouts are at `a36c79e` with no changed tracked file.
 
 #### M48 - Move linStat to df0f547 and retire its five carry patches
 
@@ -4212,7 +4215,7 @@ Following `docs/procedures/module-bump-procedure.md` and the Bump obligation of 
 - `patch/README.md`: the carry section of linStat goes, and the site section and the table of kinds name the new pin.
 - `tools/linstat-carry/verify.pl`: its commit `PIN` and its patch prefix name the new pin, and it expects one site patch and no carry. The RTC check compares the source with and without the site patch. The checks of netstat, the MSI databases and the configuration compare the pin with and without the five carries, which the new pin holds, and go.
 - The loader suite, which names the installed version: `verify_elf_inspection.bash`, `verify_failure_diagnostics.bash`, `verify_make_rules.bash`, `verify_multiple_versions.bash` and `verify_resolved_paths.bash` under `examples/iocsh/tests/`. The pattern `linStat-[0-9.]*` of `verify_resolved_paths.bash` does not match a version that is a commit and changes with them.
-- `verify_make_rules.bash`: a check that a second `make patch` ends with status 0, changes no source tree and leaves no `.rej` file.
+- `verify_make_rules.bash`: a check that a second `make patch` ends with status 0, changes no source tree and leaves no `.rej` file; and the expected check count of the script in `examples/iocsh/tests/README.md`.
 - The documents that name the version: `docs/src/reference/module-pins.md`, `docs/src/procedures/set-up-shell.md`, `docs/maintainer/concepts/upstream-patch-carry.md` and `docs/maintainer/reference/tools-and-scripts.md`.
 - `ChangeLog.md`: one entry under `### Unreleased`.
 
@@ -4232,7 +4235,7 @@ D80 opens the item. M47 supplies the apply tool that the second `make patch` nee
 ##### Implementation Plan
 
 Plan Status: accepted
-Plan Acceptance: 2026-12-27, the owner in chat, for the plan and the checks as written here
+Plan Acceptance: 2026-12-27, the owner in chat, for the plan and the checks as written here, with the expected check count in the Scope added the same day
 Implementation Authorization: none
 Superseded Plan Artifacts: none
 
