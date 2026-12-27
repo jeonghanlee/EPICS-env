@@ -7,11 +7,11 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/EPICS-env; the open issues are in the GitHub milestone Backlog
 
-Next session entry point: no item is In progress or Not started. Next action: the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the present pins (M46, T4); the release surveys every pin again in its steps 3 and 4.
+Next session entry point: M47 in this file, In progress, at the first step of its Implementation Plan whose check has no result; M48 follows it, with an accepted plan and no authorization yet. After both, the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the present pins (M46, T4); the release surveys every pin again in its steps 3 and 4.
 
 - Before the release is published, the owner decides whether it waits for two results on the real TC32: the cause of lost thermocouple type writes, which `LAB-measComp` and `LAB-tcmd` examine and which can lead to a change of the driver and a new pin (as `LAB-measComp` reported on 2026-12-26, the unit kept 18 of 32 types that a plain ULDAQ client wrote back to back, without an error, and all 32 in two IOC runs on `2a21850`); and the run of 24 h of `LAB-tcmd` with `2a4d74f`. `LAB-measComp` asked on 2026-12-26 to keep the pin at `2a4d74f` until it reports a new commit.
 - Not needed for the release: snmp3 0.2.1. The `master` of snmp3 accepts EPICS Base 7.0.10 and later since `e865a82` (2026-12-26), and no release holds it yet. What to change then is in the Closure Evidence of M45.
-- For the owner to decide, stopping no row: the parts of `docs/procedures/upstream-fix-carry-procedure.md` that the skill `patch` could hold, and whether K21 of `docs/CLOSED_DOORS.md` is examined again (M7, Verification Results); the removal of the old files under `work/` and `~/sandbox`; and the removal of the two test machines, which are shut down since 2026-12-26 (M46, Closure Evidence). A later check asks `OFFICE-cloud-provision` for new machines.
+- For the owner to decide, stopping no row: the removal of the old files under `work/` and `~/sandbox`; and the removal of the two test machines, which are shut down since 2026-12-26 (M46, Closure Evidence). A later check asks `OFFICE-cloud-provision` for new machines.
 - Deferred: M17, until a real cross-build with nine modules is needed (D4).
 
 The results of the completed items are in their details below.
@@ -70,6 +70,8 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M44 | Move measComp to the next pin of the fork | Milestone | Complete | No | M40, D69, D76 | `SRC_TAG_MEASCOMP` and `SRC_VER_MEASCOMP` name `1f3d7ad`, the carry patch of measComp applies and reverts at it, the module cycle, the measComp reconnection check with its 49 cases and the whole loader suite pass on both test machines, and the book and the six OS workflows pass; [detail](#m44---move-meascomp-to-the-next-pin-of-the-fork) |
 | M45 | Add snmp3 as a module beside snmp | Milestone | Complete | No | D69, D77 | `configure/RELEASE` pins snmp3 at the release 0.2.0 beside `snmp`, which stays, the module builds, loads and reads a value through its worker on both test machines, and the six OS workflows pass; [detail](#m45---add-snmp3-as-a-module-beside-snmp) |
 | M46 | Move measComp to the fix of PollTimeMS | Milestone | Complete | No | M44, D78, G7 | `SRC_TAG_MEASCOMP` and `SRC_VER_MEASCOMP` name the fork commit that holds the fix, the module cycle, the measComp reconnection check and the whole loader suite pass on both test machines, and the six OS workflows pass; [detail](#m46---move-meascomp-to-the-fix-of-polltimems) |
+| M47 | Apply every downstream patch through the apply tool of the skill | Milestone | In progress | No | D79 | Every apply rule calls an unchanged copy of `apply_patch.bash`, the first `make patch` gives the same sources as before, a second apply skips every applied patch except the one of linStat that M48 removes, and the make rule checks pass on both test machines and in the workflows; [detail](#m47---apply-every-downstream-patch-through-the-apply-tool-of-the-skill) |
+| M48 | Move linStat to df0f547 and retire its five carry patches | Milestone | Not started | No | M47, D80 | `SRC_TAG_LINSTAT` and `SRC_VER_LINSTAT` name `df0f547`, one site patch is left, `make patch` runs twice with status 0, and the module cycle, the record check and the whole loader suite pass on both test machines and the workflows pass; [detail](#m48---move-linstat-to-df0f547-and-retire-its-five-carry-patches) |
 | G1 | open62541-env changes committed | External gate | Complete | No | | The changes that `opcua-server-sim` needs in `open62541-env` (`CMAKE_EXTRA_OPTIONS` support and `patch/1.5.10.p0.patch`) are committed in that repository; [detail](#g1---open62541-env-changes-committed) |
 | G2 | uldaq-env and open62541-env pin tags | External gate | Complete | No | | Each of the two repositories has a tag that names the source of the vendor library version that EPICS-env pins, with the commit recorded by its owner; [detail](#g2---uldaq-env-and-open62541-env-pin-tags) |
 | G3 | recceiver test image available | External gate | Complete | No | | The image `jeonghanlee/debian13-epics-recceiver-test:1.5.0.1` holds the recsync server at `9834b94` with its packages pinned by version and is published on Docker Hub at the digest recorded in the detail; [detail](#g3---recceiver-test-image-available) |
@@ -162,6 +164,8 @@ Tally: 53 items, 52 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12,
 | D76 | measComp moves to `1f3d7ad`, the head of the branch `site` of the fork `jeonghanlee/measComp` on 2026-12-23, before the second session on the real TC32 (M35), and that session runs on it and not on `c5f4c30`. M44 returns to Not started for the move, and M35 depends on it. The reason is that `1f3d7ad` changes the writes of the thermocouple type and of the open detection at a connection, which the items 1 and 8 of the session observe, so those items might have to be run again on the real unit after the move if the session ran on `c5f4c30`. The session stays on a tree of the Base pin `tags/R7.0.10` (D69). D76 replaces the pin `c5f4c30` that D64 gives to the session of M35. | 2026-12-23 |
 | D77 | snmp3 is added now at its release 0.2.0, and a later release such as 0.2.1 changes the pin, and removes the patch of the Base version check with its rules when that release accepts the pinned Base. M45 returns to Not started. The condition of D69, a release 0.2.x of `jeonghanlee/snmp3`, holds since 2026-12-18 (release 0.2.0). `snmp` stays beside it, as D69 states. | 2026-12-25 |
 | D78 | measComp moves again when its fork has fixed `PollTimeMS`, which keeps its last value without an alarm while the unit is off (issue 19 of the fork, found in the session of M35). The move is the new item M46; M44 stays Complete, because its pin and its results are those of `1f3d7ad`. | 2026-12-25 |
+| D79 | `make patch` applies every downstream patch through the apply tool of the skill `patch`, `scripts/apply_patch.bash`, held as an unchanged copy in `tools/`, as `make patch.revert` already does with the revert tool. This replaces the verdict of K21 of `docs/CLOSED_DOORS.md` (2026-11-16; the entry is removed by M47, and `59ad1c2` still holds it), which kept the direct `patch` calls because the tool could not classify two EPICS Base patches and one linStat patch on a second apply. The two Base patches were retired with the pin R7.0.10, and D80 removes the one of linStat. The tool of the skill is not changed for this. | 2026-12-27 |
+| D80 | linStat moves from the tag `1.2.1` to the upstream commit `df0f547`, the head of `master`, which holds the five commits that this repository carries as patches. The five patches retire; the site patch of the RTC parse stays under the name of the new pin. The move also brings `8e6d08a`, which the carry decision of release 1.5.0 left for a later version. It is a row of its own after M47. The move itself is decided at stage 5 of the bump procedure. | 2026-12-27 |
 
 ### ID Migration
 
@@ -4101,6 +4105,171 @@ Each check runs once on each machine that it names. A check that fails is not ru
 - Landing: `d585fae` is on `origin/master` (a fetch at 2026-12-26T11:22Z, 03:22 PST).
 - Lab tree: `LAB-EPICS-env` reported on 2026-12-26 that `2a4d74f` is installed as `modules/measComp-2a4d74f` in the tree on EPICS Base 7.0.10 (`source=2a4d74f8976351e695379eae93cfdeed4de95104`, `base=7.0.10`) and that `LAB-tcmd` has the path; the link `modules/measComp` is unchanged. The run of 24 h on the TC32 belongs to the owner of `tcmd` and is open.
 - Test machines: both are shut down since 2026-12-26, the logs are copied, and no work is planned on them, so they can be removed when the owner approves it. A later check asks for a new guest. When one of the two is used again, it needs at least 10 GB of free space before a whole suite run: about 0.6 GB are free on Debian 13 and 6 GB on Rocky Linux 8.10.
+
+#### M47 - Apply every downstream patch through the apply tool of the skill
+
+Origin: 441e2e0 / M47
+Identity History: none
+GitHub Issue: none
+Status: In progress
+
+##### Summary
+
+`make patch.revert` goes through `tools/revert_patch.bash`, a copy of the revert tool of the skill `patch`, and can run twice. The apply rules call `patch` directly, so a second `make patch` stops with `Reversed (or previously applied) patch detected` and leaves a `.rej` file in the source. The skill holds the counterpart, `scripts/apply_patch.bash`, which tries a patch in both directions, applies an unapplied one, says `Already applied` for an applied one, and stops with status 3 before any change when it cannot tell. This item makes every apply rule use that tool, so that this repository and the skill apply a patch the same way (D79).
+
+Trial of 2026-12-26 to 2026-12-27 UTC on the local Debian 13 host with GNU patch 2.8: the apply tool with the sha256 `af93c7a8a9692b0907efcad1b42dbcdaa61ce744b43b36739abdb3918906832d` was run on copies of the pinned sources, for all 34 patches that the rules use (31 on Linux and three on Darwin: `darwin/7.0.11-site05-dylib-runpath`, `mca-libnet` and `darwin/opcua-version-header`).
+
+- First apply: status 0 for all 34, and every source tree is byte for byte the tree that the direct calls give.
+- Second apply: `Already applied` for 33. The tool stopped with status 3 for `1.2.1-02-6ea15c7-rtc-status` of linStat, because that patch creates `statApp/src/tblRTC.cpp`, which the later patch `1.2.1-site01-rtc-parse-dst` changes. No tree changed, and no `.orig` or `.rej` file was left.
+
+The two Base patches that stopped the same trial on 2026-11-16 (K21 of `docs/CLOSED_DOORS.md` at `59ad1c2`) were retired with the Base pin R7.0.10. M48 removes the case of linStat.
+
+##### Scope
+
+- `tools/apply_patch.bash` and `tools/apply_patch.bash.source`: an unchanged copy of the tool from a clean checkout of the skill, and its record with the four required lines and the callers, in the form of `tools/revert_patch.bash.source`.
+- `configure/RULES_FUNC`: a variable `APPLY_PATCH` beside `REVERT_PATCH`, and the ten family apply macros (EPICS Base, pvxs, autosave, linStat, lua, modbus, StreamDevice, sscan, ADCore, pyDevSup) call it in place of `patch`. The `Patching <source> with the file : <patch>` line and the stop at the first failure stay; the loop ends with the status of the tool (`|| exit $$?` in place of `|| exit 1`), so that make reports `Error 3` for a state that the tool cannot classify.
+- `configure/RULES_PATCH`: the named apply recipes call it: `mca`, `opcua`, `feed-core`, `QPC`, `measComp`, `StreamDevice`, `StreamDevice.dbd-tab`, `snmp3.base-version` and the Darwin recipe `opcua.version-header`. The last two lose the check of their own for an applied patch. The commented pvxs recipes stay as they are.
+- `examples/iocsh/tests/verify_make_rules.bash`: a check that a second `make patch.base.pr.apply` on the patched source ends with status 0, says `Already applied` for each of the 7 Base patches, changes no source tree and leaves no `.rej` file.
+- `docs/CLOSED_DOORS.md`: K21 goes, because its verdict no longer holds; its number is not used again.
+- The text that states the direct call or its output: `docs/src/tutorial/first-environment.md`, `docs/maintainer/concepts/upstream-patch-carry.md`, `docs/maintainer/procedures/add-module-site-patch.md`, `docs/maintainer/procedures/carry-upstream-fix.md`, `docs/maintainer/reference/tools-and-scripts.md`, `docs/procedures/upstream-fix-carry-procedure.md` and `patch/README.md`.
+- `ChangeLog.md`: one entry under `### Unreleased`.
+
+Out of scope: every patch file, the order of the patches, the revert rules, the tool itself (a change of it is made in the skill), and the linStat pin (M48).
+
+##### Completion Criteria
+
+- No active apply rule of `configure/RULES_FUNC` and `configure/RULES_PATCH` calls `patch` directly, and `check-copy.bash` of the skill reports both tool copies as the same.
+- The first `make patch` gives the same source trees as the commit before the change.
+- A second apply changes nothing and says `Already applied` for every patch except `1.2.1-02-6ea15c7-rtc-status`, which waits for M48.
+- `verify_make_rules.bash` passes on both test machines, the book builds, and the six OS workflows and the macOS workflow pass on the pushed commit.
+
+##### Dependencies And Decisions
+
+D79 opens the item and replaces the verdict of K21. The item needs no other row. The order M47, M48 is a work order: until M48 lands, a second `make patch` stops at linStat with status 3 and, unlike today, leaves no `.rej` file. The two test machines of M46 are shut down and have about 0.6 GB (Debian 13) and 6 GB (Rocky Linux 8.10) free; the owner decides before step 6 whether they are used again after a cleanup or replaced by new ones. T5 needs an installed tree on each.
+
+##### Implementation Plan
+
+Plan Status: accepted
+Plan Acceptance: 2026-12-27, the owner in chat, for the plan and the checks as written here
+Implementation Authorization: 2026-12-27, the owner in chat, for the plan; each commit and push needs its own delegation, and the use of the test machines its own decision
+Superseded Plan Artifacts: none
+
+1. Copy the tool from a clean checkout of the skill, write its record, and run `check-copy.bash`.
+2. Change the rules of `configure/RULES_FUNC` and `configure/RULES_PATCH`. Run T1 to T4 in fresh clones on the local host, before the documents are edited.
+3. Add the check to `verify_make_rules.bash` and run ShellCheck on it.
+4. Edit the documents, remove K21, add the `ChangeLog.md` entry, and run `git diff --check` and `mdbook build docs`. Run one second-person pass on the changed text.
+5. Commit and push under the separate delegations of the owner; the pushed commit is the candidate.
+6. Obtain the two test machines through `OFFICE-cloud-provision`, as the owner decides, run T5 on both, and read the workflows (T6). The machines stay for M48.
+7. Record the results here. Tell the session of `dev-env` that this repository now applies through the tool, so that the skill can correct its page on EPICS-env.
+
+##### Test Plan
+
+| Label | Check | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | The same patched sources | `make init` and `make patch` in a fresh clone of the commit before the change and in one with the change; a sha256 over every file of each source tree | local Debian 13 | both runs end with status 0, and the digest of every source tree is the same |
+| T2 | Second apply | `make -k patch` on the patched clone of T1 | local Debian 13 | 26 `Already applied` lines, one stop with `Error 3` at `patch.linStat.commit.apply`, the digests of T1, and no `.orig` or `.rej` file |
+| T3 | Round trip | `make patch.revert`, `make patch.revert` again, `make patch` | local Debian 13 | each ends with status 0, the sources are clean after the reverts, and the digests of T1 return |
+| T4 | An unclear state stops | one file of the applied patch `7.0.11-site04-makerpath-perl` put back to the pin in the clone, then `make patch.base.pr.apply` | local Debian 13 | the target stops with `Error 3` and names the patch, and no file changes |
+| T5 | Loader suite, make rules | `verify_make_rules.bash` through `run_all.bash`; the new check is also run once against the direct `patch` call of the commit before the change | Debian 13 and Rocky Linux 8.10 test machines | every check passes on both, and the new check fails with the direct call |
+| T6 | Workflows | the runs of the pushed commit | GitHub Actions | the six OS workflows, the macOS workflow with its three Darwin patches, the linter and the book pass |
+
+##### Verification Results
+
+| Label | Date | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | 2026-12-27T09:18Z to 09:28Z (01:18 to 01:28 PST) | local Debian 13, GNU patch 2.8, two fresh clones of `59ad1c2`, one with the changed rules and the tool laid over it | Pass | `make init` and `make patch` ended with status 0 in both clones, each with 31 `Patching` lines. The digests of all 39 source trees are the same, and neither clone holds an `.orig` or `.rej` file. |
+| T2 | 2026-12-27T09:18Z to 09:28Z (01:18 to 01:28 PST) | local Debian 13, GNU patch 2.8, two fresh clones of `59ad1c2`, one with the changed rules and the tool laid over it | Pass | `make -k patch`: 26 `Already applied` lines and one stop, `Cannot classify apply state` for `1.2.1-02-6ea15c7-rtc-status` with `patch.linStat.commit.apply] Error 3`. The digests are those of T1, and no `.orig` or `.rej` file exists. Control on the clone without the change: a second `make patch` stopped at `patch.base.pr.apply` with `Error 1` and left one `.rej` file. |
+| T3 | 2026-12-27T09:18Z to 09:28Z (01:18 to 01:28 PST) | local Debian 13, GNU patch 2.8, two fresh clones of `59ad1c2`, one with the changed rules and the tool laid over it | Pass | `make patch.revert`, a second `make patch.revert` and `make patch` ended with status 0. After the reverts `git status --short --ignored` printed nothing in any source tree, and the digests of T1 returned after the apply. |
+| T4 | 2026-12-27T09:18Z to 09:28Z (01:18 to 01:28 PST) | local Debian 13, GNU patch 2.8, two fresh clones of `59ad1c2`, one with the changed rules and the tool laid over it | Pass | With `configure/CONFIG_BASE` of the Base source put back to the pin, `make patch.base.pr.apply` said `Already applied` for the first six patches and stopped at `7.0.11-site04-makerpath-perl` with `Error 3`. No file changed, and no `.rej` file was left. |
+| T5 | - | - | Pending | - |
+| T6 | - | - | Pending | - |
+
+##### Closure Evidence
+
+none
+
+#### M48 - Move linStat to df0f547 and retire its five carry patches
+
+Origin: 441e2e0 / M48
+Identity History: none
+GitHub Issue: none
+Status: Not started
+
+##### Summary
+
+linStat is pinned at the tag `1.2.1` with five carry patches and one site patch. The upstream repository `mdavidsaver/linStat` has no newer tag. Its `master` holds six commits after `1.2.1` and ends at `df0f547` (2026-07-21), read on 2026-12-27 UTC with `git log 1.2.1..origin/HEAD` in a clone. Five of the six are the commits that this repository carries (`78b6138`, `6ea15c7`, `7576edc`, `e48e077`, `df0f547`), so the move to `df0f547` retires all five patches.
+
+The sixth, `8e6d08a`, comes in with the move. It removes the use of `std::filesystem` and the link of `stdc++fs` for GCC 8, and it rewrites the directory reader `ReadDir`, which the hwmon records and the count of open files of the process use. The carry decision of 1.5.0 left it for a later version (`docs/archive/linstat-carry-1.5.0.md`). It is the only change of code against the patched 1.2.1: a comparison of the patched `1.2.1` with `df0f547` plus the site patch differs in the six files of that commit and in no other.
+
+The site patch `1.2.1-site01-rtc-parse-dst` is not upstream and stays. On a copy of `df0f547` the apply tool applied it, and a second apply said `Already applied`. With the five patches gone, no downstream patch is left that the apply tool cannot classify, so `make patch` can run twice.
+
+##### Scope
+
+Following `docs/procedures/module-bump-procedure.md` and the Bump obligation of `docs/procedures/upstream-fix-carry-procedure.md`:
+
+- `configure/RELEASE`: `SRC_TAG_LINSTAT` and `SRC_VER_LINSTAT` are `df0f547`, so the module installs as `linStat-df0f547`.
+- `patch/`: the five files `1.2.1-01` to `1.2.1-05` are removed, and the site patch is renamed with `git mv` to `df0f547-site01-rtc-parse-dst.p0.patch`.
+- `patch/README.md`: the carry section of linStat goes, and the site section and the table of kinds name the new pin.
+- `tools/linstat-carry/verify.pl`: its commit `PIN` and its patch prefix name the new pin, and it expects one site patch and no carry. The RTC check compares the source with and without the site patch. The checks of netstat, the MSI databases and the configuration compare the pin with and without the five carries, which the new pin holds, and go.
+- The loader suite, which names the installed version: `verify_elf_inspection.bash`, `verify_failure_diagnostics.bash`, `verify_make_rules.bash`, `verify_multiple_versions.bash` and `verify_resolved_paths.bash` under `examples/iocsh/tests/`. The pattern `linStat-[0-9.]*` of `verify_resolved_paths.bash` does not match a version that is a commit and changes with them.
+- `verify_make_rules.bash`: a check that a second `make patch` ends with status 0, changes no source tree and leaves no `.rej` file.
+- The documents that name the version: `docs/src/reference/module-pins.md`, `docs/src/procedures/set-up-shell.md`, `docs/maintainer/concepts/upstream-patch-carry.md` and `docs/maintainer/reference/tools-and-scripts.md`.
+- `ChangeLog.md`: one entry under `### Unreleased`.
+
+Out of scope: a report of the RTC fix to the upstream project, the OPI files, and the records under `docs/archive`.
+
+##### Completion Criteria
+
+- Both variables name `df0f547`, and `patch/` holds one linStat patch, which applies and reverts.
+- `make patch` ends with status 0 twice in a row, and the second run changes nothing.
+- The module cycle, the check of the linStat records and the whole loader suite pass on both test machines.
+- No tracked file outside `docs/archive`, `docs/source-inventory-1.5.0.tsv`, `ChangeLog.md` and the register names `1.2.1` as the pin of linStat; the book builds, and the six OS workflows and the macOS workflow pass on the pushed commit.
+
+##### Dependencies And Decisions
+
+D80 opens the item. M47 supplies the apply tool that the second `make patch` needs. The checks run on the two test machines that M47 obtained.
+
+##### Implementation Plan
+
+Plan Status: accepted
+Plan Acceptance: 2026-12-27, the owner in chat, for the plan and the checks as written here
+Implementation Authorization: none
+Superseded Plan Artifacts: none
+
+1. Run stages 1 to 4 of the bump procedure (T1): read the upstream state again, the consumers, and `8e6d08a` line by line. When the upstream head is no longer `df0f547`, stop and report to the owner. The owner decides IN or HOLD (stage 5).
+2. Edit the files of the Scope. Run `git diff --check`, ShellCheck on the changed scripts, `tools/linstat-carry/verify.pl` (T2), the double apply (T3) and `mdbook build docs`. Run one second-person pass on the changed text.
+3. Commit and push under the separate delegations of the owner; the pushed commit is the candidate.
+4. On the two test machines of M47, confirm that `linStat-1.2.1` is installed, or install it from the commit before the change, and record the values of T5 with it. When the machines have no hwmon sensor, do the same on the local host in a fresh clone under `work/` with `INSTALL_LOCATION` set to a directory beside it: install EPICS Base, pvxs and `linStat-1.2.1` there. The trees under `~/epics` are not changed.
+5. Run the module cycle (T4), the record check with `linStat-df0f547` (T5) and the whole loader suite (T6) on both test machines. When step 4 used the local host, install `linStat-df0f547` from the candidate into the same local tree and repeat the hwmon part of T5 there. When a check fails because of linStat, the owner decides IN or HOLD again; on HOLD a new commit puts `1.2.1` and its patches back.
+6. Read the workflows (T7), record the results here, copy the logs, and send the finished notice for the machines.
+
+##### Test Plan
+
+| Label | Check | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | Upstream state and change | stages 1 to 4 of the bump procedure; comparison of the patched `1.2.1` with `df0f547` plus the site patch | local host | the head is `df0f547`, the difference is the six files of `8e6d08a`, and no consumer of a changed interface exists |
+| T2 | RTC site patch | `tools/linstat-carry/verify.pl` with the pinned source and an installed Base | local Debian 13 | the RTC cases pass with the patch, and the cases of its row in `patch/README.md` fail without it |
+| T3 | `make patch` twice | `make init`, `make patch`, `make patch`, `make patch.revert` in a fresh clone | local Debian 13 | each ends with status 0; the second run says `Already applied` for all 26 patches and changes no file; the sources are clean after the revert |
+| T4 | Module cycle | `tools/module-check/cycle.bash` for linStat | Debian 13 and Rocky Linux 8.10 test machines | the build, the installation and the checks of the cycle pass; the library needs no `libstdc++fs` on GCC 8 |
+| T5 | Records | an IOC with the host, process, NIC and filesystem parts of linStat, once with `linStat-1.2.1`, before the new version is installed, and once with `linStat-df0f547` on the same machine | both test machines; the hwmon records also in the local tree of step 4 when the machines have no sensor | the same record names load, no record that was valid becomes invalid, and the count of open files is the same with both versions for the same startup file |
+| T6 | Loader suite | `examples/iocsh/tests/run_all.bash` through `tools/module-check/guest-suite.bash` | both test machines | FAIL 0, with the check of the second `make patch` |
+| T7 | Workflows | the runs of the pushed commit | GitHub Actions | the six OS workflows, the macOS workflow, the linter and the book pass |
+
+##### Verification Results
+
+| Label | Date | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | - | - | Pending | - |
+| T2 | - | - | Pending | - |
+| T3 | - | - | Pending | - |
+| T4 | - | - | Pending | - |
+| T5 | - | - | Pending | - |
+| T6 | - | - | Pending | - |
+| T7 | - | - | Pending | - |
+
+##### Closure Evidence
+
+none
 
 ## Backlog
 
