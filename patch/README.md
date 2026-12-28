@@ -14,8 +14,8 @@ The patch tracks and file kinds are:
 | Carry patch, epics-base | `7.0.11-pr<NNNN>-<slug>.p0.patch` (PR unit) or `7.0.11-<NN>-<sha>-<slug>.p0.patch` (direct-commit unit) | `patch.base.pr.apply`, glob `$(SRC_VER_BASE)-*.p0.patch`, C-locale ascending | base pin 7.0.11; four fixes merged after the release are carried |
 | Carry patch, pvxs | `<pvxs_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.pvxs.commit.apply`, ascending `NN` = upstream merge order, except `1.5.4-03` (see the pvxs section) | pvxs pin 1.5.4; three post-release commits carried |
 | Carry patch, autosave | `<autosave_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.autosave.commit.apply`, ascending `NN` = upstream merge order | autosave pin R6-0, version 6.0.0; two post-release commits carried |
-| Carry patch, linStat | `<linstat_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.linStat.commit.apply`, ascending `NN` = upstream merge order | linStat pin 1.2.1; five post-release commits carried |
-| Site patch, linStat | `<linstat_version>-site<NN>-<slug>.p0.patch` | `patch.linStat.commit.apply`, same version glob after the carries | linStat pin 1.2.1; RTC parse and DST correction |
+| Carry patch, linStat | `<linstat_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.linStat.commit.apply`, ascending `NN` = upstream merge order | linStat pin df0f547; no later commit carried |
+| Site patch, linStat | `<linstat_version>-site<NN>-<slug>.p0.patch` | `patch.linStat.commit.apply`, same version glob after the carries | linStat pin df0f547; RTC parse and DST correction |
 | Site patch, lua | `<lua_version>-site<NN>-<slug>.p0.patch` | `patch.lua.commit.apply`, version glob | lua pin 01aa7a1; one patch for the database hook |
 | Carry patch, modbus | `<modbus_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.modbus.commit.apply`, ascending `NN` = upstream merge order | modbus pin R3-5, version 3.5.0; no post-release commit carried |
 | Carry patch, sscan | `<sscan_version>-<NN>-<sha>-<slug>.p0.patch` | `patch.sscan.commit.apply`, ascending `NN` = upstream merge order | sscan pin ce9660c; one post-pin commit carried |
@@ -97,27 +97,6 @@ unresolved array representation or buffer-sizing risks. None was removed at
 the applicability gate, and neither selected patch needs another post-pin
 commit. Build and IOC functional acceptance remain for the module cycle.
 
-## linStat 1.2.1 carry (5)
-
-The version-anchored glob `$(SRC_VER_LINSTAT)-*.p0.patch` applies these five
-carries before the RTC site correction below. Revert uses the exact reverse
-order. Totals use per-axis medians from five independent reviewers; the
-[decision record](../docs/archive/linstat-carry-1.5.0.md) preserves the complete set.
-
-| File | Upstream | Total /80 | Basis | Record |
-| :-- | :-- | :--: | :-- | :-- |
-| `1.2.1-01-78b6138-netstat-path` | commit `78b6138` simplify netstat path storage | 21 | maintainer (include small cleanup) | 1.5.0 initial run |
-| `1.2.1-02-6ea15c7-rtc-status` | commit `6ea15c7` add RTC status | 13 | maintainer (RTC monitoring, site correction required) | 1.5.0 initial run |
-| `1.2.1-03-7576edc-host-opi` | commit `7576edc` update Host OPI | 16 | maintainer (display selected RTC monitoring) | 1.5.0 initial run |
-| `1.2.1-04-e48e077-install-config` | commit `e48e077` separate-install configuration | 28 | bug | 1.5.0 initial run |
-| `1.2.1-05-df0f547-nic-prefix` | commit `df0f547` independent NIC P prefix | 30 | bug | 1.5.0 initial run |
-
-All six post-pin commits were scored; none was removed as documentation, CI,
-tests or a missing target. The remaining `8e6d08a` filesystem refactor (25)
-is excluded. The OPI requires the RTC producer; RTC does not require the
-excluded filesystem refactor. Full module/IOC and visual acceptance remain
-for the module cycle. Re-examine both carries and the site patch on a pin change.
-
 ## sscan ce9660c carry (1)
 
 File prefix `ce9660c` is `SRC_VER_SSCAN` for the pinned commit `ce9660c`. The
@@ -197,13 +176,15 @@ the change of `StreamDevice-dbd-tab`. Both local patches stay. None was removed
 at the applicability gate. Build and IOC functional acceptance remain for the
 module cycle. Re-examine the carry and both local patches on a pin change.
 
-## linStat 1.2.1 site patches (1)
+## linStat df0f547 site patches (1)
 
-### 1.2.1-site01-rtc-parse-dst
+### df0f547-site01-rtc-parse-dst
 
-`1.2.1-site01-rtc-parse-dst.p0.patch` changes `statApp/src/tblRTC.cpp`
-after the upstream RTC addition. Both changes are local corrections to
-the selected RTC feature, not additional scored upstream commits.
+`df0f547-site01-rtc-parse-dst.p0.patch` changes `statApp/src/tblRTC.cpp`,
+the RTC table that the pinned commit holds since `6ea15c7`. Both changes are
+local corrections. The five commits that were carried on the pin 1.2.1 are in
+`df0f547`; their [decision record](../docs/archive/linstat-carry-1.5.0.md)
+keeps the scores.
 
 | Item | Content |
 | :-- | :-- |
@@ -211,9 +192,9 @@ the selected RTC feature, not additional scored upstream commits.
 | Effect without the patch | Failed strptime is dereferenced; native execution reports null-load UB. A correct local DST input reports a false 3600-second difference. |
 | Change | Check the parse pointer and complete conversion before use; set tm_isdst to -1 for the local mktime candidate. |
 | Result with the patch | Invalid/incomplete inputs omit delta/ref without crashing. Summer local time reports zero difference; UTC, winter and nonambiguous transition cases pass. |
-| Reproduction | Run `tools/linstat-carry/verify.pl` with the pinned source, an installed Base and a new work directory; the decision record provides the command. The compiler must link with `-fsanitize=undefined`, so `libubsan` (Rocky Linux, Red Hat) or `libubsan1` (Debian, Ubuntu) must be installed; the verifier checks this first and names the package. |
-| Tested | Real RTC factory/lookup/Transaction source with Base 7.0.10 on the local Linux host, 2026-10-30. Only filesystem inputs and the OS clock boundary are controlled. |
-| Upstream | Local correction to 6ea15c7; absent from surveyed tip df0f547. No upstream submission is claimed. |
+| Reproduction | Run `tools/linstat-carry/verify.pl` with `--source <linStat checkout at the pin, without patches> --base <installed Base> --work-dir <new directory>`. The compiler must link with `-fsanitize=undefined`, so `libubsan` (Rocky Linux, Red Hat) or `libubsan1` (Debian, Ubuntu) must be installed; the verifier checks this first and names the package. |
+| Tested | Real RTC factory/lookup/Transaction source with Base 7.0.10 on the local Linux host: the source of `df0f547` on 2026-12-28 (2026-12-27 PST), and the source of 1.2.1 with the carried `6ea15c7` on 2026-10-30. Only filesystem inputs and the OS clock boundary are controlled. |
+| Upstream | Local correction to 6ea15c7; absent from `df0f547`, the head of the upstream `master` on 2026-12-27. No upstream submission is claimed. |
 
 The verifier confirms the controlled clock reaches the actual Transaction,
 reproduces both upstream failures, and passes 20 corrected RTC cases. It does

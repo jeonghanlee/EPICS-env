@@ -234,12 +234,12 @@ SRC_TAG_PSCDRV:=276daca
 SRC_VER_PSCDRV:=276daca
 #
 ## https://github.com/mdavidsaver/linStat
-## 2025-10-05
+## 2026-07-21
 ifeq ($(UNAME_S),Linux)
 SRC_BASE_LINSTAT=$(SRC_URL_MD)
 SRC_NAME_LINSTAT:=linStat
-SRC_TAG_LINSTAT:=tags/1.2.1
-SRC_VER_LINSTAT:=1.2.1
+SRC_TAG_LINSTAT:=df0f547
+SRC_VER_LINSTAT:=df0f547
 endif
 #
 ## https://github.com/BerkeleyLab/feed-core

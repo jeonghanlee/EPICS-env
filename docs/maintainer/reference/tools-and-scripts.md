@@ -140,9 +140,9 @@ Placeholders in the `Interface` column:
   module linStat
   module "linStat"
   module("linStat")
-  module linStat 1.2.1
-  module "linStat" "1.2.1"
-  module("linStat", "1.2.1")
+  module linStat df0f547
+  module "linStat" "df0f547"
+  module("linStat", "df0f547")
   ```
 
   Without a version the loader follows the unversioned link of the module;

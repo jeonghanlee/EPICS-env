@@ -146,7 +146,7 @@ installed. Historical run logs retain the counts of the suite revision used.
 | `verify_elf_inspection.bash` | 31 | 31 |
 | `verify_docs_and_tools.bash` | 6 | 6 |
 | `verify_shell_lifecycle.bash` | 45 | 45 |
-| `verify_make_rules.bash` | 37 | 37 |
+| `verify_make_rules.bash` | 40 | 40 |
 
 `verify_docs_and_tools.bash` has six checks; a host without ShellCheck gives
 one check fewer. Three scripts count no checks and are

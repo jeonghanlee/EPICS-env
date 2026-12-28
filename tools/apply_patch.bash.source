@@ -16,5 +16,4 @@ Check of this copy: bash <skill directory>/scripts/check-copy.bash, run in the
   repository root.
 Limit stated in the skill: a patch whose lines a later patch of its family
   changes, or whose hunk also matches at a second place of the file, stops at a
-  second apply with status 3. On 2026-12-27 this was so for one patch under
-  patch/, 1.2.1-02-6ea15c7-rtc-status.
+  second apply with status 3. No patch under patch/ did so on 2026-12-28.

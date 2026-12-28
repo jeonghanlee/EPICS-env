@@ -44,7 +44,7 @@ The placeholders in the names mean:
   `<pydevsup_version>` and `<stream_version>` are the values of `SRC_VER_BASE`,
   `SRC_VER_PVXS`, `SRC_VER_AUTOSAVE`, `SRC_VER_LINSTAT`, `SRC_VER_MODBUS`,
   `SRC_VER_SSCAN`, `SRC_VER_ADCORE`, `SRC_VER_PYDEVSUP` and `SRC_VER_STREAM`,
-  such as `7.0.11`, `1.5.4`, `6.0.0`, `1.2.1`, `3.5.0`, `ce9660c`, `ee039d2`,
+  such as `7.0.11`, `1.5.4`, `6.0.0`, `df0f547`, `3.5.0`, `ce9660c`, `ee039d2`,
   `2.1.0` and `2.8.26`.
 - `<NNNN>` is the number of the upstream pull request (PR) that merged the
   fix, written with four digits.
@@ -58,8 +58,7 @@ patches for `7.0.11`, which fix a crash of the database loader, a stack overflow
 It also holds three pvxs carry patches for `1.5.4`, which skip a name server
 that does not resolve, accept an address list without a valid entry with a warning,
 and guard a pva link whose initialization did not complete. It also holds
-two autosave carry patches for `6.0.0`, five linStat carry patches and one
-linStat site patch for `1.2.1`, one sscan
+two autosave carry patches for `6.0.0`, one linStat site patch for `df0f547`, one sscan
 carry patch for `ce9660c`, one ADCore carry patch for `ee039d2`, two pyDevSup carry patches for `2.1.0`, and one StreamDevice carry patch for `2.8.26`. A site patch
 holds a fix for a bug in the module itself that no upstream release contains
 yet, and its name has no pull request number and no commit. An EPICS base site
@@ -158,8 +157,8 @@ before it changes a file, and no `.rej` file is left. Make reports `Error 3` for
 an apply target and `Error 1` for the revert target of a family.
 This happens when the source does not match the patch in either direction, and
 when only a part of a patch is applied. It also happens at a second apply of a
-patch whose lines a later patch of the same family changes: on the present pins,
-`1.2.1-02-6ea15c7-rtc-status` of linStat, so a second `make patch` stops there.
+patch whose lines a later patch of the same family changes. No patch of the
+present pins does that, so `make patch` can run twice.
 To apply the whole set again, run `make patch.revert` and then `make patch`.
 
 A partly applied patch stops the revert as well. The message of the tool names

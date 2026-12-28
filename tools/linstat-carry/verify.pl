@@ -15,10 +15,10 @@
 #  You should have received a copy of the GNU General Public License along with
 #  this program. If not, see https://www.gnu.org/licenses/gpl-2.0.txt
 #
-# Verifies the retained linStat carries against the real pinned source without
-# a full IOC build: the carries and the site patch are applied to exported
-# copies of the pin, the real table sources are compiled with a controlled
-# clock, and the RTC, netstat, MSI database and CONFIG results are asserted.
+# Verifies the linStat site patch against the real pinned source without a full
+# IOC build: the patch is applied to one of two exported copies of the pin, the
+# real RTC table source of both is compiled with a controlled clock, and the RTC
+# results with and without the patch are asserted.
 # Every command, its environment, status and output is written to report.json
 # in the established byte layout (two-space indentation, ASCII-only escapes).
 
@@ -29,7 +29,6 @@ use Cwd ();
 use Digest::SHA ();
 use Encode ();
 use File::Basename ();
-use File::Copy ();
 use File::Glob qw(bsd_glob);
 use File::Path ();
 use File::Spec ();
@@ -44,7 +43,8 @@ use constant EXIT_OK    => 0;
 use constant EXIT_ERROR => 1;
 use constant EXIT_USAGE => 2;
 
-use constant PIN           => 'b4729e43c8ee9791975abbc7e06b870f46fb9661';
+use constant PIN           => 'df0f547186ab0bd69281a4ec414c36b8a1c3ce64';
+use constant VERSION       => 'df0f547';
 use constant TIMEZONE      => 'America/Los_Angeles';
 use constant COMMAND_LIMIT => 120;
 
@@ -64,7 +64,6 @@ my $AXIS_EPOCH = Time::Local::timegm(0, 0, 12, 15, 6, 2026);
 # integer or boolean is tagged so that it is not written as a string.
 sub dict { return bless [@_], 'Dict' }
 sub int_value { my ($n) = @_; return bless \(my $copy = $n + 0), 'Int' }
-sub bool_value { my ($b) = @_; return bless \(my $copy = $b ? 1 : 0), 'Bool' }
 
 my %SHORT_ESCAPE = ("\n" => '\\n', "\r" => '\\r', "\t" => '\\t', "\b" => '\\b', "\f" => '\\f', '"' => '\\"', '\\' => '\\\\');
 
@@ -107,14 +106,6 @@ sub json_node {
         return "[\n" . join(",\n", map { $pad . json_node($_, $level + 1) } @{$node}) . "\n$end]";
     }
     return json_string($node);
-}
-
-sub read_bytes {
-    my ($path) = @_;
-    open(my $fh, '<:raw', $path) or die "$path: $!\n";
-    my $content = do { local $/; <$fh> };
-    close($fh);
-    return defined $content ? $content : '';
 }
 
 sub write_text {
@@ -273,18 +264,17 @@ sub apply_patch {
 }
 
 sub compile_probe {
-    my ($self, $tree, $table, $label) = @_;
+    my ($self, $tree, $label) = @_;
     my $src  = "$tree/statApp/src";
     my $base = resolve_path($self->{args}{base});
     my $arch = $self->{args}{arch};
     my $executable = "$self->{work}/$label";
-    my $rtc = $table eq 'rtc';
     run_command($self, [
         $self->{args}{cxx}, '-std=c++17', '-g', '-O1', '-fsanitize=undefined',
         '-fno-sanitize-recover=all', '-pthread',
-        '-DTABLE_SOURCE="' . ($rtc ? 'tblRTC.cpp' : 'tblNetstat.cpp') . '"',
-        '-DTABLE_REGISTER=' . ($rtc ? 'linStatRTCTable' : 'linStatNetstatTable'),
-        '-DTABLE_NAME="' . $table . '"',
+        '-DTABLE_SOURCE="tblRTC.cpp"',
+        '-DTABLE_REGISTER=linStatRTCTable',
+        '-DTABLE_NAME="rtc"',
         "-I$src", "-I$base/include", "-I$base/include/os/Linux", "-I$base/include/compiler/gcc",
         $PROBE_SOURCE, "$src/tblBase.cpp", "$src/nlreact.cpp", "$src/iochooks.cpp",
         "-L$base/lib/$arch", "-Wl,-rpath,$base/lib/$arch",
@@ -308,8 +298,8 @@ sub probe {
 
 sub verify_rtc {
     my ($self, $upstream, $corrected) = @_;
-    my $old = compile_probe($self, $upstream, 'rtc', 'rtc-upstream');
-    my $new = compile_probe($self, $corrected, 'rtc', 'rtc-corrected');
+    my $old = compile_probe($self, $upstream, 'rtc-upstream');
+    my $new = compile_probe($self, $corrected, 'rtc-corrected');
     my @cases;
     my @instants = (
         '2026-01-15T12:00:00', '2026-07-15T12:00:00', '2026-03-08T09:59:00',
@@ -369,90 +359,6 @@ sub verify_rtc {
     return;
 }
 
-sub verify_netstat {
-    my ($self, $pin, $corrected) = @_;
-    my $fixture = "$self->{work}/netstat.capture";
-    open(my $out, '>:raw', $fixture) or die "$fixture: $!\n";
-    print {$out} read_bytes('/proc/net/netstat');
-    close($out) or die "$fixture: $!\n";
-    my @observations;
-    for my $item ([ $pin, 'netstat-pin' ], [ $corrected, 'netstat-corrected' ]) {
-        my $executable = compile_probe($self, $item->[0], 'netstat', $item->[1]);
-        my (undef, $values) = probe($self, $executable, $fixture, $AXIS_EPOCH);
-        ensure($values->{last_ok} eq '1' && keys %{$values} > 2, 'netstat values');
-        push @observations, $values;
-    }
-    my @keys = (sort keys %{ $observations[0] });
-    ensure(join("\0", @keys) eq join("\0", sort keys %{ $observations[1] }), 'netstat keys equal');
-    ensure(!grep({ $observations[0]{$_} ne $observations[1]{$_} } @keys), 'netstat values equal');
-    set_result($self, netstat_equal_values => int_value(scalar(keys %{ $observations[0] }) - 2));
-    return;
-}
-
-sub record_names {
-    my ($text) = @_;
-    return $text =~ /record\([^,]+,\s*"([^"]+)"/g;
-}
-
-sub verify_databases {
-    my ($self, $pin, $corrected) = @_;
-    my $msi = resolve_path($self->{args}{base}) . "/bin/$self->{args}{arch}/msi";
-    my @legacy;
-    for my $item ([ $pin, 'pin' ], [ $corrected, 'corrected' ]) {
-        my ($tree, $label) = @{$item};
-        my $dbdir = "$tree/statApp/Db";
-        my $db    = "$self->{work}/$label-nic.db";
-        write_text($db, run_command($self, [ $msi, '-S', 'linStatNIC.substitutions' ], cwd => $dbdir)->{stdout});
-        push @legacy, run_command($self, [ $msi, '-V', '-M', 'IOC=VERIFY,NIC=lo', $db ])->{stdout};
-        next unless $label eq 'corrected';
-        for my $macros ('P=CUSTOM:NET,NIC=lo', 'P=CUSTOM:NET,IOC=VERIFY,NIC=lo') {
-            my $expanded = run_command($self, [ $msi, '-V', '-M', $macros, $db ])->{stdout};
-            my @names = record_names($expanded);
-            ensure(@names == 48 && !grep({ index($_, 'CUSTOM:NET:') != 0 } @names), "48 custom records for $macros");
-            ensure(index($expanded, 'ifstat|lo|') >= 0, 'ifstat record');
-        }
-        write_text("$self->{work}/netStat.db", run_command($self, [ $msi, '-S', 'netStat.substitutions' ], cwd => $dbdir)->{stdout});
-        my $hostdb = "$self->{work}/host.db";
-        write_text($hostdb, run_command($self, [ $msi, '-I', $dbdir, '-I', $self->{work}, '-S', 'linStatHost.substitutions' ], cwd => $dbdir)->{stdout});
-        my $host  = run_command($self, [ $msi, '-V', '-M', 'IOC=VERIFY', $hostdb ])->{stdout};
-        my %names = map { $_ => 1 } record_names($host);
-        ensure(!grep({ !$names{"VERIFY:RTC:$_"} } qw(DLT REF BAT)), 'RTC host records');
-    }
-    ensure($legacy[0] eq $legacy[1], 'legacy NIC expansion is equal');
-    set_result($self, nic_legacy_equal => bool_value(1));
-    set_result($self, nic_custom_records => int_value(48));
-    set_result($self, rtc_records => int_value(3));
-    return;
-}
-
-sub verify_configuration {
-    my ($self, $pin, $corrected) = @_;
-    my $base = resolve_path($self->{args}{base});
-    my @generic;
-    for my $tree ($pin, $corrected) {
-        my $parent  = File::Basename::dirname($tree);
-        my $install = "$parent/install";
-        File::Path::make_path("$install/cfg");
-        File::Copy::copy("$tree/configure/CONFIG_LINSTAT_VERSION", "$install/cfg/CONFIG_LINSTAT_VERSION")
-            or die "CONFIG_LINSTAT_VERSION: $!\n";
-        write_text("$tree/configure/RELEASE.local", "EPICS_BASE=$base\n");
-        write_text("$tree/configure/CONFIG_SITE.local", "INSTALL_LOCATION=$install\n");
-        my $probe = "TOP=$tree\ninclude \$(TOP)/configure/CONFIG\n\$(info VERSION=\$(LINSTAT_1_2_1))\n.PHONY: probe\nprobe:;\@true\n";
-        my @command = ('make', '--no-print-directory', '-f', '-', 'probe', "EPICS_HOST_ARCH=$self->{args}{arch}");
-        push @generic, run_command($self, \@command, cwd => $tree, data => $probe)->{stdout};
-        run_command($self, [
-            'make', '--no-print-directory', '-f', "$ROOT/configure/RULES_MODS_CONFIG", 'conf.linStat',
-            "TOP=$parent", 'SRC_PATH_MODULES=linStat-src', "INSTALL_LOCATION_BASE=$base", "INSTALL_LOCATION_LINSTAT=$install",
-        ]);
-        my $actual = run_command($self, \@command, cwd => $tree, data => $probe)->{stdout};
-        ensure(index($actual, 'VERSION=YES') >= 0, 'the existing recipe resolves the version');
-    }
-    ensure(index($generic[0], "VERSION=\n") >= 0 && index($generic[1], 'VERSION=YES') >= 0, 'generic configuration');
-    set_result($self, generic_config_fixed => bool_value(1));
-    set_result($self, existing_recipe_resolves_both => bool_value(1));
-    return;
-}
-
 # Fails before any source is touched when the compiler cannot link a program with the
 # undefined-behavior sanitizer, which the probes need, and names the package to install.
 sub check_sanitizer_runtime {
@@ -476,19 +382,12 @@ sub execute {
     ensure($head eq PIN, 'the source is at the pinned commit');
     ensure(run_command($self, [ 'git', '-C', $source, 'status', '--porcelain' ])->{stdout} eq '', 'the source is clean');
     run_command($self, [ 'git', '-C', $source, 'archive', '--format=tar', "--output=$self->{work}/pin.tar", PIN ]);
-    my ($pin, $upstream, $corrected) = map { export_tree($self, $_) } qw(pin upstream corrected);
-    my @carries = sort { $a cmp $b } bsd_glob("$ROOT/patch/1.2.1-[0-9][0-9]-*.p0.patch");
-    my @sites   = sort { $a cmp $b } bsd_glob("$ROOT/patch/1.2.1-site*.p0.patch");
-    ensure(@carries == 5 && @sites == 1, 'five carries and one site patch');
-    for my $tree ($upstream, $corrected) {
-        apply_patch($self, $tree, $_) for @carries;
-    }
-    apply_patch($self, $corrected, $_) for @sites;
-    set_result($self, patch_sha256 => dict(map { (File::Basename::basename($_) => Digest::SHA->new(256)->addfile($_, 'b')->hexdigest) } @carries, @sites));
+    my ($upstream, $corrected) = map { export_tree($self, $_) } qw(upstream corrected);
+    my @patches = sort { $a cmp $b } bsd_glob("$ROOT/patch/" . VERSION . '-*.p0.patch');
+    ensure(@patches == 1 && index($patches[0], VERSION . '-site01-') >= 0, 'one site patch and no carry');
+    apply_patch($self, $corrected, $_) for @patches;
+    set_result($self, patch_sha256 => dict(map { (File::Basename::basename($_) => Digest::SHA->new(256)->addfile($_, 'b')->hexdigest) } @patches));
     verify_rtc($self, $upstream, $corrected);
-    verify_netstat($self, $pin, $corrected);
-    verify_databases($self, $pin, $corrected);
-    verify_configuration($self, $pin, $corrected);
     return;
 }
 
@@ -530,7 +429,7 @@ sub main {
         print STDERR "verify.pl: $failure";
         return EXIT_ERROR;
     }
-    print "PASS: real-source RTC, netstat, MSI and CONFIG checks; full IOC acceptance remains pending.\n";
+    print "PASS: real-source RTC checks with and without the site patch.\n";
     return EXIT_OK;
 }
 
@@ -550,7 +449,7 @@ __END__
 
 =head1 NAME
 
-verify.pl - verify the retained linStat carries against the real pinned source
+verify.pl - verify the linStat site patch against the real pinned source
 
 =head1 SYNOPSIS
 
@@ -558,9 +457,9 @@ verify.pl --source <linStat-checkout> --base <installed-base> --work-dir <new-di
 
 =head1 DESCRIPTION
 
-Exports the pinned linStat commit, applies the five carries and the site patch,
-compiles the real table sources with a controlled clock and checks the RTC,
-netstat, MSI database and CONFIG results. The work directory must not exist. All
+Exports the pinned linStat commit twice, applies the site patch to one copy,
+compiles the real RTC table source of both with a controlled clock and checks the
+results with and without the patch. The work directory must not exist. All
 commands, environments, statuses and outputs are written to report.json in it.
 
 =head1 OPTIONS

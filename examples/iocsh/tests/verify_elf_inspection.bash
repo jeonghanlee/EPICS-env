@@ -80,14 +80,14 @@ mv "${D}"/vendor.moved/* "${FC}/vendor/lib/"
 iocsh_test_check "a NEEDED entry without a file is refused" bash -c "[[ ${s} -eq 78 ]] && grep -q 'libopen62541.so.* needed by .*libopcua.so.* resolves to no file' '${D}/novendor.err'"
 
 EX="${IOCSH_TEST_REPO}/examples/iocsh/st.cmd"
-cp -p "${FM}/linStat-1.2.1/dbd/linStat.dbd" "${D}/linStat.dbd.saved"
-chmod u+w "${FM}/linStat-1.2.1/dbd/linStat.dbd"; printf 'recordtype(iocshbroken) {\n    field(\n' >> "${FM}/linStat-1.2.1/dbd/linStat.dbd"
+cp -p "${FM}/linStat-df0f547/dbd/linStat.dbd" "${D}/linStat.dbd.saved"
+chmod u+w "${FM}/linStat-df0f547/dbd/linStat.dbd"; printf 'recordtype(iocshbroken) {\n    field(\n' >> "${FM}/linStat-df0f547/dbd/linStat.dbd"
 iocsh.bash -v "${EX}" < /dev/null > "${D}/dbdfault.log" 2>&1; s=$?
-cp -p "${D}/linStat.dbd.saved" "${FM}/linStat-1.2.1/dbd/linStat.dbd"
+cp -p "${D}/linStat.dbd.saved" "${FM}/linStat-df0f547/dbd/linStat.dbd"
 iocsh_test_plain "${D}/dbdfault.log" > "${D}/dbdfault.plain"
 printf 'damaged DBD: status %s\n' "${s}"; grep -n -i -E 'error|break' "${D}/dbdfault.plain" | cut -c1-200 | head -n 8
 iocsh_test_check "a failed DBD load stops before the application DB and iocInit" bash -c "[[ ${s} -ne 0 ]] && ! grep -q '^dbLoadRecords' '${D}/dbdfault.plain' && ! grep -q -- '${IOCSH_TEST_READY_TEXT}' '${D}/dbdfault.plain' && ! grep -q '^iocshLoad(\"/dev/fd/4\")' '${D}/dbdfault.plain'"
-LIB="${FM}/linStat-1.2.1/lib/${A}/liblinStat.so"; cp -p "${LIB}" "${D}/liblinStat.so.saved"
+LIB="${FM}/linStat-df0f547/lib/${A}/liblinStat.so"; cp -p "${LIB}" "${D}/liblinStat.so.saved"
 # Cut the file just behind its dynamic section, inside the last loadable segment.
 CUT=$(readelf -lW "${LIB}" | awk '$1=="DYNAMIC"{print strtonum($2)+strtonum($5)+16}')
 LOADEND=$(readelf -lW "${LIB}" | awk '$1=="LOAD"{e=strtonum($2)+strtonum($5)} END{print e}')

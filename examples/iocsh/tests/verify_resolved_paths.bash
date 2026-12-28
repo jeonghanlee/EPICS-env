@@ -2,7 +2,7 @@
 # The default link changes between the wrapper's resolution and the
 # native start. strace delays the wrapper's own execve of softIocPVX, the
 # link is changed in that window, and the running IOC is inspected. Needs
-# linStat 1.1.1 and 1.2.1 installed, with the alias at 1.2.1.
+# linStat 1.1.1 and df0f547 installed, with the alias at df0f547.
 # shellcheck source=common.bash disable=SC1091
 source "$(dirname "${BASH_SOURCE[0]}")/common.bash"
 iocsh_test_require
@@ -12,9 +12,9 @@ M="${EPICS_MODULES}"; A="${EPICS_HOST_ARCH}"
 ST="${IOCSH_TEST_REPO}/examples/iocsh/st.cmd"
 iocsh_test_section "context"; date -u +'%Y-%m-%dT%H:%M:%SZ'; strace -V | head -n1
 printf 'alias before: %s\n' "$(readlink "${M}/linStat")"
-function restore { ln -sfn ./linStat-1.2.1 "${M}/linStat"; }
+function restore { ln -sfn ./linStat-df0f547 "${M}/linStat"; }
 trap restore EXIT
-iocsh_test_check "alias starts at 1.2.1 and 1.1.1 is installed" bash -c "[[ \"\$(readlink '${M}/linStat')\" == './linStat-1.2.1' && -s '${M}/linStat-1.1.1/cfg/iocsh.conf' ]]"
+iocsh_test_check "alias starts at df0f547 and 1.1.1 is installed" bash -c "[[ \"\$(readlink '${M}/linStat')\" == './linStat-df0f547' && -s '${M}/linStat-1.1.1/cfg/iocsh.conf' ]]"
 
 iocsh_test_section "change the default link between resolution and native start"
 FIFO="${D}/in"; mkfifo "${FIFO}"
@@ -35,10 +35,10 @@ iocsh_test_maps "${IOCPID}" | grep -F '/modules/linStat' | sed "s|${M}/||" | tee
 printf 'epicsEnvShow LINSTAT\nexit\n' >&"${FD}"; exec {FD}>&-; wait "${SPID}"
 iocsh_test_plain "${D}/ioc.log" > "${D}/ioc.plain"
 grep -E '^LINSTAT=' "${D}/ioc.plain" | sed "s|${M}/||"
-grep -E '^(dlload|dbLoadDatabase|dbLoadRecords)' "${D}/ioc.plain" | grep -o 'linStat-[0-9.]*' | sort | uniq -c
-iocsh_test_check "library mapping uses 1.2.1 only" iocsh_test_eq "$(cat "${D}/maps")" "linStat-1.2.1/lib/${A}/liblinStat.so"
-iocsh_test_check "LINSTAT macro names 1.2.1" grep -q "^LINSTAT=${M}/linStat-1.2.1\$" "${D}/ioc.plain"
-iocsh_test_check "every DBD and DB path names 1.2.1" iocsh_test_eq "$(grep -E '^(dlload|dbLoadDatabase|dbLoadRecords)' "${D}/ioc.plain" | grep -o 'linStat-[0-9.]*' | sort -u)" "linStat-1.2.1"
+grep -E '^(dlload|dbLoadDatabase|dbLoadRecords)' "${D}/ioc.plain" | grep -o 'linStat-[0-9a-z.]*' | sort | uniq -c
+iocsh_test_check "library mapping uses df0f547 only" iocsh_test_eq "$(cat "${D}/maps")" "linStat-df0f547/lib/${A}/liblinStat.so"
+iocsh_test_check "LINSTAT macro names df0f547" grep -q "^LINSTAT=${M}/linStat-df0f547\$" "${D}/ioc.plain"
+iocsh_test_check "every DBD and DB path names df0f547" iocsh_test_eq "$(grep -E '^(dlload|dbLoadDatabase|dbLoadRecords)' "${D}/ioc.plain" | grep -o 'linStat-[0-9a-z.]*' | sort -u)" "linStat-df0f547"
 iocsh_test_check "no path goes through the unversioned link" bash -c "! grep -E '^(dlload|dbLoadDatabase|dbLoadRecords)' '${D}/ioc.plain' | grep -q '/modules/linStat/'"
 
 iocsh_test_section "the next invocation sees the changed default"
@@ -53,7 +53,7 @@ ln -sfn ./linStat-0.0.0 "${M}/linStat"
 iocsh.bash -n "${ST}" > "${D}/broken.show" 2> "${D}/broken.err"; printf 'show status %s: ' $?; cat "${D}/broken.err"
 iocsh.bash "${ST}" < /dev/null > "${D}/broken.run" 2>&1; sr=$?; printf 'real start status %s: ' "${sr}"; cat "${D}/broken.run"
 iocsh_test_check "a broken default link is refused in both modes before launch" bash -c "grep -q 'Module linStat has a broken default link' '${D}/broken.err' && [[ ${sr} -eq 78 ]] && ! grep -q 'softIocPVX.dbd\|iocInit' '${D}/broken.run'"
-printf 'module linStat 1.2.1\niocInit()\n' > "${D}/exact.cmd"
+printf 'module linStat df0f547\niocInit()\n' > "${D}/exact.cmd"
 iocsh.bash -n "${D}/exact.cmd" > "${D}/exact.show" 2> "${D}/exact.err"; printf 'exact version with the broken default link: status %s ' $?; cat "${D}/exact.err"; grep '^# linStat' "${D}/exact.show"
 iocsh_test_trash "${M}/linStat"
 iocsh.bash -n "${ST}" > /dev/null 2> "${D}/absent.err"; printf 'absent link status %s: ' $?; cat "${D}/absent.err"

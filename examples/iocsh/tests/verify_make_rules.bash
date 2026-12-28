@@ -16,14 +16,14 @@ function links { find "${M}" -maxdepth 1 -type l | wc -l; }
 ASYN_LIB=$(readlink -e "${M}/asyn-4.46.0/lib/${A}/libasyn.so")
 function restore_all {
     [[ ! -f "${D}/libasyn.keep" ]] || cp -p "${D}/libasyn.keep" "${ASYN_LIB}"
-    iocsh_test_trash "${M}/linStat-1.2.1/stray"
+    iocsh_test_trash "${M}/linStat-df0f547/stray"
 }
 trap restore_all EXIT
 
 iocsh_test_section "link rule on an uninstalled module"
 LINKS_BEFORE=$(links)
 mk uninstall uninstall.linStat
-iocsh_test_check "uninstall.linStat leaves an empty module directory" bash -c "[[ -d '${M}/linStat-1.2.1' && -z \"\$(ls -A '${M}/linStat-1.2.1')\" ]]"
+iocsh_test_check "uninstall.linStat leaves an empty module directory" bash -c "[[ -d '${M}/linStat-df0f547' && -z \"\$(ls -A '${M}/linStat-df0f547')\" ]]"
 mk symlink-empty symlink.linStat; s=$?
 iocsh_test_check "symlink.linStat ends with status 0 on the empty directory" iocsh_test_eq "${s}" 0
 iocsh_test_check "it prints the notice with the build target" grep -q 'is empty, as after uninstall.linStat; no link is created. Run make build.linStat' "${D}/make-symlink-empty.out"
@@ -31,15 +31,15 @@ iocsh_test_check "it creates no linStat link" bash -c "[[ ! -e '${M}/linStat' &&
 mk symlinks symlinks; s=$?
 iocsh_test_check "make symlinks ends with status 0" iocsh_test_eq "${s}" 0
 iocsh_test_check "every other module keeps its link" iocsh_test_eq "$(links)" "$((LINKS_BEFORE - 1))"
-: > "${M}/linStat-1.2.1/stray"
+: > "${M}/linStat-df0f547/stray"
 mk symlink-stray symlink.linStat; s=$?
 iocsh_test_check "a directory with a file and no metadata still stops the link" bash -c "[[ '${s}' != 0 ]] && grep -q 'Missing or empty metadata file' '${D}/make-symlink-stray.out'"
-iocsh_test_trash "${M}/linStat-1.2.1/stray"
+iocsh_test_trash "${M}/linStat-df0f547/stray"
 mk rebuild build.linStat; s=$?
 iocsh_test_check "build.linStat installs the module again" iocsh_test_eq "${s}" 0
 mk symlink-again symlink.linStat; s=$?
-iocsh_test_check "symlink.linStat publishes the link again" bash -c "[[ '${s}' == 0 && \"\$(readlink '${M}/linStat')\" == ./linStat-1.2.1 ]]"
-iocsh_test_check "the wrapper selects linStat again" bash -c "iocsh.bash -n '${S}/examples/iocsh/st.cmd' 2>/dev/null | grep -q '^dlload.*linStat-1.2.1'"
+iocsh_test_check "symlink.linStat publishes the link again" bash -c "[[ '${s}' == 0 && \"\$(readlink '${M}/linStat')\" == ./linStat-df0f547 ]]"
+iocsh_test_check "the wrapper selects linStat again" bash -c "iocsh.bash -n '${S}/examples/iocsh/st.cmd' 2>/dev/null | grep -q '^dlload.*linStat-df0f547'"
 iocsh_test_check "the link count is back" iocsh_test_eq "$(links)" "${LINKS_BEFORE}"
 
 iocsh_test_section "metadata generation with a truncated dependency library"
@@ -85,6 +85,11 @@ iocsh_test_check "7 Base patches apply" iocsh_test_eq "$(grep -c 'Patching epics
 iocsh_test_check "the 4 carry patches apply first and the 3 site patches last, each in name order" iocsh_test_eq "$(grep 'Patching epics-base-src' "${D}/make-patch.out" | grep -o '7.0.11-[0-9a-z]*-[0-9a-z-]*' | tr '\n' ' ')" "7.0.11-01-a25ba58-dbyacc-yyerror-null 7.0.11-02-159430d-dbreportdeviceconfig-overflow 7.0.11-03-8f182c0-unknown-field-no-devsup 7.0.11-04-70c074b-tab-completion 7.0.11-site01-dbyacc-eof 7.0.11-site03-lsi-udf 7.0.11-site04-makerpath-perl "
 snap > "${D}/snap.after"
 iocsh_test_check "every source tree has the same difference as before" cmp -s "${D}/snap.before" "${D}/snap.after"
+mk patch-again patch; s=$?
+snap > "${D}/snap.again"
+iocsh_test_check "a second make patch ends with status 0 and changes no source tree" bash -c "[[ '${s}' == 0 ]] && cmp -s '${D}/snap.before' '${D}/snap.again'"
+iocsh_test_check "the second make patch names each patch as already applied and applies none" bash -c "[[ \$(grep -c '^Patching ' '${D}/make-patch-again.out') == \$(grep -c '^Already applied: ' '${D}/make-patch-again.out') ]] && ! grep -q '^Applying patch: ' '${D}/make-patch-again.out'"
+iocsh_test_check "the second make patch leaves no .rej file in a source tree" iocsh_test_eq "$(find "${S}"/*-src -name '*.rej' | wc -l)" 0
 mk pr-revert patch.base.pr.revert; s=$?
 iocsh_test_check "make patch.base.pr.revert ends with status 0 and reverts dbYacc.y and dbLexRoutines.c" bash -c "[[ '${s}' == 0 ]] && ! git -C '${S}/epics-base-src' status --short | grep -q -e dbYacc -e dbLexRoutines"
 mk pr-apply patch.base.pr.apply; s=$?

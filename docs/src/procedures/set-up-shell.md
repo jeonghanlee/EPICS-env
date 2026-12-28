@@ -214,10 +214,10 @@ preparation for manual Make commands and fixture builds as well as IOC starts.
    # iocsh.bash: generated startup for <repo>/examples/iocsh/st.cmd (runs as /dev/fd/3)
    # iocsh.bash: static ELF inspection of 74 dependency edges; resolved files as class, owner, file
    on error break
-   # linStat 1.2.1
-   dlload("<installed_tree>/modules/linStat-1.2.1/lib/linux-x86_64/liblinStat.so")
-   dbLoadDatabase("<installed_tree>/modules/linStat-1.2.1/dbd/linStat.dbd", "<installed_tree>/modules/linStat-1.2.1/dbd:<installed_tree>/base/dbd:<installed_tree>/modules/pvxs-1.5.4/dbd", "")
-   epicsEnvSet("LINSTAT", "<installed_tree>/modules/linStat-1.2.1")
+   # linStat df0f547
+   dlload("<installed_tree>/modules/linStat-df0f547/lib/linux-x86_64/liblinStat.so")
+   dbLoadDatabase("<installed_tree>/modules/linStat-df0f547/dbd/linStat.dbd", "<installed_tree>/modules/linStat-df0f547/dbd:<installed_tree>/base/dbd:<installed_tree>/modules/pvxs-1.5.4/dbd", "")
+   epicsEnvSet("LINSTAT", "<installed_tree>/modules/linStat-df0f547")
    registerAllRecordDeviceDrivers(pdbbase)
    iocshLoad("/dev/fd/4")
    # iocsh.bash: <repo>/examples/iocsh/st.cmd runs as /dev/fd/4 with 26 lines, directives replaced by comments
