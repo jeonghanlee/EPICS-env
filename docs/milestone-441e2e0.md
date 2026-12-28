@@ -7,7 +7,7 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/EPICS-env; the open issues are in the GitHub milestone Backlog
 
-Next session entry point: no item is In progress or Not started. Next action: the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the present pins (M48, T6); the release surveys every pin again in its steps 3 and 4.
+Next session entry point: M49 is In progress, and its change is not committed. Next action: the owner decides on the commit of M49. The release is not started: the owner starts it at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0, and whether the release takes M49 is for the owner to decide.
 
 - Before the release is published, the owner decides whether it waits for two results on the real TC32: the cause of lost thermocouple type writes, which `LAB-measComp` and `LAB-tcmd` examine and which can lead to a change of the driver and a new pin (as `LAB-measComp` reported on 2026-12-26, the unit kept 18 of 32 types that a plain ULDAQ client wrote back to back, without an error, and all 32 in two IOC runs on `2a21850`); and the run of 24 h of `LAB-tcmd` with `2a4d74f`. `LAB-measComp` asked on 2026-12-26 to keep the pin at `2a4d74f` until it reports a new commit.
 - Not needed for the release: snmp3 0.2.1. The `master` of snmp3 accepts EPICS Base 7.0.10 and later since `e865a82` (2026-12-26), and no release holds it yet. What to change then is in the Closure Evidence of M45.
@@ -72,6 +72,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M46 | Move measComp to the fix of PollTimeMS | Milestone | Complete | No | M44, D78, G7 | `SRC_TAG_MEASCOMP` and `SRC_VER_MEASCOMP` name the fork commit that holds the fix, the module cycle, the measComp reconnection check and the whole loader suite pass on both test machines, and the six OS workflows pass; [detail](#m46---move-meascomp-to-the-fix-of-polltimems) |
 | M47 | Apply every downstream patch through the apply tool of the skill | Milestone | Complete | No | D79 | Every apply rule calls an unchanged copy of `apply_patch.bash`, the first `make patch` gives the same sources as before, a second apply skips every applied patch except the one of linStat that M48 removes, and the make rule checks pass on both test machines and in the workflows; [detail](#m47---apply-every-downstream-patch-through-the-apply-tool-of-the-skill) |
 | M48 | Move linStat to df0f547 and retire its five carry patches | Milestone | Complete | No | M47, D80 | `SRC_TAG_LINSTAT` and `SRC_VER_LINSTAT` name `df0f547`, one site patch is left, `make patch` runs twice with status 0, and the module cycle, the record check and the whole loader suite pass on both test machines and the workflows pass; [detail](#m48---move-linstat-to-df0f547-and-retire-its-five-carry-patches) |
+| M49 | Add a PCAS site patch so that access rules can check the client IP | Milestone | In progress | No | D81 | `patch/pcas-check-client-ip.p0.patch` with its three targets applies and reverts, the tree with EPICS Base 7.0.11 and PCAS builds on Debian 13, and the change is committed and pushed with the workflows passing on it and named in `patch/README.md`; [detail](#m49---add-a-pcas-site-patch-so-that-access-rules-can-check-the-client-ip) |
 | G1 | open62541-env changes committed | External gate | Complete | No | | The changes that `opcua-server-sim` needs in `open62541-env` (`CMAKE_EXTRA_OPTIONS` support and `patch/1.5.10.p0.patch`) are committed in that repository; [detail](#g1---open62541-env-changes-committed) |
 | G2 | uldaq-env and open62541-env pin tags | External gate | Complete | No | | Each of the two repositories has a tag that names the source of the vendor library version that EPICS-env pins, with the commit recorded by its owner; [detail](#g2---uldaq-env-and-open62541-env-pin-tags) |
 | G3 | recceiver test image available | External gate | Complete | No | | The image `jeonghanlee/debian13-epics-recceiver-test:1.5.0.1` holds the recsync server at `9834b94` with its packages pinned by version and is published on Docker Hub at the digest recorded in the detail; [detail](#g3---recceiver-test-image-available) |
@@ -80,7 +81,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | G6 | Second TC32 session and its permission | External gate | Complete | No | | The owner of the TC32 has given the permission and the time for a second session in the week of 2026-12-07 or later, with the list of items agreed; [detail](#g6---second-tc32-session-and-its-permission) |
 | G7 | measComp fork merges the fix of PollTimeMS | External gate | Complete | No | | The branch `site` of `jeonghanlee/measComp` holds the fix of issue 19 of the fork, and the fork has reported the commit; [detail](#g7---meascomp-fork-merges-the-fix-of-polltimems) |
 
-Tally: 53 items, 52 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46 and the gates G1, G2, G3, G4, G5, G6 and G7) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. No item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
+Tally: 56 items, 54 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48 and the gates G1, G2, G3, G4, G5, G6 and G7), 1 In progress (M49) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is In progress; no other item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
 
 ### Decisions
 
@@ -166,6 +167,7 @@ Tally: 53 items, 52 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12,
 | D78 | measComp moves again when its fork has fixed `PollTimeMS`, which keeps its last value without an alarm while the unit is off (issue 19 of the fork, found in the session of M35). The move is the new item M46; M44 stays Complete, because its pin and its results are those of `1f3d7ad`. | 2026-12-25 |
 | D79 | `make patch` applies every downstream patch through the apply tool of the skill `patch`, `scripts/apply_patch.bash`, held as an unchanged copy in `tools/`, as `make patch.revert` already does with the revert tool. This replaces the verdict of K21 of `docs/CLOSED_DOORS.md` (2026-11-16; the entry is removed by M47, and `59ad1c2` still holds it), which kept the direct `patch` calls because the tool could not classify two EPICS Base patches and one linStat patch on a second apply. The two Base patches were retired with the pin R7.0.10, and D80 removes the one of linStat. The tool of the skill is not changed for this. | 2026-12-27 |
 | D80 | linStat moves from the tag `1.2.1` to the upstream commit `df0f547`, the head of `master`, which holds the five commits that this repository carries as patches. The five patches retire; the site patch of the RTC parse stays under the name of the new pin. The move also brings `8e6d08a`, which the carry decision of release 1.5.0 left for a later version. It is a row of its own after M47. The move itself is decided at stage 5 of the bump procedure. | 2026-12-27 |
+| D81 | PCAS gets a site patch that makes it follow `asCheckClientIP` of libCom, as the IOC server does: with the switch set, the access rules see the peer address of the connection and not the host name that the client claims. The request comes from the session of `epics-gateway-env`, for a pair of CA gateways that lets every host read and only named IOC addresses write. The version and the date of a distribution that holds the patch are not decided. | 2026-12-28 |
 
 ### ID Migration
 
@@ -4275,6 +4277,73 @@ Superseded Plan Artifacts: none
 - Landing: `87d1dea` (the pin, the patches, the loader suite, the verifier and the documents) and `046824c` (the results of T1 to T3) are on `origin/master` (a fetch at 2026-12-28T01:31Z, 2026-12-27 17:31 PST).
 - A search for `1.2.1` outside `docs/archive`, `docs/source-inventory-1.5.0.tsv`, `ChangeLog.md` and this register finds linStat only in the evidence of an entry of `docs/CLOSED_DOORS.md`, which names the copy that was tested on 2026-10-04, and in the sentence of `patch/README.md` on the retired patches.
 - Test machines: both hold the whole tree of `046824c` and have about 40 GB free. Their request ends on 2026-12-31T22:00Z (14:00 PST).
+
+#### M49 - Add a PCAS site patch so that access rules can check the client IP
+
+Origin: 441e2e0 / M49
+Identity History: none
+GitHub Issue: none
+Status: In progress
+
+##### Summary
+
+libCom has the switch `asCheckClientIP` (default 0), and the IOC server obeys it. PCAS at `e075fd4` does not refer to it and passes to the access rules the host name that the client claims, so a `HAG` rule of a CA gateway can be passed by claiming what a permitted host is listed as: its name with the switch at 0, and its address with the switch set, because libCom then stores each entry as an address. This item adds a site patch of `src/pcas/generic/casStrmClient.cc`: with the switch set, the host name of a client is the numeric address of its connection, and a claimed name does not replace it. With the switch at 0 the access rules get the same name as before (D81). The patch also gives the debug output of a TCP search a buffer of its own, which had written the peer name over the host name.
+
+##### Scope
+
+Following `docs/maintainer/procedures/add-module-site-patch.md`:
+
+- `patch/pcas-check-client-ip.p0.patch`, which also defines `CAS_HAS_CHECK_CLIENT_IP` in `src/pcas/generic/casdef.h`. ca-gateway compiles its option for the switch only when that macro exists, so a change of its name is agreed with the session of `epics-gateway-env` first.
+- `configure/RULES_PATCH`: the targets `patch.pcas.check-client-ip.make`, `.apply` and `.revert`; `configure/RULES_SRC`: their registration in `patch:` and `patch.revert:`.
+- `patch/README.md`: the site patch section of PCAS.
+- The two book pages that list the patch targets.
+- `ChangeLog.md`: one entry under `### Unreleased`.
+
+Out of scope: the option of ca-gateway that sets the switch, the setup and tests of the gateway, a distribution release, a report to the upstream project, and a local build on another operating system.
+
+##### Completion Criteria
+
+- The patch applies and reverts through its targets, and `make patch.revert` and `make patch` end with status 0.
+- EPICS Base 7.0.11 and the patched PCAS build on Debian 13.
+- The change is committed and pushed, the continuous integration workflows pass on the pushed commit, and the `Tested` row of `patch/README.md` names them.
+
+##### Dependencies And Decisions
+
+D81 opens the item. No other row is needed. The test of the behaviour through a gateway is made by the session of `epics-gateway-env` against the installed tree.
+
+##### Implementation Plan
+
+Plan Status: accepted
+Plan Acceptance: 2026-12-28, the owner in chat, for the scope and the checks as stated in chat; the macro `CAS_HAS_CHECK_CLIENT_IP`, added by the requesting session afterwards, and the change of the debug output are not part of that statement, and neither is the completion criterion on the workflows with T4, added on 2026-12-28 by the procedure for a site patch
+Implementation Authorization: 2026-12-28, the owner in chat, for the patch, the records and a build on the local host; commit, push and release need their own word
+Superseded Plan Artifacts: none
+
+1. In a fresh clone under `work/`, with `INSTALL_LOCATION` beside it, take the sources at the present pins (EPICS Base 7.0.11) and apply the downstream patches. The existing source trees and `~/epics` are not changed.
+2. Add the patch and its targets and records by the procedure.
+3. Run T1 to T3 and report the installed tree to the session of `epics-gateway-env`.
+
+##### Test Plan
+
+| Label | Layer | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | Patch targets | `make patch.pcas.check-client-ip.revert` and `.apply` with `git status` of `pcas-src` between them | local Debian 13 | the revert leaves the file at the pin, and the apply restores the change |
+| T2 | All downstream patches | `make patch.revert` and `make patch` | local Debian 13 | both end with status 0 |
+| T3 | Build | build of EPICS Base 7.0.11 and PCAS by their make targets | local Debian 13 | both build and the installed library holds the change |
+| T4 | Workflows | the runs of the pushed commit | GitHub Actions | the OS workflows, the macOS workflow, the linter and the book pass |
+
+##### Verification Results
+
+| Label | Observed At | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | 2026-12-28T20:55Z (12:55 PST) | local Debian 13, a fresh clone of `3753354` with the change laid over it | Pass | `make patch.pcas.check-client-ip.revert` and `.apply` end with status 0; after the revert `git status` of `pcas-src/src` is empty, and after the apply it lists `casStrmClient.cc` and `casdef.h`. |
+| T2 | 2026-12-28T20:55Z (12:55 PST) | local Debian 13, the same clone | Pass | `make patch`, a second `make patch` (`Already applied` for all 27), `make patch.revert` and `make patch` end with status 0. No `.rej` or `.orig` file. |
+| T3 | 2026-12-28T20:36Z to 20:55Z (12:36 to 12:55 PST) | local Debian 13, EPICS Base R7.0.11, PCAS `e075fd4` | Pass | `make build.base` and `make build.pcas` end with status 0. The installed `casdef.h` defines `CAS_HAS_CHECK_CLIENT_IP`, and `libcas.so` refers to `asCheckClientIP`. |
+| T4 | Not run | GitHub Actions | Pending | none |
+
+##### Closure Evidence
+
+- The change is not committed, and the workflows have not run on it.
+- The session of `epics-gateway-env` reported on 2026-12-28 that 18 checks of ca-gateway `46a3093` with its uncommitted option passed against the tree of T3 before the change of the debug output. This session did not run them.
 
 ## Backlog
 
