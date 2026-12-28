@@ -7,7 +7,7 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/EPICS-env; the open issues are in the GitHub milestone Backlog
 
-Next session entry point: M48 in this file, whose plan is accepted; the owner authorizes its implementation, which starts at step 1 of its Implementation Plan. The two test machines of M47 are ready for it. After M48, the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the present pins (M46, T4); the release surveys every pin again in its steps 3 and 4.
+Next session entry point: M48 in this file, In progress, at the first check of its Test Plan that has no result. The two test machines of M47 are ready for it. After M48, the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the present pins (M46, T4); the release surveys every pin again in its steps 3 and 4.
 
 - Before the release is published, the owner decides whether it waits for two results on the real TC32: the cause of lost thermocouple type writes, which `LAB-measComp` and `LAB-tcmd` examine and which can lead to a change of the driver and a new pin (as `LAB-measComp` reported on 2026-12-26, the unit kept 18 of 32 types that a plain ULDAQ client wrote back to back, without an error, and all 32 in two IOC runs on `2a21850`); and the run of 24 h of `LAB-tcmd` with `2a4d74f`. `LAB-measComp` asked on 2026-12-26 to keep the pin at `2a4d74f` until it reports a new commit.
 - Not needed for the release: snmp3 0.2.1. The `master` of snmp3 accepts EPICS Base 7.0.10 and later since `e865a82` (2026-12-26), and no release holds it yet. What to change then is in the Closure Evidence of M45.
@@ -71,7 +71,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M45 | Add snmp3 as a module beside snmp | Milestone | Complete | No | D69, D77 | `configure/RELEASE` pins snmp3 at the release 0.2.0 beside `snmp`, which stays, the module builds, loads and reads a value through its worker on both test machines, and the six OS workflows pass; [detail](#m45---add-snmp3-as-a-module-beside-snmp) |
 | M46 | Move measComp to the fix of PollTimeMS | Milestone | Complete | No | M44, D78, G7 | `SRC_TAG_MEASCOMP` and `SRC_VER_MEASCOMP` name the fork commit that holds the fix, the module cycle, the measComp reconnection check and the whole loader suite pass on both test machines, and the six OS workflows pass; [detail](#m46---move-meascomp-to-the-fix-of-polltimems) |
 | M47 | Apply every downstream patch through the apply tool of the skill | Milestone | Complete | No | D79 | Every apply rule calls an unchanged copy of `apply_patch.bash`, the first `make patch` gives the same sources as before, a second apply skips every applied patch except the one of linStat that M48 removes, and the make rule checks pass on both test machines and in the workflows; [detail](#m47---apply-every-downstream-patch-through-the-apply-tool-of-the-skill) |
-| M48 | Move linStat to df0f547 and retire its five carry patches | Milestone | Not started | Yes | M47, D80 | `SRC_TAG_LINSTAT` and `SRC_VER_LINSTAT` name `df0f547`, one site patch is left, `make patch` runs twice with status 0, and the module cycle, the record check and the whole loader suite pass on both test machines and the workflows pass; [detail](#m48---move-linstat-to-df0f547-and-retire-its-five-carry-patches) |
+| M48 | Move linStat to df0f547 and retire its five carry patches | Milestone | In progress | No | M47, D80 | `SRC_TAG_LINSTAT` and `SRC_VER_LINSTAT` name `df0f547`, one site patch is left, `make patch` runs twice with status 0, and the module cycle, the record check and the whole loader suite pass on both test machines and the workflows pass; [detail](#m48---move-linstat-to-df0f547-and-retire-its-five-carry-patches) |
 | G1 | open62541-env changes committed | External gate | Complete | No | | The changes that `opcua-server-sim` needs in `open62541-env` (`CMAKE_EXTRA_OPTIONS` support and `patch/1.5.10.p0.patch`) are committed in that repository; [detail](#g1---open62541-env-changes-committed) |
 | G2 | uldaq-env and open62541-env pin tags | External gate | Complete | No | | Each of the two repositories has a tag that names the source of the vendor library version that EPICS-env pins, with the commit recorded by its owner; [detail](#g2---uldaq-env-and-open62541-env-pin-tags) |
 | G3 | recceiver test image available | External gate | Complete | No | | The image `jeonghanlee/debian13-epics-recceiver-test:1.5.0.1` holds the recsync server at `9834b94` with its packages pinned by version and is published on Docker Hub at the digest recorded in the detail; [detail](#g3---recceiver-test-image-available) |
@@ -4196,7 +4196,7 @@ Superseded Plan Artifacts: none
 Origin: 441e2e0 / M48
 Identity History: none
 GitHub Issue: none
-Status: Not started
+Status: In progress
 
 ##### Summary
 
@@ -4236,7 +4236,7 @@ D80 opens the item. M47 supplies the apply tool that the second `make patch` nee
 
 Plan Status: accepted
 Plan Acceptance: 2026-12-27, the owner in chat, for the plan and the checks as written here, with the expected check count in the Scope added the same day
-Implementation Authorization: none
+Implementation Authorization: 2026-12-28 (2026-12-27 PST), the owner in chat, after the stage 1 to 4 results, with the decision IN; each commit and push needs its own delegation
 Superseded Plan Artifacts: none
 
 1. Run stages 1 to 4 of the bump procedure (T1): read the upstream state again, the consumers, and `8e6d08a` line by line. When the upstream head is no longer `df0f547`, stop and report to the owner. The owner decides IN or HOLD (stage 5).
@@ -4262,9 +4262,9 @@ Superseded Plan Artifacts: none
 
 | Label | Date | Environment | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| T1 | - | - | Pending | - |
-| T2 | - | - | Pending | - |
-| T3 | - | - | Pending | - |
+| T1 | 2026-12-27T23:46Z to 23:58Z (15:46 to 15:58 PST) | local Debian 13 host and both test machines, in scratch directories | Pass | `git ls-remote`: the head of `master` is `df0f547`, the newest tag is `1.2.1`, and the last upstream CI run on `df0f547` ended with success. Six commits follow the tag; the only one not carried here, `8e6d08a`, changes six files, no record and no database. No module of `configure/RELEASE` uses linStat: `linStat_DEPS` is `null.base`, no other module source names it, and the installed tree on Rocky Linux 8.10 has no object that needs `liblinStat.so` and no `dep=linStat` line outside the module. linStat installs no header. The open upstream issue 19 concerns the example application, which `conf.linStat` does not build. Both versions, each with its patches, were also built on the three machines, with GCC 14.2.0 on Debian 13 and GCC 8.5.0 on Rocky Linux 8.10, and run in one IOC each with the host, process, NIC and filesystem records: on every machine the 322 record names, the records with an INVALID alarm and the count of open files are the same. On the local host, which has hwmon sensors, both IOCs ran at the same time, and the highest temperature, the name of its sensor and the fan counts were equal in 8 of 8 samples. |
+| T2 | 2026-12-28 (2026-12-27 PST) | local Debian 13, source `df0f547`, EPICS Base 7.0.10 | Pass | `tools/linstat-carry/verify.pl` ends with status 0: all 20 RTC cases pass with the patch. Without it, a local time in summer gives a difference of 3600 s and an invalid date or time ends with a null pointer error. `verify_prerequisites.pl` passes its 6 tests. |
+| T3 | 2026-12-28T00:35Z to 00:39Z (2026-12-27 16:35 to 16:39 PST) | local Debian 13, GNU patch 2.8, a fresh clone of `408d01b` with the change laid over it | Pass | `make init` takes linStat at `df0f547186ab0bd69281a4ec414c36b8a1c3ce64`. The first `make patch` applies 26 patches, the second says `Already applied` for all 26 and changes no file, and both end with status 0. No `.orig` or `.rej` file exists. After `make patch.revert` with status 0, `git status --short --ignored` prints nothing in any source tree. |
 | T4 | - | - | Pending | - |
 | T5 | - | - | Pending | - |
 | T6 | - | - | Pending | - |
