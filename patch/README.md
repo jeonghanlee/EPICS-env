@@ -345,6 +345,25 @@ Linux only, because snmp3 is not built on macOS.
 | Tested | The apply and the revert each run twice, the second without a change, `make build.snmp3` with status 0, and `verify_snmp3.bash` with 9 of 9 checks, on Debian 13 with base R7.0.11, 2026-12-25. |
 | Upstream | Not fixed in 0.2.0. The patch is removed with the snmp3 release that accepts the pinned base. |
 
+## pcas e075fd4 site patches (1)
+
+The patch is applied by its own rule, `patch.pcas.check-client-ip.apply`.
+
+### pcas-check-client-ip
+
+`pcas-check-client-ip.p0.patch` changes `src/pcas/generic/casStrmClient.cc` and
+`src/pcas/generic/casdef.h`.
+
+| Item | Content |
+| :-- | :-- |
+| Case | A server built on PCAS sets the libCom switch `asCheckClientIP` and uses `HAG` rules to permit writes from named hosts. ca-gateway is such a server, but it has no option that sets the switch yet. |
+| Effect without the patch | PCAS does not refer to the switch and passes to the access rules the host name that the client claims. With the switch set, libCom stores each `HAG` entry as an address, so a permitted host, which claims its name, is refused, and a client that claims the address of a permitted host is permitted. |
+| Reproduction | ca-gateway has no option for the switch yet. Build it against PCAS without the patch, with `#include "asLib.h"` and `asCheckClientIP = 1;` at the start of `main`, and give it an access file with a `HAG` rule that permits writes from one address. Then write with `caput` from a container whose own address is not the permitted one, started with `docker run --hostname <permitted address>`, because a CA client sends the name that `gethostname` returns. The write is accepted. |
+| Change | With the switch set, the host name of a client is the numeric address of its connection, and a claimed name does not replace it. With the switch at 0 the access rules get the same name as before. The debug output of a TCP search, at a debug level above 6, writes the peer name into a buffer of its own and no longer over the host name. `casdef.h` defines `CAS_HAS_CHECK_CLIENT_IP`, by which a server program can tell that the library obeys the switch. |
+| Result with the patch | The permitted address writes, and another address is refused, also when it claims the permitted one. |
+| Tested | 2026-12-28, Debian 13: the apply and revert through the targets, `make patch.revert`, `make patch` and a second `make patch`, and the build of PCAS with EPICS Base 7.0.11. The session of `epics-gateway-env` ran ca-gateway `46a3093`, with its uncommitted option for the switch, against a build of this patch with EPICS Base 7.0.11 on 2026-12-28: 18 checks with the switch on and off, none failed. That run preceded the change of the debug output, which no check has run. Continuous integration has not run on the patch. |
+| Upstream | No upstream submission is claimed. |
+
 ## Local build patches
 
 | File | Target | Purpose | Rule |

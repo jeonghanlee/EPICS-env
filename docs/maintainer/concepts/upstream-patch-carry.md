@@ -188,6 +188,7 @@ The `patch` aggregate applies every family in a fixed order, and
 16. `patch.StreamDevice.apply`
 17. `patch.StreamDevice.dbd-tab.apply`
 18. `patch.snmp3.base-version.apply`, on Linux only
+19. `patch.pcas.check-client-ip.apply`
 
 ## Module patches with their own target
 
@@ -202,6 +203,7 @@ The module site patches are:
 | --- | --- | --- |
 | `StreamDevice-dbd-tab.p0.patch` | `patch.StreamDevice.dbd-tab` | Indents three dependency-file recipes of `src/Makefile` with a tab; without it the build leaves three dependency files empty on EPICS base 7.0.10 and stops on 7.0.11, which writes a `.dbd.d` file only when its recipe succeeds |
 | `snmp3-base-version.p0.patch` | `patch.snmp3.base-version` | Lets snmp3 0.2.0 build on EPICS base 7.0.10 and later; without it the build stops on every base other than 7.0.10 |
+| `pcas-check-client-ip.p0.patch` | `patch.pcas.check-client-ip` | With the libCom switch `asCheckClientIP` set, gives the access rules of a PCAS server the peer address in place of the host name that the client claims |
 
 The local build patches are:
 

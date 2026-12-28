@@ -1,0 +1,79 @@
+diff --git src/pcas/generic/casStrmClient.cc src/pcas/generic/casStrmClient.cc
+index 1844d619f..54f67cf18 100644
+--- src/pcas/generic/casStrmClient.cc
++++ src/pcas/generic/casStrmClient.cc
+@@ -20,6 +20,8 @@ typedef unsigned long arrayElementCount;
+ #include "gddAppTable.h"    // EPICS application type table
+ #include "gddApps.h"        // gdd predefined application type codes
+ #include "errlog.h"
++#include "asLib.h"
++#include "osiSock.h"
+ #include "osiPoolStatus.h"  // is there sufficent space in pool 
+ 
+ #define epicsExportSharedSymbols
+@@ -84,8 +86,22 @@ casStrmClient::casStrmClient (
+     reqPayloadNeedsByteSwap ( true ),
+     responseIsPending ( false )
+ {
+-    this->pHostName = new char [1u];
+-    *this->pHostName = '\0';
++    // With asCheckClientIP the access rules see the numeric address of the
++    // peer; otherwise the name is empty until the client sends one.
++    if ( asCheckClientIP ) {
++        const unsigned size = 32u;
++        const struct sockaddr_in sock = clientAddr.getSockIP ();
++        this->pHostName = new char [size];
++        ipAddrToDottedIP ( & sock, this->pHostName, size );
++        char * pPort = strchr ( this->pHostName, ':' );
++        if ( pPort ) {
++            *pPort = '\0';
++        }
++    }
++    else {
++        this->pHostName = new char [1u];
++        *this->pHostName = '\0';
++    }
+ 
+     this->pUserName = new ( std::nothrow ) char [1u];
+     if ( ! this->pUserName ) {
+@@ -1417,9 +1433,11 @@ caStatus casStrmClient :: searchAction ( epicsGuard < casClientMutex > & guard )
+     }
+ 
+     if ( this->getCAS().getDebugLevel() > 6u ) {
+-        this->hostName ( this->pHostName, sizeof ( pHostName ) );
++        // a local buffer: pHostName is what the access rules see
++        char peerName[64u];
++        this->hostName ( peerName, sizeof ( peerName ) );
+         printf ( "\"%s\" is searching for \"%s\"\n", 
+-            pHostName, pChanName );
++            peerName, pChanName );
+     }
+ 
+     //
+@@ -1499,6 +1517,11 @@ caStatus casStrmClient::hostNameAction ( epicsGuard < casClientMutex > & guard )
+                         ECA_UNAVAILINSERV, pName );
+     }
+ 
++    // the address taken from the socket is not replaced by a claimed name
++    if ( asCheckClientIP ) {
++        return S_cas_success;
++    }
++
+     size = strlen(pName)+1u;
+     /*
+      * user name will not change if there isnt enough memory
+diff --git src/pcas/generic/casdef.h src/pcas/generic/casdef.h
+index e223dee3c..afc5e6f53 100644
+--- src/pcas/generic/casdef.h
++++ src/pcas/generic/casdef.h
+@@ -38,6 +38,10 @@
+ #include "caNetAddr.h"
+ #include "casEventMask.h"   // EPICS event select class 
+ 
++// The server library obeys asCheckClientIP of libCom: when it is set, the host
++// passed to casPV::createChannel() is the numeric address of the client.
++#define CAS_HAS_CHECK_CLIENT_IP
++
+ typedef aitUint32 caStatus;
+ 
+ /*

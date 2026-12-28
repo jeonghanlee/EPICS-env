@@ -256,3 +256,21 @@ patch.snmp3.base-version.apply:
 
 patch.snmp3.base-version.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_SNMP3)" "$(TOP)/patch/snmp3-base-version.p0.patch"
+
+.PHONY: patch.pcas.check-client-ip.make patch.pcas.check-client-ip.apply patch.pcas.check-client-ip.revert
+
+## PCAS client address: with the libCom switch asCheckClientIP set, the access
+## rules of a PCAS server see the peer address of the connection, as the IOC
+## server does, and not the host name that the client claims. The macro
+## CAS_HAS_CHECK_CLIENT_IP of casdef.h tells a server program that the library
+## does so.
+patch.pcas.check-client-ip.make:
+	$(QUIET) mkdir -p $(TOP)/patch
+	$(QUIET) cd $(SRC_PATH_PCAS) && git diff --no-prefix -- src/pcas/generic/casStrmClient.cc src/pcas/generic/casdef.h > $(TOP)/patch/pcas-check-client-ip.p0.patch
+
+patch.pcas.check-client-ip.apply:
+	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_PCAS)" "pcas-check-client-ip.p0.patch";
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_PCAS)" "$(TOP)/patch/pcas-check-client-ip.p0.patch"
+
+patch.pcas.check-client-ip.revert:
+	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_PCAS)" "$(TOP)/patch/pcas-check-client-ip.p0.patch"

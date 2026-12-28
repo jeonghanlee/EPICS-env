@@ -1,6 +1,7 @@
 
 ### Unreleased
 
+* Add a site patch to PCAS `e075fd4`, so that a server built on it obeys the libCom switch `asCheckClientIP` when it sets that switch itself: with the switch set, the access rules see the address of the connection and not the host name that the client claims; with the switch at 0 they get the same name as before. `casdef.h` defines `CAS_HAS_CHECK_CLIENT_IP`, by which a server can tell that the library does this. ca-gateway has no option for the switch yet, so the patch alone does not change what ca-gateway checks
 * Update linStat to `df0f547` and retire its five carry patches, whose commits it holds; the move also brings the upstream change that reads the hwmon and file descriptor directories without `std::filesystem`, so the library needs no `libstdc++fs` with GCC 8; the site patch for the RTC parse stays, and the module directory is now `linStat-df0f547`
 * Apply every downstream patch through `tools/apply_patch.bash`, which skips a patch that the source already carries and stops before any change when it cannot tell, where a second `make patch` failed at the first patch and left a `.rej` file; the patched sources are the same as before
 * Update measComp to `2a4d74f`, whose driver marks the poll duration `PollTimeMS` as invalid while a unit is disconnected, where it kept its last value without an alarm; add the new case of the fork to the reconnection check of `tools/module-check`
