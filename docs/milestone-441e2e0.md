@@ -4528,10 +4528,10 @@ Each check runs once on each machine that it names. A check that fails is not ru
 
 | Label | Date | Environment | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| T1 | - | - | Pending | - |
-| T2 | - | - | Pending | - |
-| T3 | - | - | Pending | - |
-| T4 | - | - | Pending | - |
+| T1 | 2026-12-29T21:31Z to 21:36Z (13:31 to 13:36 PST) | local Debian 13, the checkout and a fresh clone with the new pin | Pass | The newest tag is `v4.13.4` at `2970abf`; 27 commits follow the pin, and 3 follow the tag on `master`. One public header differs, `gddI.h`. `build.pcas` is in no `_DEPS` line, and two searches over the 39 source trees at the present pins find no link of `cas` or `gdd` and no include of their headers outside `pcas`. |
+| T2 | 2026-12-29T21:31Z to 21:32Z (13:31 to 13:32 PST) | local Debian 13, a fresh clone of `aa526aa` with the new pin and patch laid over it | Pass | `make init`, `make patch`, `make patch` and `make patch.revert` end with status 0. The first `make patch` applies 27 patches and the second says `Already applied` for all 27. No `.rej` or `.orig` file, no tracked file of a source tree changed after the revert, and the dry run with `--fuzz=0` reports no offset. |
+| T3 | 2026-12-29T21:32Z to 21:36Z (13:32 to 13:36 PST) | local Debian 13, EPICS Base R7.0.11, PCAS `v4.13.4` with the patch | Pass | `make build.base`, `make build.pcas` and `make runtests` in `pcas-src` end with status 0; the five test programs run 110 tests, all successful. `libcas.so` refers to `asCheckClientIP`, and the installed `casdef.h` defines `CAS_HAS_CHECK_CLIENT_IP`. |
+| T4 | 2026-12-29T21:37Z to 21:38Z (13:37 to 13:38 PST) | local Debian 13, containers, ca-gateway `46a3093` | Pass | Without the patch: the client that claims the permitted address writes, and the permitted host and another client with its own name are refused. With the patch: only the permitted address writes. With the patch and the switch at 0: the client that sends the listed host name writes, and a client with another name is refused. |
 | T5 | - | - | Pending | - |
 | T6 | - | - | Pending | - |
 | T7 | - | - | Pending | - |
