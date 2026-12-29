@@ -2,22 +2,9 @@
 name: macOS installed IOC
 
 on:
-  push:
-    branches: ['**']
-    paths: &macos_paths
-      - '.github/workflows/macos-base.yml'
-      - 'configure/**'
-      - 'patch/**'
-      - 'scripts/**'
-      - 'tools/**'
-      - 'examples/iocsh/**'
-      - 'site-template/**'
-      - 'docs/src/tutorial/first-loader-ioc.md'
-      - 'docs/src/procedures/install-macos.md'
-      - 'docs/src/procedures/set-up-shell.md'
-      - 'Makefile'
-  pull_request:
-    paths: *macos_paths
+  schedule:
+    # Tuesday and Friday at 09:00 UTC (01:00 PST, 02:00 PDT)
+    - cron: '0 9 * * 2,5'
   workflow_dispatch:
 
 permissions:

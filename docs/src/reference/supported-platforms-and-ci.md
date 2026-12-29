@@ -151,17 +151,18 @@ lists the exit status of each check.
 
 For branch pushes and pull requests, `paths-ignore` skips the workflow when
 every changed file matches one of its patterns. A `paths` filter selects the
-workflow when at least one changed file matches. Each build workflow uses
-the same path list for both events.
+workflow when at least one changed file matches. Each Linux build workflow
+uses the same path list for both events.
 
 The Linux build workflows and Linter Run also run on tag pushes. GitHub
-Actions does not apply path filters to tag pushes. The macOS push trigger
-selects branches only, so tags do not start it.
+Actions does not apply path filters to tag pushes. The macOS workflow has no
+push or pull request trigger. It runs only on its schedule, which uses
+`master`, and on a manual run, so no push, pull request, or tag starts it.
 
 | Workflow | Push trigger | Pull request trigger | Schedule | Manual run |
 | --- | --- | --- | --- | --- |
 | Each Linux build workflow | Any branch or tag (branch pushes use the exclusions below) | Pull requests to `master` with the same exclusions | `0 6 1 * *` | Yes, through `workflow_dispatch` |
-| macOS installed IOC (`macos-base.yml`) | Any branch when a changed file matches the macOS paths below | Any target branch with the same path filter | None | Yes, through `workflow_dispatch` |
+| macOS installed IOC (`macos-base.yml`) | None | None | `0 9 * * 2,5` (Tuesday and Friday, 09:00 UTC) | Yes, through `workflow_dispatch` |
 | Linter Run (`linter.yml`) | Any branch or tag; `paths-ignore` on branch pushes: `docs/**` and `ChangeLog.md` | Pull requests to `master` | None | No |
 | Deploy Docs (`docs.yml`) | `master` only; `paths`: `docs/src/**`, `docs/book.toml`, and `.github/workflows/docs.yml` | None | None | Yes, through `workflow_dispatch` |
 
@@ -176,18 +177,13 @@ and the five other Linux workflow files. They also exclude these macOS paths:
 - `patch/darwin/**`
 - `examples/iocsh/tests/darwin/**`
 
-The macOS workflow selects its own workflow file, `Makefile`,
-`configure/**`, `patch/**`, `scripts/**`, `tools/**`, `examples/iocsh/**`,
-and `site-template/**`. It also selects these procedures:
-
-- `docs/src/procedures/install-macos.md`
-- `docs/src/procedures/set-up-shell.md`
-- `docs/src/tutorial/first-loader-ioc.md`
-
 For branch pushes and pull requests to `master`, a change confined to the
 macOS paths skips the Linux builds. A shared build change, such as
-`configure/RELEASE`, selects both platforms. A build workflow does not
-exclude its own file, so changing that file selects its build.
+`configure/RELEASE`, selects the Linux builds. The macOS workflow checks
+such a change at its next scheduled run after the change reaches `master`,
+or at a manual run on the branch.
+A Linux build workflow does not exclude its own file, so changing that file
+selects its build.
 The Bash Linter retains its separate triggers shown above.
 
 ## Linter Run workflow steps

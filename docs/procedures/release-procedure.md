@@ -264,6 +264,16 @@ mode does not remove this decision or the later approvals required below.
       operating systems are covered by these workflows; public EPICS-env CI
       does not establish site-module results. A documentation-only tip can use
       an earlier workflow run only under the candidate rule below.
+      The macOS workflow runs apart from these: no push starts it, only its
+      schedule on `master` and a manual run. Confirm macOS at the tested
+      source in one of two ways, and record which: a successful run of
+      `macOS installed IOC` (`.github/workflows/macos-base.yml`) started by
+      hand on the release branch with
+      `gh workflow run macos-base.yml --ref release-<release>`, with its run
+      URL and commit; or, on a local Mac, the installation of
+      `docs/src/procedures/install-macos.md` from a checkout of that commit
+      and `bash scripts/install-macos.bash verify` with exit status 0, with
+      the commit, the macOS version, and the output.
 
    i. Confirm that `ENV_RELEASE_VERS` in `configure/CONFIG_SITE` and its
       effective make value equal the release number set in step 1. Write the

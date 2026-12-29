@@ -115,6 +115,7 @@ Rule: `release-procedure.md`, Test machines. Every test machine of any step is p
 Rule: `release-procedure.md`, step 7; `commonIocsh-verification-procedure.md`.
 
 - [ ] The integration tests re-ran on the tree at the tip of the release branch after the last module cycle, pushed to origin: the CI workflows and the Linter, the patch apply-and-revert test on a fresh checkout and the loader suite on the test machines of step 7 prepared as in 6a, and the common iocsh fragments.
+- [ ] macOS passed at the same tip, by a manual run of `macOS installed IOC` on the release branch or by `bash scripts/install-macos.bash verify` with exit status 0 on a local Mac after the installation of `docs/src/procedures/install-macos.md`; the record names which, with the run URL or the commit, macOS version, and output.
 - [ ] `ENV_RELEASE_VERS` in `configure/CONFIG_SITE` equals the release number, and `make -s print-ENV_RELEASE_VERS` prints it.
 - [ ] The change log entry is in the form of this repository and dated to the day planned for the merge and tag; if they fall on another day, the date is corrected under the candidate rule.
 - [ ] The README and book paths that name the release read the release.
