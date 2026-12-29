@@ -16,7 +16,7 @@
 #  this program. If not, see https://www.gnu.org/licenses/gpl-2.0.txt
 #
 # Run the reconnection test of the measComp fork on a test machine, at the
-# commit that configure/RELEASE pins.
+# tag or commit that configure/RELEASE pins.
 #
 # Runs as the user that owns the checkout and the installed tree; the checkout
 # path is resolved with readlink -f. Reads the pin (SRC_TAG_MEASCOMP), the
@@ -25,9 +25,10 @@
 # <root>/<SRC_NAME_MEASCOMP> when it is absent, checks out the pin, and builds
 # the reconnect IOC of the fork against the Base, asyn and ULDAQ of the tree.
 # Then it runs every case of the table below in a user and network namespace,
-# up to three attempts each, and the exit loop of the fork. The pin is an
-# abbreviated commit; the script prints the full commit it resolves to and
-# refuses a commit that does not begin with the pin.
+# up to three attempts each, and the exit loop of the fork. The pin is a tag,
+# written tags/<name>, or an abbreviated commit; the script prints the full
+# commit it resolves to and refuses a checkout that is not the commit of the tag
+# or does not begin with the abbreviated commit.
 #
 # The table names the cases of the README of the fork at the pin; a case that
 # test_reconnect.pl does not know fails, so a pin that adds a case fails here
@@ -106,6 +107,8 @@ readonly -a cases=(
     "temperature-calibration-reported|100s|temperature|"
     "etc-calibration-reported|100s|temperature|"
     "poll-time-status|120s|temperature|"
+    "temperature-type-refused|120s|temperature|"
+    "temperature-type-retry|120s|temperature|"
 )
 readonly attempts=3
 readonly exit_loop_case=endpoint-same-ip
@@ -238,12 +241,16 @@ if [[ ! -d ${repo}/.git ]]; then
     git clone --quiet "${base}/${name}" "${repo}" || exit 1
 fi
 if ! git -C "${repo}" cat-file -e "${pin}^{commit}" 2> /dev/null; then
-    git -C "${repo}" fetch --quiet origin || exit 1
+    git -C "${repo}" fetch --quiet --tags origin || exit 1
 fi
 git -C "${repo}" checkout --quiet "${pin}" || exit 1
 commit=$(git -C "${repo}" rev-parse HEAD) || exit 1
-if [[ ${commit} != "${pin}"* ]]; then
-    printf 'the commit %s of the fork does not begin with the pin %s\n' "${commit}" "${pin}" >&2
+expected="${pin}"
+if [[ ${pin} == tags/* ]]; then
+    expected=$(git -C "${repo}" rev-parse --verify "refs/${pin}^{commit}") || exit 1
+fi
+if [[ ${commit} != "${expected}"* ]]; then
+    printf 'the commit %s of the fork is not the pin %s\n' "${commit}" "${pin}" >&2
     exit 1
 fi
 

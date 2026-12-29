@@ -7,9 +7,9 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/EPICS-env; the open issues are in the GitHub milestone Backlog
 
-Next session entry point: no item is In progress or Not started. Next action: the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the pins of M48 (M48, T6), before the PCAS site patch of M49; the release surveys every pin again in its steps 3 and 4.
+Next session entry point: M50 is In progress. Next action: continue the Implementation Plan of M50 at its first check without a result. After M50 the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the pins of M48 (M48, T6), before the PCAS site patch of M49; the release surveys every pin again in its steps 3 and 4.
 
-- Before the release is published, the owner decides whether it waits for two results on the real TC32: the cause of lost thermocouple type writes, which `LAB-measComp` and `LAB-tcmd` examine and which can lead to a change of the driver and a new pin (as `LAB-measComp` reported on 2026-12-26, the unit kept 18 of 32 types that a plain ULDAQ client wrote back to back, without an error, and all 32 in two IOC runs on `2a21850`); and the run of 24 h of `LAB-tcmd` with `2a4d74f`. `LAB-measComp` asked on 2026-12-26 to keep the pin at `2a4d74f` until it reports a new commit.
+- The two results on the real TC32 that the release might have waited for are reported. The cause of the lost thermocouple type writes is known (the unit refuses a write that follows another one too closely), and M50 brings the fix. The run of 24 h of `LAB-tcmd` with `2a4d74f` passed. For the owner to decide: whether a run of 24 h is repeated with the driver of M50.
 - Not needed for the release: snmp3 0.2.1. The `master` of snmp3 accepts EPICS Base 7.0.10 and later since `e865a82` (2026-12-26), and no release holds it yet. What to change then is in the Closure Evidence of M45.
 - For the owner to decide, stopping no row: the removal of the old files under `work/` and `~/sandbox`; the removal of the two older test machines, which are shut down since 2026-12-26 (M46, Closure Evidence); and whether the two test machines of M47 and M48 serve the release. These two run, hold the whole tree of `046824c`, and are requested until 2026-12-31T22:00Z (14:00 PST) (M48, Closure Evidence). When they are not kept, a later check asks `OFFICE-cloud-provision` for new machines.
 - Deferred: M17, until a real cross-build with nine modules is needed (D4).
@@ -73,6 +73,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M47 | Apply every downstream patch through the apply tool of the skill | Milestone | Complete | No | D79 | Every apply rule calls an unchanged copy of `apply_patch.bash`, the first `make patch` gives the same sources as before, a second apply skips every applied patch except the one of linStat that M48 removes, and the make rule checks pass on both test machines and in the workflows; [detail](#m47---apply-every-downstream-patch-through-the-apply-tool-of-the-skill) |
 | M48 | Move linStat to df0f547 and retire its five carry patches | Milestone | Complete | No | M47, D80 | `SRC_TAG_LINSTAT` and `SRC_VER_LINSTAT` name `df0f547`, one site patch is left, `make patch` runs twice with status 0, and the module cycle, the record check and the whole loader suite pass on both test machines and the workflows pass; [detail](#m48---move-linstat-to-df0f547-and-retire-its-five-carry-patches) |
 | M49 | Add a PCAS site patch so that access rules can check the client IP | Milestone | Complete | No | D81 | `patch/pcas-check-client-ip.p0.patch` with its three targets applies and reverts, the tree with EPICS Base 7.0.11 and PCAS builds on Debian 13, and the change is committed and pushed, with the workflows passing on a pushed commit that holds the patch and named in `patch/README.md`; [detail](#m49---add-a-pcas-site-patch-so-that-access-rules-can-check-the-client-ip) |
+| M50 | Move measComp to 4.4-1 and ULDAQ to 1.2.2-3 | Milestone | In progress | No | M46, D82 | `SRC_TAG_MEASCOMP` is `tags/4.4-1` and `VENDOR_ULDAQ_TAG` is `1.2.2-3`, the installed library has the vendor record of that tag, and the module cycle, the reconnection check with 52 cases and the whole loader suite pass on both test machines and the six OS workflows pass; [detail](#m50---move-meascomp-to-44-1-and-uldaq-to-122-3) |
 | G1 | open62541-env changes committed | External gate | Complete | No | | The changes that `opcua-server-sim` needs in `open62541-env` (`CMAKE_EXTRA_OPTIONS` support and `patch/1.5.10.p0.patch`) are committed in that repository; [detail](#g1---open62541-env-changes-committed) |
 | G2 | uldaq-env and open62541-env pin tags | External gate | Complete | No | | Each of the two repositories has a tag that names the source of the vendor library version that EPICS-env pins, with the commit recorded by its owner; [detail](#g2---uldaq-env-and-open62541-env-pin-tags) |
 | G3 | recceiver test image available | External gate | Complete | No | | The image `jeonghanlee/debian13-epics-recceiver-test:1.5.0.1` holds the recsync server at `9834b94` with its packages pinned by version and is published on Docker Hub at the digest recorded in the detail; [detail](#g3---recceiver-test-image-available) |
@@ -81,7 +82,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | G6 | Second TC32 session and its permission | External gate | Complete | No | | The owner of the TC32 has given the permission and the time for a second session in the week of 2026-12-07 or later, with the list of items agreed; [detail](#g6---second-tc32-session-and-its-permission) |
 | G7 | measComp fork merges the fix of PollTimeMS | External gate | Complete | No | | The branch `site` of `jeonghanlee/measComp` holds the fix of issue 19 of the fork, and the fork has reported the commit; [detail](#g7---meascomp-fork-merges-the-fix-of-polltimems) |
 
-Tally: 56 items, 55 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48, M49 and the gates G1, G2, G3, G4, G5, G6 and G7) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is Complete since 2026-12-29. No item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
+Tally: 57 items, 55 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48, M49 and the gates G1, G2, G3, G4, G5, G6 and G7), 1 In progress (M50) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is Complete since 2026-12-29. M50, added on 2026-12-29 (D82), is In progress; no other item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
 
 ### Decisions
 
@@ -168,6 +169,8 @@ Tally: 56 items, 55 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12,
 | D79 | `make patch` applies every downstream patch through the apply tool of the skill `patch`, `scripts/apply_patch.bash`, held as an unchanged copy in `tools/`, as `make patch.revert` already does with the revert tool. This replaces the verdict of K21 of `docs/CLOSED_DOORS.md` (2026-11-16; the entry is removed by M47, and `59ad1c2` still holds it), which kept the direct `patch` calls because the tool could not classify two EPICS Base patches and one linStat patch on a second apply. The two Base patches were retired with the pin R7.0.10, and D80 removes the one of linStat. The tool of the skill is not changed for this. | 2026-12-27 |
 | D80 | linStat moves from the tag `1.2.1` to the upstream commit `df0f547`, the head of `master`, which holds the five commits that this repository carries as patches. The five patches retire; the site patch of the RTC parse stays under the name of the new pin. The move also brings `8e6d08a`, which the carry decision of release 1.5.0 left for a later version. It is a row of its own after M47. The move itself is decided at stage 5 of the bump procedure. | 2026-12-27 |
 | D81 | PCAS gets a site patch that makes it follow `asCheckClientIP` of libCom, as the IOC server does: with the switch set, the access rules see the peer address of the connection and not the host name that the client claims. The request comes from the session of `epics-gateway-env`, for a pair of CA gateways that lets every host read and only named IOC addresses write. The version and the date of a distribution that holds the patch are not decided. | 2026-12-28 |
+| D82 | measComp and ULDAQ move together before the release, to the tags `4.4-1` of `jeonghanlee/measComp` and `1.2.2-3` of `jeonghanlee/uldaq-env`. The new library reports a thermocouple type write that a TC-32 refuses, and the new driver sends it again; each alone leaves the lost write in place. The pin of measComp is a tag from now on and not a commit. | 2026-12-29 |
+| D83 | The macOS workflow `macOS installed IOC` runs on a schedule (Tuesday and Friday at 09:00 UTC on `master`) and by hand, and no push or pull request starts it (`a1a7264`), because GitHub often gave its job no hosted runner. A change that touches only macOS files therefore starts no build, which is intended. A release confirms macOS at the tested source by a manual run on the release branch or by the installation and `scripts/install-macos.bash verify` on a local Mac (`docs/procedures/release-procedure.md`, step 7h). D70 and the checks of closed items that describe a run of this workflow at a push stay as they were written. | 2026-12-29 |
 
 ### ID Migration
 
@@ -4347,6 +4350,96 @@ Superseded Plan Artifacts: none
 - `c43bf39` (the patch, the rules and the documents) and `774c8b3` (the first record of this item) are on `origin/master` since 2026-12-28.
 - The workflows pass with the patch (T4), and the `Tested` row of `patch/README.md` names them. T1, T2, T3 and T5 pass.
 - The session of `epics-gateway-env` reported on 2026-12-28 that 18 checks of ca-gateway `46a3093` with its uncommitted option passed against the tree of T3 before the change of the debug output. This session did not run them.
+
+#### M50 - Move measComp to 4.4-1 and ULDAQ to 1.2.2-3
+
+Origin: 441e2e0 / M50
+Identity History: none
+GitHub Issue: none
+Status: In progress
+
+##### Summary
+
+A network TC-32 refuses a write of a thermocouple type that follows another one too closely. ULDAQ with the patch of `uldaq-env` `1.2.2-2` returns success for such a write, so the type is lost without an error. Two changes fix this together:
+
+- `uldaq-env` `1.2.2-3` (`d359f98`, one commit after `1.2.2-2`) reports the refusal as `ERR_DEV_NOT_READY`. The version of libuldaq stays 1.2.2 and the name of the patch file stays `1.2.2-net-timeout.p0.patch`.
+- measComp `4.4-1` (`22fc011`, 14 commits after `2a4d74f`) sends a refused write again after 50 ms, at most four more times, and then returns the error.
+
+The tag of measComp is the first one of the fork: `4.4` is the upstream version that it is based on, and `1` is the serial number of the fork. Read on 2026-12-29 with the comparison of GitHub, the range `2a4d74f..4.4-1` changes `drvMultiFunction.cpp`, four files of the tests and three documents. No record, template, header or build file changes, so a site database needs no change. The range also holds `cc07591`, which removes two timing races from the E-1608 cases of the test; these made cases pass only in a second attempt in M46 / T3.
+
+Results that exist before this item:
+
+- Run by this session on the two test machines with the code of `4.4-1` (`a4de240`, whose driver, records and tests are equal) and ULDAQ `d359f98`, both built outside the installed tree, 2026-12-28T21:29Z to 21:47Z (13:29 to 13:47 PST): 52 of 52 cases passed in the first attempt and the exit loop passed 150 of 150 runs on both. As a control, the two new cases failed with ULDAQ `1.2.2-2`. The bounds cases with the test fix `cc07591` failed in 0 of 60 runs, against 14 of 60 at `2a4d74f`.
+- Reported by `LAB-measComp` and `LAB-tcmd`, not checked here: on the real TC-32 on 2026-12-29 the driver wrote the type 288 times and the unit refused none; a plain ULDAQ client was refused 59 of 210 times, each time with the new error, and each of these writes was taken at the second attempt after 50 ms. The repeat inside the driver has therefore been seen on the simulated unit only. The run of 24 h with `2a4d74f` passed.
+
+##### Scope
+
+Following `docs/procedures/module-bump-procedure.md`:
+
+- `configure/RELEASE`: `SRC_TAG_MEASCOMP` is `tags/4.4-1`, `SRC_VER_MEASCOMP` is `4.4.1`, the form that every other tag pin has, and `VENDOR_ULDAQ_TAG` is `1.2.2-3`. The module installs as `measComp-4.4.1`.
+- `docs/src/reference/module-pins.md`: the row of measComp. `docs/src/reference/configuration-variables.md`: the default and the description of `VENDOR_ULDAQ_TAG`.
+- `examples/iocsh/tests/verify_elf_inspection.bash`: the lines 137, 145 and 151, which name the installed version.
+- `tools/module-check/guest-meascomp-reconnect.bash`: the script accepts only a pin that is an abbreviated commit and stops at `tags/4.4-1`; it also accepts a tag, checks that the checkout is the commit of that tag, and prints the commit. The table gets the cases `temperature-type-refused` and `temperature-type-retry`, each with the limit 120s and the temperature template.
+- `docs/maintainer/reference/tools-and-scripts.md`: 52 cases and the two forms of the pin in the row of that script.
+- `ChangeLog.md`: one entry under `### Unreleased` for both pins. It says that the two belong together: with the older library the driver cannot see a refused write.
+
+The carry patch `patch/measComp-CONFIG_MEASCOMP.p0.patch` stays when T1 and T2 show that it applies and reverts.
+
+Out of scope: a change of the fork or of `uldaq-env`; the merge of the measComp entries of `ChangeLog.md`, which belongs to the release; the lab tree; and a further run on the real TC-32.
+
+##### Completion Criteria
+
+- The three variables name the new pins, and the carry patch of measComp applies and reverts.
+- On both test machines the installed library has the vendor record of `1.2.2-3`, and the module cycle, the reconnection check with its 52 cases and the whole loader suite pass.
+- No tracked file outside `docs/archive`, `ChangeLog.md` and the register names `2a4d74f` or `1.2.2-2` as a pin; the book builds, and the six OS workflows pass on the pushed commit.
+
+##### Dependencies And Decisions
+
+D82 opens the item. M46 supplied the pin that it replaces. The two test machines of M47 and M48 serve it; they are requested until 2026-12-31T22:00Z (14:00 PST), and a later run needs an extension from `OFFICE-cloud-provision`. They hold the tree of `046824c`, which has no PCAS patch (M49), so PCAS is built again on them first.
+
+##### Implementation Plan
+
+Plan Status: accepted
+Plan Acceptance: 2026-12-29, the owner in chat, for the plan and the checks as written here
+Implementation Authorization: 2026-12-29, the owner in chat, with the decision IN for both pins; each commit and push needs its own delegation
+Superseded Plan Artifacts: none
+
+1. Run stages 1 to 4 of the bump procedure in `work/meascomp-bump-20261229/` (T1). When a tag no longer names the commit of the Summary, or the range changes code that the Summary does not name, stop and report to the owner.
+2. Edit the files of the Scope. Run `git diff --check`, ShellCheck on the two scripts and `mdbook build docs`. Run one second-person pass on the changed text when the owner calls it. Commit and push under the separate delegations of the owner; the pushed commit is the candidate.
+3. Set `GUEST_HOSTS_FILE` to `work/m47-guest/hosts.env`, the hosts file of the two test machines of M47 and M48, for every call of `cycle.bash` and `guest-run.bash` in T2 to T5; the default `work/guest-hosts.env` names the two older machines, which are shut down. When the file is missing, ask `OFFICE-cloud-provision` for the addresses of the two machines and write it in the form that the header of `guest-run.bash` gives. Give each call a log directory under `work/meascomp-bump-20261229/`, because `guest-run.bash` does not overwrite a log and the default directory of the cycle holds the logs of an earlier one. On both test machines, build PCAS with its patch through `guest-update.bash pcas PCAS <candidate>`, then run the module cycle of measComp (T2). The cycle builds the new driver against the old library; the next step replaces the library and builds the module again. The other order would build the old source under the new version name.
+4. Install ULDAQ `1.2.2-3` through `guest-vendor-update.bash`, which also builds measComp again (T3). Then run the reconnection check (T4) and the whole loader suite (T5). When a check fails because of measComp or ULDAQ, the owner decides IN or HOLD again; on HOLD a new commit puts both old pins back.
+5. Search for the old pins (T6) and read the workflows (T7).
+6. Record the results here and copy the logs. Tell `LAB-EPICS-env`, `LAB-measComp` and `LAB-tcmd` the commit; the installation in the lab tree and a run on the real unit belong to their owners.
+
+##### Test Plan
+
+Each check runs once on each machine that it names. A check that fails is not run again before its cause is known.
+
+| Label | Check | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | Survey | stages 1 to 4 of the bump procedure: the commits of both tags; the ranges `2a4d74f..4.4-1` and `1.2.2-2..1.2.2-3`; `patch --dry-run -p0 --fuzz=0` of the carry patch at `4.4-1`; the modules that depend on measComp; the case list of `tests/test_reconnect.pl` compared with the table of the script | local checkout and clones of the two repositories | the tags name `22fc011` and `d359f98`, the code change is the one of the Summary, no header or build file of measComp changes, the patch applies, no module depends on measComp, and the table before the edit lacks exactly the two cases of the Scope |
+| T2 | Module cycle | `tools/module-check/cycle.bash measComp MEASCOMP <candidate> '' work/meascomp-bump-20261229/cycle` with the hosts file of step 3, after the build of PCAS | Debian 13 and Rocky Linux 8.10 test machines | every row passes, `FAIL lines: 0` on both, and the run ends with `CYCLE-DONE measComp <candidate>` |
+| T3 | Vendor library | `guest-vendor-update.bash uldaq-env <conf_target>` through `guest-run.bash`, `conf` on Debian and `conf.rocky8` on Rocky Linux | the same machines | `BUILD-END rc=0`; the vendor record has `tag=1.2.2-3`, a source that begins with `d359f98` and `patch=1.2.2-net-timeout.p0.patch` |
+| T4 | Reconnection check | `guest-meascomp-reconnect.bash` through `guest-run.bash`, on the tree of T3 | the same machines, simulated units | the output names the pin `tags/4.4-1` and the commit `22fc011`, `cases: 0 of 52 failed`, the exit loop passes 150 of 150 runs, and the last line is `RECONNECT-END rc=0`. The check compiles the driver of the fork into its own IOC and links it to the installed ULDAQ. The two new cases pass only with the new library, so they show that the installed ULDAQ is the new one; they do not run the installed `libmeasComp.so` |
+| T5 | Loader suite | `guest-suite.bash` with every script through `guest-run.bash`, on the tree of T3 | the same machines, at least 10 GB free | `run_all rc=0` and `FAIL lines: 0`, with the counts of the Expected results table of `examples/iocsh/tests/README.md` |
+| T6 | Documents | `git grep -n -e 2a4d74f -e '1\.2\.2-2' -- . ':!docs/archive' ':!docs/milestone-441e2e0.md'` and `mdbook build docs` | local checkout | only entries of `ChangeLog.md` are found, and the book builds without a warning |
+| T7 | Workflows | the runs of the pushed candidate | GitHub Actions | the six OS workflows, Linter Run and Deploy Docs pass. No push starts the macOS workflow (D83), and it builds neither measComp nor ULDAQ, so it is not part of this check |
+
+##### Verification Results
+
+| Label | Date | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | 2026-12-29T09:52Z to 09:54Z (01:52 to 01:54 PST) | local checkout and clones of the two repositories | Pass | `4.4-1` names `22fc011`, the head of `site`, and `1.2.2-3` names `d359f98`; the two commits after it on `master` of `uldaq-env` change its milestone document only. `2a4d74f..4.4-1` has 14 commits and changes the eight files of the Summary, no header, template or build file, and its driver, configuration and tests equal `a4de240`. `1.2.2-2..1.2.2-3` has one commit; its patch adds the check of the frame status to the two type writes in `AiETc32.cpp` and changes only comments in `uldaq.h`. The carry patch applies in a dry run with `--fuzz=0`. No `_DEPS` line names `build.measComp`, and no Makefile or DBD of another module source names measComp. The fork has 52 cases and the table 50; the difference is the two cases of the Scope. |
+| T2 | - | - | Pending | - |
+| T3 | - | - | Pending | - |
+| T4 | - | - | Pending | - |
+| T5 | - | - | Pending | - |
+| T6 | - | - | Pending | - |
+| T7 | - | - | Pending | - |
+
+##### Closure Evidence
+
+None.
 
 ## Backlog
 

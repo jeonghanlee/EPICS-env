@@ -134,17 +134,17 @@ SRC_TAG_MCA:=687d563
 SRC_VER_MCA:=687d563
 
 ## https://github.com/jeonghanlee/measComp
-## 2026-12-26
+## 2026-12-29
 ifneq ($(UNAME_S),Darwin)
 SRC_BASE_MEASCOMP=$(SRC_URL_JEONGHANLEE)
 SRC_NAME_MEASCOMP:=measComp
-SRC_TAG_MEASCOMP:=2a4d74f
-SRC_VER_MEASCOMP:=2a4d74f
+SRC_TAG_MEASCOMP:=tags/4.4-1
+SRC_VER_MEASCOMP:=4.4.1
 endif
 VENDOR_ULDAQ_PATH=/usr/local
 #VENDOR_ULDAQ_PATH=$(INSTALL_LOCATION_EPICS)/vendor
 ## Tag of https://github.com/jeonghanlee/uldaq-env that builds the uldaq library
-VENDOR_ULDAQ_TAG:=1.2.2-2
+VENDOR_ULDAQ_TAG:=1.2.2-3
 
 ## https://github.com/paulscherrerinstitute/StreamDevice
 ## 2024-06-06
