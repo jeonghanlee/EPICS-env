@@ -156,7 +156,7 @@ if [[ -f ${log_dir}/verify_minimal_example.log ]]; then
     printf 'records listed: %s\n' "$(grep -a -o 'records listed: [0-9]*' "${log_dir}/verify_minimal_example.log" | sed 's/.*: //')"
 fi
 if [[ -f ${log_dir}/verify_readme_update_command.log ]]; then
-    printf 'readme update count: %s\n' "$(grep -a -B1 'ioc tc exit status' "${log_dir}/verify_readme_update_command.log" | head -n 1)"
+    printf 'readme update count: %s\n' "$(grep -a -m 1 -x -E '[0-9]+' "${log_dir}/verify_readme_update_command.log")"
 fi
 if [[ -f ${log_dir}/observe_truncated_library.log ]]; then
     grep -a '^cut at' "${log_dir}/observe_truncated_library.log"
