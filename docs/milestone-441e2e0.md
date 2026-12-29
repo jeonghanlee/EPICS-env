@@ -7,9 +7,9 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/EPICS-env; the open issues are in the GitHub milestone Backlog
 
-Next session entry point: no item is In progress or Not started. Next action: the owner decides whether the release waits for one more move of measComp and ULDAQ (the first point below), and then starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the pins of M50 and the PCAS site patch of M49 (M50, T5); the release surveys every pin again in its steps 3 and 4.
+Next session entry point: M51 is In progress. Next action: continue the Implementation Plan of M51 at its first check without a result; `HOME-EPICS-env` does the steps 1 to 4, `OFFICE-EPICS-env` the steps 5 to 7. After M51 the owner decides whether the release waits for one more move of measComp and ULDAQ (the first point below), and then starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the pins of M50 and the PCAS site patch of M49 (M50, T5); the release surveys every pin again in its steps 3 and 4.
 
-- For the owner to decide before the release: whether it waits for the changes that follow the pins of M50. Read on 2026-12-29, both concern the E-TC only and have no tag yet: `62287f3` on `site` of the measComp fork reads the two cold-junction temperatures of an E-TC into the new records `UnitColdJunction0` and `UnitColdJunction1` and adds the case `etc-cold-junction` to the reconnection test, and `df3beb4` on `master` of `uldaq-env` corrects the selection of the factory calibration table. `LAB-tcmd` reported on that day that both repositories will change again and that its site database already has two E-TC cold-junction records, which `4.4-1` does not serve. When both have a new tag, a new item moves the two pins together. The case `etc-calibration` of the fork must change before that: at `3df6825` it still requires the byte that the uncorrected library writes, so it is expected to fail with `df3beb4` (read in `tests/test_reconnect.pl`, not run).
+- For the owner to decide before the release: whether it waits for the changes that follow the pins of M50. Read on 2026-12-29, they concern the E-TC only and have no tag yet: `62287f3` on `site` of the measComp fork reads the two cold-junction temperatures of an E-TC into the new records `UnitColdJunction0` and `UnitColdJunction1` and adds the case `etc-cold-junction` to the reconnection test, `df3beb4` on `master` of `uldaq-env` corrects the selection of the factory calibration table, and `7464cc8` on `site` changes the case `etc-calibration` to require the corrected result. `LAB-tcmd` reported on that day that both repositories will change again and that its site database already has two E-TC cold-junction records, which `4.4-1` does not serve. When both have a new tag, a new item moves the two pins together; moved alone, either pin fails `etc-calibration`, as `LAB-measComp` reported on that day. The reconnection test then has 53 cases.
 - The two results on the real TC32 that the release might have waited for are reported. The cause of the lost thermocouple type writes is known (the unit refuses a write that follows another one too closely), and M50 brought the fix. The run of 24 h of `LAB-tcmd` with `2a4d74f` passed. For the owner to decide: whether a run of 24 h is repeated with the driver of M50.
 - Not needed for the release: snmp3 0.2.1. The `master` of snmp3 accepts EPICS Base 7.0.10 and later since `e865a82` (2026-12-26), and no release holds it yet. What to change then is in the Closure Evidence of M45.
 - For the owner to decide, stopping no row: the removal of the old files under `work/` and `~/sandbox`; the removal of the two older test machines, which are shut down since 2026-12-26 (M46, Closure Evidence); and whether the two test machines of M47, M48 and M50 serve the release. These two run, hold the whole tree of `b9af662`, and are requested until 2026-12-31T22:00Z (14:00 PST) (M50, Closure Evidence). When they are not kept, a later check asks `OFFICE-cloud-provision` for new machines.
@@ -75,6 +75,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M48 | Move linStat to df0f547 and retire its five carry patches | Milestone | Complete | No | M47, D80 | `SRC_TAG_LINSTAT` and `SRC_VER_LINSTAT` name `df0f547`, one site patch is left, `make patch` runs twice with status 0, and the module cycle, the record check and the whole loader suite pass on both test machines and the workflows pass; [detail](#m48---move-linstat-to-df0f547-and-retire-its-five-carry-patches) |
 | M49 | Add a PCAS site patch so that access rules can check the client IP | Milestone | Complete | No | D81 | `patch/pcas-check-client-ip.p0.patch` with its three targets applies and reverts, the tree with EPICS Base 7.0.11 and PCAS builds on Debian 13, and the change is committed and pushed, with the workflows passing on a pushed commit that holds the patch and named in `patch/README.md`; [detail](#m49---add-a-pcas-site-patch-so-that-access-rules-can-check-the-client-ip) |
 | M50 | Move measComp to 4.4-1 and ULDAQ to 1.2.2-3 | Milestone | Complete | No | M46, D82 | `SRC_TAG_MEASCOMP` is `tags/4.4-1` and `VENDOR_ULDAQ_TAG` is `1.2.2-3`, the installed library has the vendor record of that tag, and the module cycle, the reconnection check with 52 cases and the whole loader suite pass on both test machines and the six OS workflows pass; [detail](#m50---move-meascomp-to-44-1-and-uldaq-to-122-3) |
+| M51 | Move PCAS to v4.13.4 and write its site patch again | Milestone | In progress | No | M49, D84 | `SRC_TAG_PCAS` is `tags/v4.13.4`, the site patch applies to it and keeps its effect through a gateway, the upstream tests pass with it, and the module cycle and the whole loader suite pass on both test machines and the six OS workflows and the macOS workflow pass; [detail](#m51---move-pcas-to-v4134-and-write-its-site-patch-again) |
 | G1 | open62541-env changes committed | External gate | Complete | No | | The changes that `opcua-server-sim` needs in `open62541-env` (`CMAKE_EXTRA_OPTIONS` support and `patch/1.5.10.p0.patch`) are committed in that repository; [detail](#g1---open62541-env-changes-committed) |
 | G2 | uldaq-env and open62541-env pin tags | External gate | Complete | No | | Each of the two repositories has a tag that names the source of the vendor library version that EPICS-env pins, with the commit recorded by its owner; [detail](#g2---uldaq-env-and-open62541-env-pin-tags) |
 | G3 | recceiver test image available | External gate | Complete | No | | The image `jeonghanlee/debian13-epics-recceiver-test:1.5.0.1` holds the recsync server at `9834b94` with its packages pinned by version and is published on Docker Hub at the digest recorded in the detail; [detail](#g3---recceiver-test-image-available) |
@@ -83,7 +84,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | G6 | Second TC32 session and its permission | External gate | Complete | No | | The owner of the TC32 has given the permission and the time for a second session in the week of 2026-12-07 or later, with the list of items agreed; [detail](#g6---second-tc32-session-and-its-permission) |
 | G7 | measComp fork merges the fix of PollTimeMS | External gate | Complete | No | | The branch `site` of `jeonghanlee/measComp` holds the fix of issue 19 of the fork, and the fork has reported the commit; [detail](#g7---meascomp-fork-merges-the-fix-of-polltimems) |
 
-Tally: 57 items, 56 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48, M49, M50 and the gates G1, G2, G3, G4, G5, G6 and G7) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is Complete since 2026-12-29. M50, added on 2026-12-29 (D82), is Complete since that day. No item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
+Tally: 58 items, 56 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48, M49, M50 and the gates G1, G2, G3, G4, G5, G6 and G7), 1 In progress (M51) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is Complete since 2026-12-29. M50, added on 2026-12-29 (D82), is Complete since that day. M51, added on 2026-12-29 (D84), is In progress; no other item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
 
 ### Decisions
 
@@ -172,6 +173,7 @@ Tally: 57 items, 56 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12,
 | D81 | PCAS gets a site patch that makes it follow `asCheckClientIP` of libCom, as the IOC server does: with the switch set, the access rules see the peer address of the connection and not the host name that the client claims. The request comes from the session of `epics-gateway-env`, for a pair of CA gateways that lets every host read and only named IOC addresses write. The version and the date of a distribution that holds the patch are not decided. | 2026-12-28 |
 | D82 | measComp and ULDAQ move together before the release, to the tags `4.4-1` of `jeonghanlee/measComp` and `1.2.2-3` of `jeonghanlee/uldaq-env`. The new library reports a thermocouple type write that a TC-32 refuses, and the new driver sends it again; each alone leaves the lost write in place. The pin of measComp is a tag from now on and not a commit. | 2026-12-29 |
 | D83 | The macOS workflow `macOS installed IOC` runs on a schedule (Tuesday and Friday at 09:00 UTC on `master`) and by hand, and no push or pull request starts it (`a1a7264`), because GitHub often gave its job no hosted runner. A change that touches only macOS files therefore starts no build, which is intended. A release confirms macOS at the tested source by a manual run on the release branch or by the installation and `scripts/install-macos.bash verify` on a local Mac (`docs/procedures/release-procedure.md`, step 7h). D70 and the checks of closed items that describe a run of this workflow at a push stay as they were written. | 2026-12-29 |
+| D84 | PCAS moves from `e075fd4` to the release `v4.13.4` before the release of this environment. The release makes the server robust against malformed client messages, and the upstream project recommends it for production systems. The site patch of D81 stays and is written again on the new source. | 2026-12-29 |
 
 ### ID Migration
 
@@ -4443,6 +4445,101 @@ Each check runs once on each machine that it names. A check that fails is not ru
 - Landing: `b9af662` is on `origin/master` (a fetch at 2026-12-29T10:50Z, 02:50 PST).
 - The repeat of a refused write inside the driver is shown on the simulated unit only. The installation in the lab tree and a run on the real TC-32 belong to their owners and are not a check of this item.
 - Test machines: both hold the whole tree of `b9af662` with ULDAQ `1.2.2-3` and have about 30 GB free. Their request ends on 2026-12-31T22:00Z (14:00 PST).
+
+#### M51 - Move PCAS to v4.13.4 and write its site patch again
+
+Origin: 441e2e0 / M51
+Identity History: none
+GitHub Issue: none
+Status: In progress
+
+##### Summary
+
+PCAS is pinned at `e075fd4`, seven commits after `v4.13.3`. The upstream project released `v4.13.4` (`2970abf`) on 2026-12-29, 27 commits after the pin, and recommends it for production systems and a new build of every CA gateway. Read on 2026-12-29 in a clone and in the release notes:
+
+- The server checks the message sizes, element counts and names that a client sends before it uses them. A malformed message could make it access memory out of bounds or allocate very large amounts of memory. A client that sends one is disconnected.
+- The server keeps answering UDP searches after an invalid datagram, releases the subscriptions of a client that disconnects while in flow control, and sizes the buffer of a multi-dimensional array correctly.
+- The release notes state no ABI change. One public header changes, `gddI.h`, whose assignment operator is the default one for C++11 and later. The build gets the directory `src/pcas/test` with five test programs.
+- The release notes also name a change of the beacon address list. That change is already in the pin.
+
+The site patch `pcas-check-client-ip` (M49) does not apply to `v4.13.4`: in a dry run with `--fuzz=0` two of its four parts in `casStrmClient.cc` fail, at the include lines and in `hostNameAction`, where the upstream change edited lines beside them. The part in `casdef.h` applies. Upstream does not refer to `asCheckClientIP`, so the patch is still needed.
+
+`master` has one more fix after the tag, `f9bfea9`: a client that reads a value with at most one element while it is an empty array gets an arbitrary number, or stops the server when the value is a string.
+
+##### Scope
+
+Following `docs/procedures/module-bump-procedure.md`, the Bump obligation of `docs/procedures/upstream-fix-carry-procedure.md` and `docs/maintainer/procedures/add-module-site-patch.md`:
+
+- `configure/RELEASE`: `SRC_TAG_PCAS` is `tags/v4.13.4` and `SRC_VER_PCAS` is `4.13.4`. The module installs as `pcas-4.13.4`.
+- `patch/pcas-check-client-ip.p0.patch`: written again on `v4.13.4` with the same effect. Its name, its targets and the macro `CAS_HAS_CHECK_CLIENT_IP` stay. In `hostNameAction` the address of the connection is kept after the upstream check of the name, so a malformed name still disconnects the client. The part in `searchAction` stays too: without it a debug level above 6 writes the peer name over the host name that the access rules see.
+- `patch/README.md`: the heading of the PCAS section names the new pin, and its `Tested` row holds the new results.
+- `docs/src/reference/module-pins.md`: the row of pcas.
+- `ChangeLog.md`: one entry under `### Unreleased` for the move, with the advice to build a CA gateway again. The entry of the site patch names `e075fd4` and becomes part of it.
+
+Out of scope: `f9bfea9`, unless the owner decides to carry it; the option of ca-gateway that sets the switch; the build and the tests of the production gateway, which belong to the session of `epics-gateway-env`; and a report of the patch to the upstream project.
+
+##### Completion Criteria
+
+- Both variables name the release, and the patch applies and reverts through its targets with `--fuzz=0` and no offset.
+- With the switch set, only the permitted address writes through a gateway; the five upstream test programs pass with the patch.
+- The module cycle and the whole loader suite pass on both test machines.
+- No tracked file outside `docs/archive`, `docs/source-inventory-1.5.0.tsv` and the register names `e075fd4`; the book builds; the six OS workflows pass on the pushed commit, and the macOS workflow passes on a commit that holds the change.
+
+##### Dependencies And Decisions
+
+D84 opens the item. M49 supplied the patch. Two sessions share the work (the owner, 2026-12-29): `HOME-EPICS-env`, which wrote the patch and works beside the session of `epics-gateway-env`, does the steps 1 to 4 with T1 to T4; `OFFICE-EPICS-env`, which reaches the test machines, does the steps 5 to 7 with T5 to T8. Only one of them edits this register and the files of the Scope at a time: `HOME-EPICS-env` from the push of this plan until its candidate is pushed, `OFFICE-EPICS-env` after that. The two test machines of M50 serve it; they are requested until 2026-12-31T22:00Z (14:00 PST), and a later run needs an extension from `OFFICE-cloud-provision`. The macOS workflow does not start at a push (D83): it needs a manual run, which the owner delegates, or its next scheduled run on 2027-01-01T09:00Z (01:00 PST).
+
+##### Implementation Plan
+
+Plan Status: accepted
+Plan Acceptance: 2026-12-29, the owner in chat, for the plan and the checks as written here, after `HOME-EPICS-env` confirmed the text
+Implementation Authorization: 2026-12-29, the owner in chat, with the decision IN; each commit and push needs its own delegation, in the window of the session that makes it
+Superseded Plan Artifacts: none
+
+Steps 1 to 4, `HOME-EPICS-env`:
+
+1. Fast-forward to the commit of this plan. Run stages 1 to 4 of the bump procedure in `work/pcas-bump-20261229/` (T1). When a newer tag exists, stop and report to the owner.
+2. Write the patch again in a clone of `v4.13.4` and compare it with the old one line by line. Edit the files of the Scope. Run `git diff --check` and `mdbook build docs`.
+3. In a fresh clone under `work/`, with `INSTALL_LOCATION` beside it, run T2 and T3 on the local host. The trees under `~/epics` are not changed. Build ca-gateway `46a3093` against this tree and run T4 in containers. Enter the results in the `Tested` row of `patch/README.md` and the results of T1 to T4 below.
+4. Run one second-person pass on the changed text when the owner calls it. Commit and push under the separate delegations of the owner; the pushed commit is the candidate. Send its hash to `OFFICE-EPICS-env` and to the session of `epics-gateway-env`, so that the gateway is built and tested again there.
+
+Steps 5 to 7, `OFFICE-EPICS-env`:
+
+5. Fast-forward to the candidate, and check the patch and the results of T1 to T4 against this plan before the machine runs. A finding goes to `HOME-EPICS-env`. Set `GUEST_HOSTS_FILE` to `work/m47-guest/hosts.env` and run the module cycle (T5) and the whole loader suite (T6) on both test machines, with a log directory under `work/pcas-bump-20261229/`. When a check fails because of PCAS, the owner decides IN or HOLD again; on HOLD a new commit puts `e075fd4` and the old patch back.
+6. Search for the old pin (T7) and read the workflows (T8).
+7. Record the results of T5 to T8 here, enter the workflows that pass with the patch in the `Tested` row of `patch/README.md`, and copy the logs. `HOME-EPICS-env` checks these records before the item is closed. Tell `LAB-EPICS-env` and `HOME-EPICS-env` the result.
+
+##### Test Plan
+
+Each check runs once on each machine that it names. A check that fails is not run again before its cause is known.
+
+| Label | Check | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | Survey | stages 1 to 4 of the bump procedure: the newest tag and its commit; the range `e075fd4..v4.13.4` with its headers and build files; the modules that use `cas` or `gdd` | local checkout and a clone | the newest tag is `v4.13.4` at `2970abf`, the changes are those of the Summary, and no module of `configure/RELEASE` uses the libraries |
+| T2 | Patch | `make init`, `make patch`, `make patch`, `make patch.revert` in a fresh clone; `patch --dry-run --fuzz=0` of the new patch | local Debian 13 | each ends with status 0, the second run says `Already applied` for all 27 patches, no `.rej` or `.orig` file exists, the sources are clean after the revert, and the dry run reports no offset |
+| T3 | Build and upstream tests | `make build.base` and `make build.pcas` with the patch, then `make runtests` in `pcas-src` | local Debian 13 | both builds end with status 0, `libcas.so` refers to `asCheckClientIP`, the installed `casdef.h` defines the macro, and the five test programs pass |
+| T4 | Behaviour through a gateway | the method of M49 / T5: ca-gateway with `asCheckClientIP = 1` at the start of `main`, one `HAG` rule for one address, `caput` from containers, the value read from the IOC itself; once with the unpatched `v4.13.4` and once with the patch; with the patch also once with the switch at 0 | local Debian 13, containers | without the patch a client that claims the permitted address writes; with it only the permitted address writes; with the switch at 0 a rule for a host name permits the client that sends this name, as before |
+| T5 | Module cycle | `tools/module-check/cycle.bash pcas PCAS <candidate> '' work/pcas-bump-20261229/cycle` | Debian 13 and Rocky Linux 8.10 test machines | every row passes, `FAIL lines: 0` on both, and the run ends with `CYCLE-DONE pcas <candidate>` |
+| T6 | Loader suite | `guest-suite.bash` with every script through `guest-run.bash`, on the tree of T5 | the same machines, at least 10 GB free | `run_all rc=0` and `FAIL lines: 0`, with the counts of the Expected results table of `examples/iocsh/tests/README.md` |
+| T7 | Documents | `git grep -n -F e075fd4 -- . ':!docs/archive' ':!docs/milestone-441e2e0.md' ':!docs/source-inventory-1.5.0.tsv'` and `mdbook build docs` | local checkout | nothing is found, and the book builds without a warning |
+| T8 | Workflows | the runs of the pushed candidate, and one run of the macOS workflow on a commit that holds the change | GitHub Actions | the six OS workflows, Linter Run and Deploy Docs pass; the macOS workflow passes; it builds PCAS at the pin and also `v4.13.3` as a second version, and selects each (`examples/iocsh/tests/darwin/verify.pl`) |
+
+##### Verification Results
+
+| Label | Date | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | - | - | Pending | - |
+| T2 | - | - | Pending | - |
+| T3 | - | - | Pending | - |
+| T4 | - | - | Pending | - |
+| T5 | - | - | Pending | - |
+| T6 | - | - | Pending | - |
+| T7 | - | - | Pending | - |
+| T8 | - | - | Pending | - |
+
+##### Closure Evidence
+
+None.
 
 ## Backlog
 
