@@ -1,17 +1,17 @@
 diff --git src/pcas/generic/casStrmClient.cc src/pcas/generic/casStrmClient.cc
-index 1844d619f..54f67cf18 100644
+index bdabdf0c1..0e019b308 100644
 --- src/pcas/generic/casStrmClient.cc
 +++ src/pcas/generic/casStrmClient.cc
-@@ -20,6 +20,8 @@ typedef unsigned long arrayElementCount;
- #include "gddAppTable.h"    // EPICS application type table
+@@ -21,6 +21,8 @@ typedef unsigned long arrayElementCount;
  #include "gddApps.h"        // gdd predefined application type codes
  #include "errlog.h"
+ #include "epicsStdio.h"
 +#include "asLib.h"
 +#include "osiSock.h"
  #include "osiPoolStatus.h"  // is there sufficent space in pool 
  
  #define epicsExportSharedSymbols
-@@ -84,8 +86,22 @@ casStrmClient::casStrmClient (
+@@ -85,8 +87,22 @@ casStrmClient::casStrmClient (
      reqPayloadNeedsByteSwap ( true ),
      responseIsPending ( false )
  {
@@ -36,7 +36,7 @@ index 1844d619f..54f67cf18 100644
  
      this->pUserName = new ( std::nothrow ) char [1u];
      if ( ! this->pUserName ) {
-@@ -1417,9 +1433,11 @@ caStatus casStrmClient :: searchAction ( epicsGuard < casClientMutex > & guard )
+@@ -1436,9 +1452,11 @@ caStatus casStrmClient :: searchAction ( epicsGuard < casClientMutex > & guard )
      }
  
      if ( this->getCAS().getDebugLevel() > 6u ) {
@@ -50,8 +50,8 @@ index 1844d619f..54f67cf18 100644
      }
  
      //
-@@ -1499,6 +1517,11 @@ caStatus casStrmClient::hostNameAction ( epicsGuard < casClientMutex > & guard )
-                         ECA_UNAVAILINSERV, pName );
+@@ -1539,6 +1557,11 @@ caStatus casStrmClient::hostNameAction ( epicsGuard < casClientMutex > & guard )
+                         ECA_UNAVAILINSERV, "%s", pName );
      }
  
 +    // the address taken from the socket is not replaced by a claimed name

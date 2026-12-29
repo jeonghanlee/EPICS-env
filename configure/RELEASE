@@ -206,10 +206,10 @@ SRC_TAG_PYDEVSUP:=tags/2.1.0
 SRC_VER_PYDEVSUP:=2.1.0
 
 ## https://github.com/epics-modules/pcas
-## 2025-09-03
+## 2026-12-29
 SRC_NAME_PCAS:=pcas
-SRC_TAG_PCAS:=e075fd4
-SRC_VER_PCAS:=e075fd4
+SRC_TAG_PCAS:=tags/v4.13.4
+SRC_VER_PCAS:=4.13.4
 
 ## https://github.com/epics-base/pvxs
 ## 2025-10-07

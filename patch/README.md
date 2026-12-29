@@ -345,7 +345,7 @@ Linux only, because snmp3 is not built on macOS.
 | Tested | The apply and the revert each run twice, the second without a change, `make build.snmp3` with status 0, and `verify_snmp3.bash` with 9 of 9 checks, on Debian 13 with base R7.0.11, 2026-12-25. |
 | Upstream | Not fixed in 0.2.0. The patch is removed with the snmp3 release that accepts the pinned base. |
 
-## pcas e075fd4 site patches (1)
+## pcas 4.13.4 site patches (1)
 
 The patch is applied by its own rule, `patch.pcas.check-client-ip.apply`.
 
@@ -361,7 +361,7 @@ The patch is applied by its own rule, `patch.pcas.check-client-ip.apply`.
 | Reproduction | ca-gateway has no option for the switch yet. Build it against PCAS without the patch, with `#include "asLib.h"` and `asCheckClientIP = 1;` at the start of `main`, and give it an access file with a `HAG` rule that permits writes from one address. Then write with `caput` from a container whose own address is not the permitted one, started with `docker run --hostname <permitted address>`, because a CA client sends the name that `gethostname` returns. The write is accepted. |
 | Change | With the switch set, the host name of a client is the numeric address of its connection, and a claimed name does not replace it. With the switch at 0 the access rules get the same name as before. The debug output of a TCP search, at a debug level above 6, writes the peer name into a buffer of its own and no longer over the host name. `casdef.h` defines `CAS_HAS_CHECK_CLIENT_IP`, by which a server program can tell that the library obeys the switch. |
 | Result with the patch | The permitted address writes, and another address is refused, also when it claims the permitted one. |
-| Tested | 2026-12-28, Debian 13: the apply and revert through the targets, `make patch.revert`, `make patch` and a second `make patch`, and the build of PCAS with EPICS Base 7.0.11. The session of `epics-gateway-env` ran ca-gateway `46a3093`, with its uncommitted option for the switch, against a build of this patch with EPICS Base 7.0.11 on 2026-12-28: 18 checks with the switch on and off, none failed. That run preceded the change of the debug output, which no check has run. The reproduction above, run on 2026-12-28 with the final patch and ca-gateway `34efd32`, gave the stated result without the patch and with it. On `774c8b3`, which holds the patch, the Debian 12, Debian 13, Rocky 8, Rocky 10, Ubuntu 24.04, Ubuntu 26.04, Linter Run and Deploy Docs workflows passed. On `79947f2` the macOS installed IOC workflow passed on 2026-12-29. |
+| Tested | 2026-12-29, Debian 13, EPICS Base 7.0.11, PCAS `v4.13.4`: the apply and revert through `make patch` and `make patch.revert`, a second `make patch`, a dry run with `--fuzz=0` without an offset, the build of PCAS, and its five upstream test programs with 110 tests, all passed. The reproduction above with ca-gateway `46a3093` gave the stated result without the patch and with it, and with the switch at 0 a rule for a host name permitted the client that sends this name. No check has run the debug output of the TCP search. Continuous integration has not run on this version of the patch. |
 | Upstream | No upstream submission is claimed. |
 
 ## Local build patches
