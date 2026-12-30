@@ -7,11 +7,12 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/EPICS-env; the open issues are in the GitHub milestone Backlog
 
-Next session entry point: no item is In progress or Not started. Next action: the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the pins of M51 and M52 (M52, T5); the release surveys every pin again in its steps 3 and 4.
+Next session entry point: M53 is In progress. Next action: continue the Implementation Plan of M53 at its first check without a result. After M53 the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the pins of M51 and M52 (M52, T5); the release surveys every pin again in its steps 3 and 4.
 
-- The two results on the real TC32 that the release might have waited for are reported. The cause of the lost thermocouple type writes is known (the unit refuses a write that follows another one too closely), and M50 brought the fix. The run of 24 h of `LAB-tcmd` with `2a4d74f` passed. For the owner to decide: whether a run of 24 h is repeated with the driver of M50 or M52.
-- Not needed for the release: snmp3 0.2.1. The `master` of snmp3 accepts EPICS Base 7.0.10 and later since `e865a82` (2026-12-26), and no release holds it yet. What to change then is in the Closure Evidence of M45.
-- For the owner to decide, stopping no row: the removal of the old files under `work/` and `~/sandbox`; the removal of the two older test machines, which are shut down since 2026-12-26 (M46, Closure Evidence); and whether the two test machines of M47 to M52 serve the release. These two run, hold the whole tree of `64ed45e`, and are requested until 2026-12-31T22:00Z (14:00 PST) (M52, Closure Evidence). When they are not kept, a later check asks `OFFICE-cloud-provision` for new machines.
+- The two results on the real TC32 that the release might have waited for are reported. The cause of the lost thermocouple type writes is known (the unit refuses a write that follows another one too closely), and M50 brought the fix. The run of 24 h of `LAB-tcmd` with `2a4d74f` passed. A second run of 24 h, with the pins of M52 on the real TC-32 and on the E-TC, started on 2026-12-30T03:09Z (2026-12-29 19:09 PST), as `LAB-tcmd` reported, and ends about 2026-12-31T03:15Z (2026-12-30 19:15 PST). For the owner to decide: whether the release waits for its result.
+- For the release: the entry of PCAS in `ChangeLog.md` should say that a CA gateway needs a clean build. The library keeps the name `libcas.so.4.13.0`, so a plain `make build` in the same tree path can rebuild nothing. The session of `epics-gateway-env` reported this on 2026-12-30, with 65 checks of ca-gateway `ccc4f84` and no failure on Debian 13 (EPICS Base 7.0.11, `pcas-4.13.4`) and on Rocky Linux 8.10 (EPICS Base 7.0.10, PCAS `v4.13.4` with the patch).
+- For the owner to decide, stopping no row: the removal of the old files under `work/` and `~/sandbox`, and the removal of the two older test machines, which are shut down since 2026-12-26 (M46, Closure Evidence).
+- The two test machines of M47 to M52 were returned and created again under the same names on 2026-12-30: Debian 13 and Rocky Linux 8.10, each empty, with 2 vCPU, 8 GiB of memory and 80 GiB of disk. They serve M53 and then the release, and are requested until 2027-01-06T22:00Z (14:00 PST).
 - Deferred: M17, until a real cross-build with nine modules is needed (D4).
 
 The results of the completed items are in their details below.
@@ -40,7 +41,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M14 | Load pyDevSup through the IOC loader | Carry-forward | Complete | No | D4, D39, D41, D42 | Retired by D42: the loader does not support pyDevSup, since that would need a general extension or a fragment of its own, and the Python work goes on separately; [detail](#m14---load-pydevsup-through-the-ioc-loader) |
 | M15 | Patch revert on macOS | Carry-forward | Complete | No | D4, D66 | [Completion criteria](#m15---patch-revert-on-macos) |
 | M16 | Original OPC UA demo startup data | Carry-forward | Complete | No | D4, D39 | Retired by D39: the original startup files are removed and `opcua-server-sim` is the example default, so no original startup is left to verify; [detail](#m16---original-opc-ua-demo-startup-data) |
-| M17 | Libera cross-build and generated profile | Carry-forward | Deferred | No | D4 | [Completion criteria](#m17---libera-cross-build-and-generated-profile) |
+| M17 | Libera cross-build and run paths | Carry-forward | Deferred | No | D4 | [Completion criteria](#m17---libera-cross-build-and-run-paths) |
 | M18 | Insert `on error break` in `iocsh.bash` when the startup file has none | Carry-forward | Complete | No | D2, D35 | `iocsh.bash` inserts `on error break` in place of the first directive line of a startup file that has a directive and no `on error` line, as D35 states, with tests on both test machines; [detail](#m18---insert-on-error-break-in-iocshbash-when-the-startup-file-has-none) |
 | M19 | Base unit test of makeRPath.pl | Milestone | Complete | No | D2, D8, D11, M2 | `test/tools/makeRPath.plt` runs under `make runtests` of the patched Base on Perl 5.10.1, 5.26.3 and 5.40.1 and each case is shown able to fail; [detail](#m19---base-unit-test-of-makerpathpl) |
 | M20 | Record library fingerprints in the loader metadata and check them at start | Milestone | Complete | No | D18, D19, D25, D26, D27, M12 | `cfg/build-record` carries a build-id for each library (format 2, with a digest), `iocsh.bash` refuses a start whose module libraries differ from it, and the tests pass on both test machines; [detail](#m20---record-library-fingerprints-in-the-loader-metadata-and-check-them-at-start) |
@@ -76,6 +77,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M50 | Move measComp to 4.4-1 and ULDAQ to 1.2.2-3 | Milestone | Complete | No | M46, D82 | `SRC_TAG_MEASCOMP` is `tags/4.4-1` and `VENDOR_ULDAQ_TAG` is `1.2.2-3`, the installed library has the vendor record of that tag, and the module cycle, the reconnection check with 52 cases and the whole loader suite pass on both test machines and the six OS workflows pass; [detail](#m50---move-meascomp-to-44-1-and-uldaq-to-122-3) |
 | M51 | Move PCAS to v4.13.4 and write its site patch again | Milestone | Complete | No | M49, D84, D86 | `SRC_TAG_PCAS` is `tags/v4.13.4`, the site patch applies to it and keeps its effect through a gateway, the upstream tests pass with it, and the module cycle and the whole loader suite pass on both test machines and the six OS workflows and the macOS checks (D86) pass; [detail](#m51---move-pcas-to-v4134-and-write-its-site-patch-again) |
 | M52 | Move measComp to 4.4-2 and ULDAQ to 1.2.2-4 | Milestone | Complete | No | M50, D85 | `SRC_TAG_MEASCOMP` is `tags/4.4-2` and `VENDOR_ULDAQ_TAG` is `1.2.2-4`, the installed library has the vendor record of that tag, and the module cycle, the reconnection check with 53 cases and the whole loader suite pass on both test machines and the six OS workflows pass; [detail](#m52---move-meascomp-to-44-2-and-uldaq-to-122-4) |
+| M53 | Move snmp3 to 0.2.1 and retire its site patch | Milestone | In progress | No | M45, D77, D87 | `SRC_TAG_SNMP3` is `tags/0.2.1`, the site patch and its targets are gone, `make patch` runs twice with 26 patches, and the module cycle, the whole loader suite and the tests of snmp3 on Rocky Linux 8.10 pass and the six OS workflows pass; [detail](#m53---move-snmp3-to-021-and-retire-its-site-patch) |
 | G1 | open62541-env changes committed | External gate | Complete | No | | The changes that `opcua-server-sim` needs in `open62541-env` (`CMAKE_EXTRA_OPTIONS` support and `patch/1.5.10.p0.patch`) are committed in that repository; [detail](#g1---open62541-env-changes-committed) |
 | G2 | uldaq-env and open62541-env pin tags | External gate | Complete | No | | Each of the two repositories has a tag that names the source of the vendor library version that EPICS-env pins, with the commit recorded by its owner; [detail](#g2---uldaq-env-and-open62541-env-pin-tags) |
 | G3 | recceiver test image available | External gate | Complete | No | | The image `jeonghanlee/debian13-epics-recceiver-test:1.5.0.1` holds the recsync server at `9834b94` with its packages pinned by version and is published on Docker Hub at the digest recorded in the detail; [detail](#g3---recceiver-test-image-available) |
@@ -84,7 +86,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | G6 | Second TC32 session and its permission | External gate | Complete | No | | The owner of the TC32 has given the permission and the time for a second session in the week of 2026-12-07 or later, with the list of items agreed; [detail](#g6---second-tc32-session-and-its-permission) |
 | G7 | measComp fork merges the fix of PollTimeMS | External gate | Complete | No | | The branch `site` of `jeonghanlee/measComp` holds the fix of issue 19 of the fork, and the fork has reported the commit; [detail](#g7---meascomp-fork-merges-the-fix-of-polltimems) |
 
-Tally: 59 items, 58 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48, M49, M50, M51, M52 and the gates G1, G2, G3, G4, G5, G6 and G7) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is Complete since 2026-12-29. M50, added on 2026-12-29 (D82), is Complete since that day. M51 and M52, added on 2026-12-29 (D84 and D85), are Complete since 2026-12-30 (2026-12-29 PST). No item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
+Tally: 60 items, 58 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48, M49, M50, M51, M52 and the gates G1, G2, G3, G4, G5, G6 and G7), 1 In progress (M53) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is Complete since 2026-12-29. M50, added on 2026-12-29 (D82), is Complete since that day. M51 and M52, added on 2026-12-29 (D84 and D85), are Complete since 2026-12-30 (2026-12-29 PST). M53, added on 2026-12-30 (D87), is In progress; no other item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
 
 ### Decisions
 
@@ -176,6 +178,7 @@ Tally: 59 items, 58 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12,
 | D84 | PCAS moves from `e075fd4` to the release `v4.13.4` before the release of this environment. The release makes the server robust against malformed client messages, and the upstream project recommends it for production systems. The site patch of D81 stays and is written again on the new source. | 2026-12-29 |
 | D85 | measComp and ULDAQ move together once more before the release, to the tags `4.4-2` of `jeonghanlee/measComp` and `1.2.2-4` of `jeonghanlee/uldaq-env`. Both changes concern the E-TC. Neither pin moves alone, because the test `etc-calibration` of the fork then fails. | 2026-12-29 |
 | D86 | The macOS criterion of M51 is met by a run on a local Mac in place of the GitHub workflow: the installation of `docs/src/procedures/install-macos.md`, `scripts/install-macos.bash verify` and the whole loader suite on a commit that holds the change. The run by hand on 2026-12-29 got no hosted runner, and the release procedure accepts a local Mac in the same way (step 7h, D83). | 2026-12-30 |
+| D87 | snmp3 moves to its release `0.2.1` before the release of this environment, and the site patch of the Base version check goes, as D77 provides. The tag builds on EPICS Base 7.0.11 without it, and snmp3 is new in that release of this environment. | 2026-12-30 |
 
 ### ID Migration
 
@@ -1482,7 +1485,7 @@ No completed acceptance result is carried for this item. The context in Summary 
 
 Retired by D39 on 2026-11-23: the original startup files `st.cmd` and `st-milo.cmd` of the opcua example were removed by commit `b4eb90f`, and `opcua-server-sim` is the default server of the example (D36, #99 closed), so no original startup is left to verify. Waived check: the documentation of the original startup data path from the real Unified Automation server and its 69 database nodes, which is the only completion criterion. The issue #135 was closed as not planned at 2026-11-23T08:35:20Z.
 
-#### M17 - Libera cross-build and generated profile
+#### M17 - Libera cross-build and run paths
 
 Origin: 441e2e0 / M17
 Identity History: none
@@ -1495,13 +1498,13 @@ Needs the real nine-module cross-build; the Libera reference is `docs/libera-cro
 
 ##### Scope
 
-Verify the Libera cross-build and the generated profile.
+Verify the Libera cross-build and the run paths of its libraries and programs. The generated library path profile left the scope on 2026-12-30, because `574fc22` removed it from the Libera scripts.
 
 Out of scope: implementation beyond this retained item and changes to published release tags.
 
 ##### Completion Criteria
 
-- The actual nine-module cross-build and generated profile pass the checks in docs/libera-cross-build.md.
+- The actual nine-module cross-build passes the checks in docs/libera-cross-build.md, the run path checks included.
 
 These criteria describe the retained outcome; detailed acceptance methods require a plan before activation.
 
@@ -4636,6 +4639,94 @@ Each check runs once on each machine that it names. A check that fails is not ru
 - Both changes are shown here on simulated units only. The installation in the lab tree and a run on a real unit belong to their owners and are not a check of this item.
 - Not taken: `0bd4151` of the measComp fork, which has no tag. It prints one line at the start and one at the end of a failure of an analog input, in place of one line for each poll, and adds the case `analog-read-error`. The owner decided on 2026-12-30 (2026-12-29 PST) to go on with `4.4-2`.
 - Test machines: both hold the whole tree of `64ed45e` with ULDAQ `1.2.2-4`. About 13 GB are free on Debian 13 and 10 GB on Rocky Linux 8.10, so space must be freed before another run of the whole suite. Their request ends on 2026-12-31T22:00Z (14:00 PST).
+
+#### M53 - Move snmp3 to 0.2.1 and retire its site patch
+
+Origin: 441e2e0 / M53
+Identity History: none
+GitHub Issue: none
+Status: In progress
+
+##### Summary
+
+snmp3 is pinned at `0.2.0` with a site patch, because that release stops the build on every EPICS Base other than 7.0.10. The tag `0.2.1` (`fd1774d`, 60 commits after `0.2.0`) accepts 7.0.10 and every later 7.0 release. The patch is therefore not needed, and it does not apply to `0.2.1` (dry run with `--fuzz=0`, 2026-12-30). snmp3 is new in the next release of this environment, so that release then carries it without a patch.
+
+What `0.2.1` changes for a user, read in its `CHANGELOG.md`:
+
+- A GET or GETBULK whose reply cannot be parsed is sent again at once, and a unit that stopped answering is asked with its smallest requests first.
+- The records of a subscription process with each reply and no longer all after the last one. A database that relies on `PHAS` across the records of more than `maxVarbinds` objects must be checked.
+- A declared group above the frame limit, counted with the full size of a result record, is rejected with a message, where it was read in two requests before.
+
+The libraries and their SONAME stay. As its `CHANGELOG.md` states, not checked here: the test matrix passed on Debian 13 with EPICS Base 7.0.10 and 7.0.11, and on Rocky Linux 8.10 with 7.0.10; with 7.0.11 only some negative controls ran on Rocky Linux 8.10. Two laboratory units were read with it on Base 7.0.11.
+
+##### Scope
+
+Following `docs/procedures/module-bump-procedure.md`, D77 and the Closure Evidence of M45:
+
+- `configure/RELEASE`: `SRC_TAG_SNMP3` is `tags/0.2.1` and `SRC_VER_SNMP3` is `0.2.1`. The module installs as `snmp3-0.2.1`.
+- `patch/snmp3-base-version.p0.patch` is removed with `git rm`, with its three rules in `configure/RULES_PATCH` and its two names in `configure/RULES_SRC`. 26 patches are left on Linux.
+- `patch/README.md`: the section of snmp3 goes.
+- `docs/maintainer/concepts/upstream-patch-carry.md`: its row and its number in the list of the apply targets go, and the number after it moves up. `docs/src/reference/make-targets.md`: the name `snmp3.base-version` goes.
+- `docs/src/reference/module-pins.md`: the row of snmp3.
+- `docs/src/procedures/build-and-install.md`: the number of `Patching` lines goes; it was the one of release 1.5.0.
+- `ChangeLog.md`: the entry that adds snmp3 names `0.2.1` and no patch.
+
+Out of scope: a change of snmp3, SNMP devices, SNMPv3 keys, a site IOC that uses the module, and `snmp`, which stays.
+
+##### Completion Criteria
+
+- Both variables name `0.2.1`, no file of this repository outside `docs/archive` and the register names the patch or its targets, and `make patch` and `make patch.revert` end with status 0 with 26 patches.
+- On both test machines the module cycle, with `verify_snmp3.bash`, and the whole loader suite pass; on Rocky Linux 8.10 the tests of snmp3 pass with EPICS Base 7.0.11.
+- The book builds, and the six OS workflows pass on the pushed commit.
+
+##### Dependencies And Decisions
+
+D87 opens the item, and D77 names what goes with the move. The two test machines were created again on 2026-12-30 for the release and serve this item first; they are empty and are requested until 2027-01-06T22:00Z (14:00 PST).
+
+##### Implementation Plan
+
+Plan Status: accepted
+Plan Acceptance: 2026-12-30, the owner in chat, for the plan and the checks as written here
+Implementation Authorization: 2026-12-30, the owner in chat, with the decision IN; each commit and push needs its own delegation
+Superseded Plan Artifacts: none
+
+1. Run stages 1 to 4 of the bump procedure in `work/snmp3-bump-20261230/` (T1). When a newer tag exists, stop and report to the owner.
+2. Edit the files of the Scope. Run `git diff --check` and `mdbook build docs`, and run T2 in a fresh clone.
+3. In the meantime prepare both test machines: install the packages as `docs/procedures/release-procedure.md`, Test machines, states, clone this repository into `~/sandbox/EPICS-env` at the commit before the change, and write `INSTALL_LOCATION=` with the resolved path of `~/sandbox/epics` into `configure/CONFIG_SITE.local`, because the build script does not set it. Then build the whole tree with `tools/module-check/guest-baseline.bash`, with the argument `conf` on Debian 13 and `conf.rocky8` on Rocky Linux 8.10. The build is good when its last line is `BUILD-END rc=0` and `make exist LEVEL=1`, `make check.deps` and `make check.env` end with status 0. The module cycle needs this tree and the source of the earlier pin.
+4. Run one second-person pass on the changed text when the owner calls it. Commit and push under the separate delegations of the owner; the pushed commit is the candidate.
+5. Set `GUEST_HOSTS_FILE` to `work/m47-guest/hosts.env` and give every call a log directory under `work/snmp3-bump-20261230/`. Run the module cycle (T3), the tests of snmp3 on Rocky Linux 8.10 (T4) and the whole loader suite (T5). When a check fails because of snmp3, the owner decides IN or HOLD again; on HOLD a new commit puts `0.2.0` and its patch back.
+6. Search for the old names (T6) and read the workflows (T7).
+7. Record the results here and copy the logs. Tell `LAB-snmp3` the results of T3 and T4, and `LAB-EPICS-env` the commit.
+
+##### Test Plan
+
+Each check runs once on each machine that it names. A check that fails is not run again before its cause is known.
+
+| Label | Check | Method | Environment | Expected Result |
+| --- | --- | --- | --- | --- |
+| T1 | Survey | stages 1 to 4 of the bump procedure: the newest tag and its commit; the range `0.2.0..0.2.1` with its headers and build files; the version check of the module; the modules that use snmp3 | local checkout and a clone | the newest tag is `0.2.1` at `fd1774d`, its check accepts 7.0.11, and no module of `configure/RELEASE` uses snmp3 |
+| T2 | Patches | `make init`, `make patch`, `make patch`, `make patch.revert` in a fresh clone with the change | local Debian 13 | each ends with status 0, 26 patches apply, the second run says `Already applied` for all 26, no `.rej` or `.orig` file exists, and the sources are clean after the revert |
+| T3 | Module cycle | `tools/module-check/cycle.bash snmp3 SNMP3 <candidate> '' work/snmp3-bump-20261230/cycle` | Debian 13 and Rocky Linux 8.10 test machines | every row passes, with `verify_snmp3` 9 of 9 and `FAIL lines: 0` on both, and the run ends with `CYCLE-DONE snmp3 <candidate>` |
+| T4 | Tests of snmp3 | in a clone of the tag `0.2.1`, each once: the 15 programs that T6 of M45 names, against the fixture agent on the loopback address | Rocky Linux 8.10 test machine, EPICS Base 7.0.11 of the tree of T3 | every program that exists in the tag ends with status 0 and no FAIL line; a program that the tag renamed or removed is named in the result |
+| T5 | Loader suite | `guest-suite.bash` with every script through `guest-run.bash`, on the tree of T3 | both test machines, at least 10 GB free | `run_all rc=0` and `FAIL lines: 0`, with the counts of the Expected results table of `examples/iocsh/tests/README.md` |
+| T6 | Documents | `git grep -n -e 'snmp3[.-]base-version' -e 'snmp3 0\.2\.0' -e 'snmp3-0\.2\.0' -e 'tags/0\.2\.0' -- . ':!docs/archive' ':!docs/milestone-441e2e0.md'` and `mdbook build docs` | local checkout | nothing is found, and the book builds without a warning |
+| T7 | Workflows | the runs of the pushed candidate | GitHub Actions | the six OS workflows, Linter Run and Deploy Docs pass. No push starts the macOS workflow (D83), and snmp3 is not built on macOS, so it is not part of this check |
+
+##### Verification Results
+
+| Label | Date | Environment | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | 2026-12-30T18:33Z (10:33 PST) | local checkout and a clone | Pass | The newest tag is `0.2.1` at `fd1774d`. `0.2.0..0.2.1` has 60 commits. Of the build files only a comment of the top `Makefile` changes; the changed headers belong to the module and its worker, and no DBD changes. `BaseVersion.h` accepts EPICS Base 7.0.10 and later within 7.0. No `_DEPS` line names `build.snmp3`. The patch does not apply to the tag in a dry run with `--fuzz=0`. |
+| T2 | 2026-12-30T18:33Z to 18:37Z (10:33 to 10:37 PST) | local Debian 13, a fresh clone of `574fc22` with the change laid over it | Pass | `make init` takes snmp3 at `0.2.1`. The first `make patch` applies 26 patches, the second says `Already applied` for all 26 and changes no source tree, and `make patch.revert` puts every tree back; all end with status 0. No `.rej` or `.orig` file, and `git status --short --ignored` prints nothing in any source tree after the revert. |
+| T3 | - | - | Pending | - |
+| T4 | - | - | Pending | - |
+| T5 | - | - | Pending | - |
+| T6 | - | - | Pending | - |
+| T7 | - | - | Pending | - |
+
+##### Closure Evidence
+
+None.
 
 ## Backlog
 
