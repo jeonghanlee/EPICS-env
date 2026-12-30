@@ -111,8 +111,9 @@ These targets install Base and the environment scripts.
    ```
 
    The output prints one `Patching` line per patch file that applies on
-   Linux, 45 lines for the pins of this release. `mca-libnet.p0.patch` applies
-   only on macOS, and `pvxs-1.3.1.p0.patch` is inactive.
+   Linux, and the command stops at a patch that does not apply.
+   `mca-libnet.p0.patch` applies only on macOS, and `pvxs-1.3.1.p0.patch` is
+   inactive.
 
 7. Write the site configuration of base and every module:
 
