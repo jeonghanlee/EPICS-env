@@ -4358,6 +4358,18 @@ Superseded Plan Artifacts: none
 - `c43bf39` (the patch, the rules and the documents) and `774c8b3` (the first record of this item) are on `origin/master` since 2026-12-28.
 - The workflows pass with the patch (T4), and the `Tested` row of `patch/README.md` names them. T1, T2, T3 and T5 pass.
 - The session of `epics-gateway-env` reported on 2026-12-28 that 18 checks of ca-gateway `46a3093` with its uncommitted option passed against the tree of T3 before the change of the debug output. This session did not run them.
+- Evidence of two upstream report drafts on the client address check, as the session of `epics-gateway-env` reported it on 2026-12-30. This session did not run it, and neither report was posted then. The reports are (1) for `epics-modules/pcas`, that PCAS passes the host name of the client even when `asCheckClientIP` is set, and (2) for `epics-extensions/ca-gateway`, an option `-check_client_ip`. The runs were made on Debian 13 with g++ 14.2.0 and EPICS Base R7.0.11 (`9d60f8d0d`, no local patches) unless named, between 2026-12-30T07:31Z and 09:33Z (2026-12-29 23:31 to 2026-12-30 01:33 PST). Builds: P0 is PCAS `v4.13.4` (`2970abf`), P1 is `jeonghanlee/pcas` `a067a78`, one commit on P0; G0 is ca-gateway `master` `46a3093`, G1 is `jeonghanlee/ca-gateway` `ccc4f84`, one commit on G0.
+  1. P0, a test server with `asCheckClientIP` 1 and a rule for `192.0.2.60`: a client at `192.0.2.61` that sends the name `192.0.2.60` writes, and the host at `192.0.2.60` that sends another name is refused. P1 and a soft IOC give the opposite in both cases.
+  2. A client always at `127.0.0.1` sends the name `192.0.2.60` or `other-host`. With the switch at 1, P1 and the IOC refuse both names when the rule lists `192.0.2.60`, and let both names write when the rule lists `127.0.0.1`. With the switch at 0, P1, P0 and the IOC let only the name `192.0.2.60` write when the rule lists `192.0.2.60`, and refuse both names when the rule lists `127.0.0.1`. P0 gave with the switch at 1 the same four results as at 0.
+  3. `make runtests`: P0 110 tests and P1 114 tests, all passed. The new `casCheckClientIPTest` on the library of P0: 1 of 4 fails and 2 are skipped; without the skip condition 3 of 4 fail.
+  4. P1 with EPICS Base 7.0.3 builds, and `make runtests` passes with 2 tests skipped.
+  5. The commit of P1 applies to the PCAS `master` `e8ca505` and to the heads of the pull requests 24 and 27 of `epics-modules/pcas`; on `master`, `make runtests` passes with 147 tests.
+  6. At debug level 7 with a search over TCP, P0 passes to `createChannel()` the string `<IPA>`, which `ipAddrToDottedIP` of libCom writes when its buffer is too small, and P1 passes the right host.
+  7. A client that connected before the switch was set keeps the name that it sent (P1).
+  8. G1 with P1 and `-check_client_ip`: the listed address writes and a sent name does not, and the put log shows the address. G1 with P0 stops with `Bad option: -check_client_ip`, exit status 255.
+  9. G1 with P1 and a host name in the rule: a changed address counts only after the access file is read again.
+  10. The pytest suite of ca-gateway without `test_uid_gid.py`: 339 passed and 11 failed for G0 with P0 and for G1 with P1, the same 11 (`test_caputlog`, built without caPutLog).
+  - Not run: other systems and other compilers.
 
 #### M50 - Move measComp to 4.4-1 and ULDAQ to 1.2.2-3
 
