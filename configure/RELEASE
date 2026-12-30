@@ -138,13 +138,13 @@ SRC_VER_MCA:=687d563
 ifneq ($(UNAME_S),Darwin)
 SRC_BASE_MEASCOMP=$(SRC_URL_JEONGHANLEE)
 SRC_NAME_MEASCOMP:=measComp
-SRC_TAG_MEASCOMP:=tags/4.4-1
-SRC_VER_MEASCOMP:=4.4.1
+SRC_TAG_MEASCOMP:=tags/4.4-2
+SRC_VER_MEASCOMP:=4.4.2
 endif
 VENDOR_ULDAQ_PATH=/usr/local
 #VENDOR_ULDAQ_PATH=$(INSTALL_LOCATION_EPICS)/vendor
 ## Tag of https://github.com/jeonghanlee/uldaq-env that builds the uldaq library
-VENDOR_ULDAQ_TAG:=1.2.2-3
+VENDOR_ULDAQ_TAG:=1.2.2-4
 
 ## https://github.com/paulscherrerinstitute/StreamDevice
 ## 2024-06-06

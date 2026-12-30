@@ -109,6 +109,7 @@ readonly -a cases=(
     "poll-time-status|120s|temperature|"
     "temperature-type-refused|120s|temperature|"
     "temperature-type-retry|120s|temperature|"
+    "etc-cold-junction|120s|temperature|"
 )
 readonly attempts=3
 readonly exit_loop_case=endpoint-same-ip

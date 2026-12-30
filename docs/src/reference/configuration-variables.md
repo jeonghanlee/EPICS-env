@@ -89,7 +89,7 @@ directory or predict quota, mount, or concurrent filesystem failures.
 
 | Variable | Value | Set in | Meaning |
 | --- | --- | --- | --- |
-| `VENDOR_ULDAQ_TAG` | `1.2.2-3` | `RELEASE` | Tag of the wrapper repository `uldaq-env` that builds the uldaq library; this tag builds libuldaq 1.2.2 with the patch `1.2.2-net-timeout.p0.patch`, which ends a failed command of a network TC-32 or E-TC after a timeout and reports a thermocouple type write that a TC-32 refuses |
+| `VENDOR_ULDAQ_TAG` | `1.2.2-4` | `RELEASE` | Tag of the wrapper repository `uldaq-env` that builds the uldaq library; this tag builds libuldaq 1.2.2 with the patch `1.2.2-net-timeout.p0.patch`, which ends a failed command of a network TC-32 or E-TC after a timeout, reports a thermocouple type write that a TC-32 refuses, and corrects the selection of the factory calibration table of an E-TC |
 | `VENDOR_OPEN62541_TAG` | `1.3.15-2` | `RELEASE` | Tag of the wrapper repository `open62541-env` that builds the open62541 library; this tag builds libopen62541 1.3.15 |
 
 `tools/vendor-checkout.bash` reads these pins and is the only place that
