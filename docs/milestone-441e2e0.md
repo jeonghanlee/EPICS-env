@@ -7,11 +7,11 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/EPICS-env; the open issues are in the GitHub milestone Backlog
 
-Next session entry point: M51 is In progress and waits for the macOS workflow (M51, T8) and for the check of its records by `HOME-EPICS-env` (step 7), and M52 is In progress. Next action: continue the Implementation Plan of M52 at its first check without a result. After M51 and M52 the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the pins of M50 and M51 (M51, T6); the release surveys every pin again in its steps 3 and 4.
+Next session entry point: M51 is In progress and waits only for the macOS workflow (M51, T8). Next action: get a run of that workflow on a commit that holds `a73f967`, record it in M51 and in the `Tested` row of `patch/README.md`, and close M51. After M51 the owner starts the release at step 1 of `docs/procedures/release-procedure.md` and sets its number; by the rule of that step the added modules snmp3 and reccaster raise the minor number, to 1.6.0. The whole loader suite passed on both test machines with the pins of M51 and M52 (M52, T5); the release surveys every pin again in its steps 3 and 4.
 
 - The two results on the real TC32 that the release might have waited for are reported. The cause of the lost thermocouple type writes is known (the unit refuses a write that follows another one too closely), and M50 brought the fix. The run of 24 h of `LAB-tcmd` with `2a4d74f` passed. For the owner to decide: whether a run of 24 h is repeated with the driver of M50 or M52.
 - Not needed for the release: snmp3 0.2.1. The `master` of snmp3 accepts EPICS Base 7.0.10 and later since `e865a82` (2026-12-26), and no release holds it yet. What to change then is in the Closure Evidence of M45.
-- For the owner to decide, stopping no row: the removal of the old files under `work/` and `~/sandbox`; the removal of the two older test machines, which are shut down since 2026-12-26 (M46, Closure Evidence); and whether the two test machines of M47 to M52 serve the release. These two run, hold the whole tree of `df46f19`, and are requested until 2026-12-31T22:00Z (14:00 PST). When they are not kept, a later check asks `OFFICE-cloud-provision` for new machines.
+- For the owner to decide, stopping no row: the removal of the old files under `work/` and `~/sandbox`; the removal of the two older test machines, which are shut down since 2026-12-26 (M46, Closure Evidence); and whether the two test machines of M47 to M52 serve the release. These two run, hold the whole tree of `64ed45e`, and are requested until 2026-12-31T22:00Z (14:00 PST) (M52, Closure Evidence). When they are not kept, a later check asks `OFFICE-cloud-provision` for new machines.
 - Deferred: M17, until a real cross-build with nine modules is needed (D4).
 
 The results of the completed items are in their details below.
@@ -75,7 +75,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M49 | Add a PCAS site patch so that access rules can check the client IP | Milestone | Complete | No | D81 | `patch/pcas-check-client-ip.p0.patch` with its three targets applies and reverts, the tree with EPICS Base 7.0.11 and PCAS builds on Debian 13, and the change is committed and pushed, with the workflows passing on a pushed commit that holds the patch and named in `patch/README.md`; [detail](#m49---add-a-pcas-site-patch-so-that-access-rules-can-check-the-client-ip) |
 | M50 | Move measComp to 4.4-1 and ULDAQ to 1.2.2-3 | Milestone | Complete | No | M46, D82 | `SRC_TAG_MEASCOMP` is `tags/4.4-1` and `VENDOR_ULDAQ_TAG` is `1.2.2-3`, the installed library has the vendor record of that tag, and the module cycle, the reconnection check with 52 cases and the whole loader suite pass on both test machines and the six OS workflows pass; [detail](#m50---move-meascomp-to-44-1-and-uldaq-to-122-3) |
 | M51 | Move PCAS to v4.13.4 and write its site patch again | Milestone | In progress | No | M49, D84 | `SRC_TAG_PCAS` is `tags/v4.13.4`, the site patch applies to it and keeps its effect through a gateway, the upstream tests pass with it, and the module cycle and the whole loader suite pass on both test machines and the six OS workflows and the macOS workflow pass; [detail](#m51---move-pcas-to-v4134-and-write-its-site-patch-again) |
-| M52 | Move measComp to 4.4-2 and ULDAQ to 1.2.2-4 | Milestone | In progress | No | M50, D85 | `SRC_TAG_MEASCOMP` is `tags/4.4-2` and `VENDOR_ULDAQ_TAG` is `1.2.2-4`, the installed library has the vendor record of that tag, and the module cycle, the reconnection check with 53 cases and the whole loader suite pass on both test machines and the six OS workflows pass; [detail](#m52---move-meascomp-to-44-2-and-uldaq-to-122-4) |
+| M52 | Move measComp to 4.4-2 and ULDAQ to 1.2.2-4 | Milestone | Complete | No | M50, D85 | `SRC_TAG_MEASCOMP` is `tags/4.4-2` and `VENDOR_ULDAQ_TAG` is `1.2.2-4`, the installed library has the vendor record of that tag, and the module cycle, the reconnection check with 53 cases and the whole loader suite pass on both test machines and the six OS workflows pass; [detail](#m52---move-meascomp-to-44-2-and-uldaq-to-122-4) |
 | G1 | open62541-env changes committed | External gate | Complete | No | | The changes that `opcua-server-sim` needs in `open62541-env` (`CMAKE_EXTRA_OPTIONS` support and `patch/1.5.10.p0.patch`) are committed in that repository; [detail](#g1---open62541-env-changes-committed) |
 | G2 | uldaq-env and open62541-env pin tags | External gate | Complete | No | | Each of the two repositories has a tag that names the source of the vendor library version that EPICS-env pins, with the commit recorded by its owner; [detail](#g2---uldaq-env-and-open62541-env-pin-tags) |
 | G3 | recceiver test image available | External gate | Complete | No | | The image `jeonghanlee/debian13-epics-recceiver-test:1.5.0.1` holds the recsync server at `9834b94` with its packages pinned by version and is published on Docker Hub at the digest recorded in the detail; [detail](#g3---recceiver-test-image-available) |
@@ -84,7 +84,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | G6 | Second TC32 session and its permission | External gate | Complete | No | | The owner of the TC32 has given the permission and the time for a second session in the week of 2026-12-07 or later, with the list of items agreed; [detail](#g6---second-tc32-session-and-its-permission) |
 | G7 | measComp fork merges the fix of PollTimeMS | External gate | Complete | No | | The branch `site` of `jeonghanlee/measComp` holds the fix of issue 19 of the fork, and the fork has reported the commit; [detail](#g7---meascomp-fork-merges-the-fix-of-polltimems) |
 
-Tally: 59 items, 56 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48, M49, M50 and the gates G1, G2, G3, G4, G5, G6 and G7), 2 In progress (M51 and M52) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is Complete since 2026-12-29. M50, added on 2026-12-29 (D82), is Complete since that day. M51 and M52, added on 2026-12-29 (D84 and D85), are In progress; no other item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
+Tally: 59 items, 57 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48, M49, M50, M52 and the gates G1, G2, G3, G4, G5, G6 and G7), 1 In progress (M51) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is Complete since 2026-12-29. M50, added on 2026-12-29 (D82), is Complete since that day. M51 and M52 were added on 2026-12-29 (D84 and D85): M51 is In progress, and M52 is Complete since 2026-12-30 (2026-12-29 PST); no other item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
 
 ### Decisions
 
@@ -4542,14 +4542,14 @@ Each check runs once on each machine that it names. A check that fails is not ru
 
 - `a73f967` (the pin, the patch and the documents) and `df46f19` (the results of T1 to T4) are on `origin/master` (a fetch at 2026-12-29T23:04Z, 15:04 PST).
 - Open: the macOS workflow (T8). It needs a hosted runner: a rerun or a new manual run, which the owner delegates, or the scheduled run on 2027-01-01T09:00Z (01:00 PST).
-- Open: the check of the records of T5 to T8 by `HOME-EPICS-env` (step 7).
+- `HOME-EPICS-env` checked the records of T5 to T8 at `1d2f0d4` on 2026-12-30 (2026-12-29 PST) and reported no finding (step 7). It did not read the logs of T5 and T6 and did not repeat the book build of T7.
 
 #### M52 - Move measComp to 4.4-2 and ULDAQ to 1.2.2-4
 
 Origin: 441e2e0 / M52
 Identity History: none
 GitHub Issue: none
-Status: In progress
+Status: Complete
 
 ##### Summary
 
@@ -4622,16 +4622,19 @@ Each check runs once on each machine that it names. A check that fails is not ru
 | Label | Date | Environment | Result | Evidence |
 | --- | --- | --- | --- | --- |
 | T1 | 2026-12-30T00:46Z (2026-12-29 16:46 PST) | local checkout and clones of the two repositories | Pass | `4.4-2` names `d3a3e41` and `1.2.2-4` names `df3beb4`; one commit follows the first on `site` and two follow the second on `master`, and they change milestone documents only. `4.4-1..4.4-2` has six commits: the driver, three template or substitution files, the tests and the documents change, and no header or build file. `1.2.2-3..1.2.2-4` has three commits; its patch changes one line of `AiETc.cpp`. The carry patch applies in a dry run with `--fuzz=0`. No `_DEPS` line names `build.measComp`. The table lacked exactly `etc-cold-junction` before the edit, and the two lists are equal after it. |
-| T2 | - | - | Pending | - |
-| T3 | - | - | Pending | - |
-| T4 | - | - | Pending | - |
-| T5 | - | - | Pending | - |
-| T6 | - | - | Pending | - |
-| T7 | - | - | Pending | - |
+| T2 | 2026-12-30T01:57Z to 02:04Z (2026-12-29 17:57 to 18:04 PST) | Debian 13 and Rocky Linux 8.10 test machines, candidate `64ed45e` | Pass | `cycle.bash` ends with `CYCLE-DONE measComp 64ed45e` and every row passes on both machines: `modules/measComp` names `measComp-4.4.2`, 27 patches apply and revert and leave every source clean (Debian 13), the consumer scripts have `FAIL lines: 0`, 38 modules agree with the configuration, no library has an RPATH finding, and no module depends on measComp. A first start at 2026-12-30T01:16Z (2026-12-29 17:16 PST) ended before the checkout, because the name service of the network of the machines did not answer; it changed nothing on them. |
+| T3 | 2026-12-30T02:04Z to 02:07Z (2026-12-29 18:04 to 18:07 PST) | the same machines | Pass | `BUILD-END rc=0` on both. The vendor record has `tag=1.2.2-4`, `source=df3beb4d1911bed5511ec6c8e51aef5323e45628` and `patch=1.2.2-net-timeout.p0.patch`. |
+| T4 | 2026-12-30T02:07Z to 02:23Z (2026-12-29 18:07 to 18:23 PST) | the same machines, simulated units, the tree of T3 | Pass | The output names the pin `tags/4.4-2` and the commit `d3a3e41e75803b933a7988ed839c08d345712b21`. `cases: 0 of 53 failed` on both, every case in its first attempt, `etc-cold-junction` and `etc-calibration` included; the exit loop passed 150 of 150 runs, and `RECONNECT-END rc=0`. |
+| T5 | 2026-12-30T02:23Z to 02:41Z (2026-12-29 18:23 to 18:41 PST) | the same machines, the tree of T3 | Pass | `run_all rc=0` and `FAIL lines: 0` on both, with the count of the Expected results table for every script. `records listed: 322`, `none` under the suspicious lines, and `32` in the update command check. The truncated library gives 135, 0, 0 on Debian 13 and 0, 0, 0 on Rocky Linux 8.10. |
+| T6 | 2026-12-30T02:41Z (2026-12-29 18:41 PST) | local checkout at `64ed45e` | Pass | The search finds only the entry of `4.4-1` in `ChangeLog.md`, and the book builds without a warning. |
+| T7 | 2026-12-30T01:46Z (2026-12-29 17:46 PST) | GitHub Actions, `64ed45e` | Pass | Debian 12, Debian 13, Rocky 8, Rocky 10, Ubuntu 24.04, Ubuntu 26.04, Linter Run and Deploy Docs end with success. |
 
 ##### Closure Evidence
 
-None.
+- Landing: `64ed45e` (the pins) and `1d2f0d4` (the plan and T1) are on `origin/master` (a fetch at 2026-12-30T02:41Z, 2026-12-29 18:41 PST).
+- Both changes are shown here on simulated units only. The installation in the lab tree and a run on a real unit belong to their owners and are not a check of this item.
+- Not taken: `0bd4151` of the measComp fork, which has no tag. It prints one line at the start and one at the end of a failure of an analog input, in place of one line for each poll, and adds the case `analog-read-error`. The owner decided on 2026-12-30 (2026-12-29 PST) to go on with `4.4-2`.
+- Test machines: both hold the whole tree of `64ed45e` with ULDAQ `1.2.2-4`. About 13 GB are free on Debian 13 and 10 GB on Rocky Linux 8.10, so space must be freed before another run of the whole suite. Their request ends on 2026-12-31T22:00Z (14:00 PST).
 
 ## Backlog
 
