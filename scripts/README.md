@@ -14,5 +14,5 @@ The Libera cross-build scripts are documented separately in the
 [Libera cross-build reference](../docs/libera-cross-build.md):
 `build_base_libera.bash` builds EPICS base, and `build_modules_libera.bash`
 builds nine modules for the `linux-arm` target. The reference covers compiler
-and base inputs, module targets, the generated profile, and verification
+and base inputs, module targets, the run paths, and verification
 requirements outside the book.

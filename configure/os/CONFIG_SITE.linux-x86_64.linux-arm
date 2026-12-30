@@ -8,6 +8,6 @@ GNU_TARGET=arm-xilinx-linux-gnueabi
 GNU_DIR=/opt/libera/Xilinx/ise/EDK/gnu/arm/lin
 
 ARCH_DEP_CFLAGS   += -O2 -pipe -g -feliminate-unused-debug-types
-ARCH_DEP_CXXFLAGS += -O2 -pipe -g -feliminate-unused-debug-types
+ARCH_DEP_CXXFLAGS += -O2 -pipe -g -feliminate-unused-debug-types -std=c++11
 ARCH_DEP_LDFLAGS  += 
 

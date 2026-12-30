@@ -3,8 +3,8 @@
 init.base: clone.base
 
 
-## Kept as an empty target for scripts/build_base_libera.bash, which calls
-## it. The Base carry and site patches apply through patch.base.pr.apply.
+## An empty target. The Base carry and site patches apply through
+## patch.base.pr.apply.
 patch.base:
 	$(QUIET) :
 

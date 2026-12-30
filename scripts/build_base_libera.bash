@@ -74,7 +74,7 @@ make conf.base      || exit
 make conf.base.show || exit
 yes_or_no_to_go;
 
-make patch.base     || exit
+make patch.base.pr.apply || exit
 make build.base     || exit
 make install.base   || exit
 

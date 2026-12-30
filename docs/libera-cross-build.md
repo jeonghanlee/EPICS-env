@@ -8,13 +8,13 @@ requirements outside the EPICS-env book.
 
 This document covers [build_base_libera.bash](../scripts/build_base_libera.bash),
 [build_modules_libera.bash](../scripts/build_modules_libera.bash), the
-`conf.modules.libera` target, and the generated library profile.
+`conf.modules.libera` target, and the run paths of the products.
 
 **Out of scope:** native installation procedures, changes to the compiler or
 sysroot, and execution of ARM products on a Libera board.
 
 Verification status and the deferral decision belong to the
-[canonical work record](milestone-441e2e0.md#m17---libera-cross-build-and-generated-profile).
+[canonical work record](milestone-441e2e0.md#m17---libera-cross-build-and-run-paths).
 The [archived Libera configuration](archive/Libera_EPICS_configuration.md)
 is a historical document, not a verified procedure for the current pins.
 
@@ -32,6 +32,7 @@ the compiler and library settings:
 | `GNU_DIR` | `/opt/libera/Xilinx/ise/EDK/gnu/arm/lin` |
 | `STATIC_BUILD` | `NO` |
 | `SHARED_LIBRARIES` | `YES` |
+| C++ standard | `-std=c++11`, in `ARCH_DEP_CXXFLAGS`; GCC 4.7.2 defaults to C++98 |
 
 The actual compiler and its target sysroot must be available before either
 build. The module script requires an installed base with both host and ARM
@@ -54,8 +55,9 @@ checkout and destination are required for verification of these operations.
 
 The module script derives the repository root from its location under
 `scripts/` and obtains the environment destination from the real make
-configuration. After confirmation, it runs `init.modules`, `conf.modules`,
-and `conf.modules.libera`.
+configuration. After confirmation, it runs `init.modules`, applies the autosave and sscan
+commit patches with `patch.autosave.commit.apply` and
+`patch.sscan.commit.apply`, and runs `conf.modules` and `conf.modules.libera`.
 
 It builds, installs, and links the modules in this order:
 
@@ -74,27 +76,22 @@ It builds, installs, and links the modules in this order:
 Sequencer uses `build.sequencer`, `install.sequencer`, and
 `symlink.sequencer`. Its installed link name is `seq`.
 
-The script derives library locations from
-`MODS_INSTALL_LOCATIONS_SYMLINKS`. It replaces the `INSTALL_LOCATION` prefix
-with `/opt` and appends `/lib/linux-arm` for the target board.
+After the nine modules, the script runs `install.commoniocsh`, which installs
+the iocsh fragments under `modules/commonIocsh/iocsh`.
 
-The script writes `.libera_epics_modules_lib_path` beside itself before
-building the modules. After the module sequence, it installs that profile
-with mode 0444 at the environment root. The profile assigns the
-colon-separated library list to `MOD_LD_LIBRARY_PATH`.
+## Run paths and relocation
 
-## Environment profile behavior
+Base and the modules link with `LINKER_USE_RPATH=ORIGIN`, so each ARM
+library and program locates the libraries of the tree relative to itself.
+The tree needs no library path profile, and the scripts write none.
 
-[Setup](../scripts/setEpicsEnv.bash) loads the profile from the selected
-installed environment when the file exists. It prepends the profile's
-library list to `LD_LIBRARY_PATH` using complete-field comparison.
-
-Repeated setup must preserve the profile directory order and retain each
-profile directory exactly once. Unrelated fields must retain their bytes,
-order, duplicates, and empty fields.
-
-[Reset](../scripts/resetEpicsEnv.bash) removes the known base library entry.
-It retains the profile library entries and `MOD_LD_LIBRARY_PATH`.
+An IOC lives outside the tree. It links with `LINKER_USE_RPATH=ORIGIN` and
+sets `LINKER_ORIGIN_ROOT` to a directory that holds both the IOC and the
+tree. Copy the IOC and the tree to the board in the same relative positions.
+The Libera vendor libraries and omniORB stay outside these run paths. The
+board finds the vendor libraries through `/opt/libera/lib` in
+`LD_LIBRARY_PATH`, and the omniORB libraries in `/usr/lib`, where the vendor
+root filesystem holds them.
 
 ## Cross-base verification requirements
 
@@ -106,7 +103,7 @@ The isolated `configure/CONFIG_SITE.local` must select the disposable
 installation root, `CROSS_COMPILER_TARGET_ARCHS=linux-arm`, and
 `CROSS_COMPILER_HOST_ARCHS=linux-x86_64`.
 
-Base preparation must use the shipped `init.base` and `patch.base` targets.
+Base preparation must use the shipped `init.base` and `patch.base.pr.apply` targets.
 It must copy the supplied cross site file unchanged into
 `epics-base-src/configure/os/CONFIG_SITE.linux-x86_64.linux-arm` and run
 `conf.base`.
@@ -116,30 +113,22 @@ expected target architecture, `GNU_TARGET`, and `GNU_DIR`. The actual
 `build.base` and `install.base` targets must produce installed host and ARM
 products whose ELF architectures are inspected before the module script runs.
 
-## Module and profile verification requirements
+## Module verification requirements
 
-The real module script must run through configuration, all nine
-build/install/symlink sequences, and profile installation. A real PTY must
-wait for its prompt before sending confirmation. Every nested make status
-and the final script status must be recorded.
+The real module script must run through configuration, the patch targets,
+all nine build/install/symlink sequences, and `install.commoniocsh`. A real
+PTY must wait for its prompt before sending confirmation. Every nested make
+status and the final script status must be recorded.
 
 Verification must check the `modules/seq` destination, inspect installed
-host and ARM ELF products, and compare the profile's nine directories with
-independently checked make locations and the `/opt` mapping.
+host and ARM ELF products, and require that every ARM run path inside the
+tree is relative to `$ORIGIN`. An IOC built against the tree must resolve
+its Base and module libraries after the IOC and the tree are copied to
+another directory with the same relative positions.
 
-The profile must come from that actual script run. Its bytes and mode must be
-recorded. A manually written profile cannot substitute for this integration
-test.
-
-The installed setup must run twice in fresh Bash children with nounset
-enabled and disabled. After each call, all nine profile directories must
-occur once in their generated order, and the base library entry must occur
-once. Unrelated library fields must retain their bytes and structure.
-
-Reset must remove the known base library entry while retaining the profile
-library entries. Documentation must agree with the actual prompts, module
-order, make targets, links, profile bytes, and installation mode.
+Documentation must agree with the actual prompts, module order, make
+targets, and links.
 
 Target queries, dry runs, native builds, and static source inspection do not
-verify the cross-build or generated-profile repetition. Host verification
+verify the cross-build. Host verification
 must not execute ARM binaries or claim target-board runtime coverage.
