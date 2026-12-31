@@ -345,6 +345,26 @@ The patch is applied by its own rule, `patch.pcas.check-client-ip.apply`.
 | Tested | 2026-12-29, Debian 13, EPICS Base 7.0.11, PCAS `v4.13.4`: the apply and revert through `make patch` and `make patch.revert`, a second `make patch`, a dry run with `--fuzz=0` without an offset, the build of PCAS, and its five upstream test programs with 110 tests, all passed. The reproduction above with ca-gateway `46a3093` gave the stated result without the patch and with it, and with the switch at 0 a rule for a host name permitted the client that sends this name. No check has run the debug output of the TCP search. On `df46f19`, which holds the patch, the Debian 12, Debian 13, Rocky 8, Rocky 10, Ubuntu 24.04, Ubuntu 26.04, Linter Run and Deploy Docs workflows passed on 2026-12-29. On `64ed45e`, on a Mac with macOS 26.7.3 on arm64, the patch applied, PCAS built with it, and the loader suite passed on 2026-12-30 (2026-12-29 PST); the behaviour of the switch was not run there, and the macOS workflow has not run on this version of the patch. |
 | Upstream | No upstream submission is claimed. |
 
+## opcua 0.12.0 site patches (1)
+
+The patch is applied by its own rule, `patch.opcua.missing-member.apply`.
+
+### opcua-missing-member
+
+`opcua-missing-member.p0.patch` changes `DataElementOpen62541Leaf.cpp`,
+`DataElementOpen62541Leaf.h`, `DataElementOpen62541Node.cpp` and
+`DataElementOpen62541Node.h` in `devOpcuaSup/open62541`.
+
+| Item | Content |
+| :-- | :-- |
+| Case | A record reads or writes a member of a structure (link option `element=`), and after a reconnection the structure type of the server does not have the member, because it was removed or renamed while the IOC ran. |
+| Effect without the patch | The module prints `element <name> not found` and keeps the position and the type that the member had. The record shows the value at that position without an alarm, and a write to it changes what lies there. |
+| Reproduction | Run the IOC of `opcua-server-sim` at `899bc67` (`ioc/st.cmd`), whose record `SIM:Udt:Int` is on the member `udtInt` of the structure `udtData`. Copy `models/s7-1500-composite`, remove `udtInt` from `udtData` in the copy of `plc.json`, and write the NodeSet of the copy with `tools/simatic-nodeset.pl --output <copy>/s7-1500-composite.NodeSet2.xml <copy>/plc.json`. Stop the server and start it on the copy with `scripts/run-model.bash --di <DI NodeSet> <copy>`, where the DI NodeSet is `deps/ua-nodeset/DI/Opc.Ua.Di.NodeSet2.xml` of the open62541 sources. `SIM:Udt:Int` then has a value without an alarm. The record scans on `I/O Intr`, so write 0 to it with a put of the value and then a put of 1 to `SIM:Udt:Int.PROC`. A record on `element=udtBool` of a second `opcuaItem` record on the same node then reads false. With `udtInt` renamed in place of removed, the write reaches the renamed member. Observed 2026-12-31 (2026-12-30 PST) on Rocky Linux 8.10 with `v0.12.0`. |
+| Change | The record of such a member gets the alarm READ of severity INVALID, also when the member lies in a nested structure. A write to it is refused and changes no member, data written before the structure changed is dropped, and a completed write of another member keeps the alarm. A record that is linked to the subscription directly still sends the structure with the values last read, as after every refused write, and ends with the alarm WRITE too. |
+| Result with the patch | A record of the removed or renamed member is INVALID, a write to it shows WRITE and changes no other member, and a completed write of another member keeps it INVALID. The other members are read and written as before. |
+| Tested | 2026-12-31 (2026-12-30 PST): `make patch` twice with 27 patches and `make patch.revert` in a fresh clone on Debian 13, and a build of the module with the patch on Debian 13 and Rocky Linux 8.10. On Rocky Linux 8.10 a script that goes through the same sequence under Valgrind, with 2 runs each for an unchanged model, a removed member, a renamed member and a removed nested structure, gave the stated result without a Valgrind error. |
+| Upstream | No upstream submission is claimed. |
+
 ## Local build patches
 
 | File | Target | Purpose | Rule |

@@ -1,0 +1,121 @@
+diff --git devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp
+index 3ecd297..c2396f7 100644
+--- devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp
++++ devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp
+@@ -112,12 +112,14 @@ memberTypeOf(const UA_DataType *type, const UA_DataTypeMember *m) {
+ void
+ DataElementOpen62541Leaf::setIncomingData (const UA_Variant &value, ProcessReason reason, const std::string *)
+ {
++    notInType = false;
+     pushIncomingData(value, reason, reason, false);
+ }
+ 
+ void
+ DataElementOpen62541Leaf::setIncomingMissing (const UA_Variant &value, ProcessReason reason)
+ {
++    notInType = !value.type;
+     pushIncomingData(value, ProcessReason::readFailure, reason, true);
+ }
+ 
+@@ -222,6 +224,9 @@ void
+ DataElementOpen62541Leaf::setIncomingEvent (ProcessReason reason)
+ {
+     lastPushedValid = false;
++    // A completed write of another member must not clear the alarm of a member that does not exist
++    if (notInType && reason == ProcessReason::writeComplete)
++        reason = ProcessReason::readFailure;
+     Guard G(pconnector->lock);
+     if (reason == ProcessReason::connectionLoss && enumChoices) {
+         enumChoices = nullptr;
+@@ -1237,6 +1242,10 @@ DataElementOpen62541Leaf::writeArray (const char *value, epicsUInt32 len,
+         errlogPrintf("%s : OPC UA data type is not an array\n", prec->name);
+         (void) recGblSetSevr(prec, WRITE_ALARM, INVALID_ALARM);
+         ret = 1;
++    } else if (!incomingData.type) {
++        errlogPrintf("%s : no OPC UA data type to write to\n", prec->name);
++        (void) recGblSetSevr(prec, WRITE_ALARM, INVALID_ALARM);
++        ret = 1;
+     } else {
+         const UA_DataType* type = incomingData.type;
+         void* data = UA_Array_new(num, type);
+diff --git devOpcuaSup/open62541/DataElementOpen62541Leaf.h devOpcuaSup/open62541/DataElementOpen62541Leaf.h
+index c114f21..66e3ff8 100644
+--- devOpcuaSup/open62541/DataElementOpen62541Leaf.h
++++ devOpcuaSup/open62541/DataElementOpen62541Leaf.h
+@@ -1202,6 +1202,7 @@ private:
+     std::shared_ptr<const void> lastPushedTypes; /**< custom types lastPushedValue refers to */
+     UA_StatusCode lastPushedStatus = UA_STATUSCODE_GOOD; /**< status of the last queued update */
+     bool lastPushedMissing = false;              /**< the member was absent in the last queued update */
++    bool notInType = false;                  /**< the structure type has no such member */
+     std::atomic<bool> lastPushedValid{false};    /**< last value/status are valid for comparison */
+ };
+ 
+diff --git devOpcuaSup/open62541/DataElementOpen62541Node.cpp devOpcuaSup/open62541/DataElementOpen62541Node.cpp
+index 8e49406..925503e 100644
+--- devOpcuaSup/open62541/DataElementOpen62541Node.cpp
++++ devOpcuaSup/open62541/DataElementOpen62541Node.cpp
+@@ -193,6 +193,8 @@ DataElementOpen62541Node::createMap (const UA_DataType *type, const std::string
+     default:
+         std::cerr << "Error: " << this << " is no structured data but a " << typeKindName(typeKindOf(type))
+                   << std::endl;
++        for (const auto &it : elements)
++            it.lock()->index = 0;
+     }
+     mapped = true;
+ }
+@@ -362,6 +364,13 @@ DataElementOpen62541Node::setIncomingData (const UA_Variant &value, ProcessReaso
+ 
+     for (const auto &it : elements) {
+         auto pelem = it.lock();
++        if (!pelem->index) {
++            // Not a member of this structure type: offset and type may belong to an earlier one
++            UA_Variant noMember;
++            UA_Variant_init(&noMember);
++            pelem->setIncomingMissing(noMember, reason);
++            continue;
++        }
+         const UA_DataType *memberType = pelem->memberType;
+         char *memberData = container + pelem->offset;
+         UA_Variant memberValue;
+@@ -391,6 +400,17 @@ DataElementOpen62541Node::setIncomingData (const UA_Variant &value, ProcessReaso
+     }
+ }
+ 
++void
++DataElementOpen62541Node::setIncomingMissing (const UA_Variant &value, ProcessReason reason)
++{
++    setIncomingData(value, ProcessReason::readFailure);
++    if (value.type)
++        return;
++    // Not a member of the parent structure type: neither are the children
++    for (const auto &it : elements)
++        it.lock()->setIncomingMissing(value, reason);
++}
++
+ void
+ DataElementOpen62541Node::setIncomingEvent (ProcessReason reason)
+ {
+@@ -421,7 +441,10 @@ DataElementOpen62541Node::updateDataInStruct (void *container, std::shared_ptr<D
+     bool updated = false;
+     { // Scope of Guard G
+         Guard G(pelem->outgoingLock);
+-        if (pelem->isDirty()) {
++        if (!pelem->index) {
++            // Not a member of this structure type: discard data written before the type changed
++            pelem->isdirty = false;
++        } else if (pelem->isDirty()) {
+             char *memberData = static_cast<char *>(container) + pelem->offset;
+             const UA_Variant &elementData = pelem->getOutgoingData();
+             const UA_DataType *memberType = pelem->memberType;
+diff --git devOpcuaSup/open62541/DataElementOpen62541Node.h devOpcuaSup/open62541/DataElementOpen62541Node.h
+index edf93af..44df0fb 100644
+--- devOpcuaSup/open62541/DataElementOpen62541Node.h
++++ devOpcuaSup/open62541/DataElementOpen62541Node.h
+@@ -44,6 +44,7 @@ public:
+     virtual void setIncomingData(const UA_Variant &value,
+                          ProcessReason reason,
+                          const std::string *timefrom = nullptr) override;
++    virtual void setIncomingMissing(const UA_Variant &value, ProcessReason reason) override;
+     virtual void setIncomingEvent(ProcessReason reason) override;
+     virtual void setState(const ConnectionStatus state) override;
+     virtual const UA_Variant &getOutgoingData() override;

@@ -258,3 +258,18 @@ patch.pcas.check-client-ip.apply:
 
 patch.pcas.check-client-ip.revert:
 	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_PCAS)" "$(TOP)/patch/pcas-check-client-ip.p0.patch"
+
+.PHONY: patch.opcua.missing-member.make patch.opcua.missing-member.apply patch.opcua.missing-member.revert
+
+## A structure member that the server no longer has: its record goes INVALID and
+## takes no write, in place of using the earlier position in the structure.
+patch.opcua.missing-member.make:
+	$(QUIET) mkdir -p $(TOP)/patch
+	$(QUIET) cd $(SRC_PATH_OPCUA) && git diff --no-prefix -- devOpcuaSup/open62541/DataElementOpen62541Leaf.cpp devOpcuaSup/open62541/DataElementOpen62541Leaf.h devOpcuaSup/open62541/DataElementOpen62541Node.cpp devOpcuaSup/open62541/DataElementOpen62541Node.h > $(TOP)/patch/opcua-missing-member.p0.patch
+
+patch.opcua.missing-member.apply:
+	$(QUIET) printf "\nPatching %s with the file : %s\n" "$(SRC_PATH_OPCUA)" "opcua-missing-member.p0.patch";
+	$(QUIET) $(APPLY_PATCH) "$(SRC_PATH_OPCUA)" "$(TOP)/patch/opcua-missing-member.p0.patch"
+
+patch.opcua.missing-member.revert:
+	$(QUIET) $(REVERT_PATCH) "$(SRC_PATH_OPCUA)" "$(TOP)/patch/opcua-missing-member.p0.patch"
