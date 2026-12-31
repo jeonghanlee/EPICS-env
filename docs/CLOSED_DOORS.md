@@ -734,6 +734,15 @@ confirmed by a run goes to the upstream project as a report, not into a site pat
 Decision Date: 2026-12-14.
 Examined at `e1db4095e548941122fec4ec12e5adcabc6a50c1`; recorded in the commit that carries this file.
 
+**Recheck 2026-12-31.** The pin moved to `v0.12.0`, which changes the reconnection code.
+The runs of M54 / T4 took the first case, a member removed and a member renamed between
+two connections: the record showed a value without an alarm, and a write to it changed a
+member of the new structure. The lines at fault are older than this pin. For this fault
+D89 does not follow the last sentence under If this returns: it adds the site patch
+`patch/opcua-missing-member.p0.patch` beside the report. The patch also covers the write
+that used the earlier position, a form of the third case. The other cases stay as decided.
+Examined at `edbc606e71b9e00cbfc686c75e40be68c3f79d79`.
+
 ## 2026-12-27
 
 ### K24 - The upstream fix carry procedure stays whole in this repository
