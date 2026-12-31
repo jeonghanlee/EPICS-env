@@ -739,7 +739,8 @@ The runs of M54 / T4 took the first case, a member removed and a member renamed 
 two connections: the record showed a value without an alarm, and a write to it changed a
 member of the new structure. The lines at fault are older than this pin. For this fault
 D89 does not follow the last sentence under If this returns: it adds the site patch
-`patch/opcua-missing-member.p0.patch` beside the report. The patch also covers the write
+`patch/opcua-missing-member.p0.patch`, and no report went to the upstream project (D90).
+The patch also covers the write
 that used the earlier position, a form of the third case. The other cases stay as decided.
 Examined at `edbc606e71b9e00cbfc686c75e40be68c3f79d79`.
 

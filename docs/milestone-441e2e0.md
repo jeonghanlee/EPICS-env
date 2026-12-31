@@ -7,7 +7,7 @@ Canonical branch or ref: master
 Git upstream: origin/master
 Remote tracker: jeonghanlee/EPICS-env; the open issues are in the GitHub milestone Backlog
 
-Next session entry point: M54 (opcua `v0.12.0`) is In progress. Its check T4 found a fault of the module, and D89 adds a site patch. The site patch is on `origin/master`; T3 to T7 of M54 pass on `edbc606`, and T1 and T2 passed before it was pushed. Next action: T8 of M54 in this file, from the scheduled run of the macOS workflow of 2027-01-01T09:00Z (2027-01-01 01:00 PST). After M54 the owner starts the release 1.6.0 at step 1 of `docs/procedures/release-procedure.md`; the added modules snmp3 and reccaster raise the minor number by the rule of that step. The release surveys every pin again in its steps 3 and 4.
+Next session entry point: no item is In progress or Not started. Next action: the owner starts the release 1.6.0 at step 1 of `docs/procedures/release-procedure.md`; the added modules snmp3 and reccaster raise the minor number by the rule of that step. The release surveys every pin again in its steps 3 and 4.
 
 - The results on the real TC32 that the release might have waited for are reported. The cause of the lost thermocouple type writes is known (the unit refuses a write that follows another one too closely), and M50 brought the fix. The run of 24 h of `LAB-tcmd` with `2a4d74f` passed. A second run of 24 h, with the pins of M52 on the real TC-32 and on the E-TC and on EPICS Base 7.0.10, ran from 2026-12-30T03:09Z (2026-12-29 19:09 PST) to 2026-12-31T03:16Z (2026-12-30 19:16 PST). `LAB-tcmd` reported no restart of an IOC, no channel alarm, no error line in a log, and unchanged settings of the units. 11 polls of the TC-32 and 211 of the E-TC, of about 1.6 million each, took over 100 ms, each at a request that the host sent again over TCP. Connection loss and power-off were not tried. No run on the real units is left to wait for.
 - For the release: the entry of PCAS in `ChangeLog.md` should say that a CA gateway needs a clean build. The library keeps the name `libcas.so.4.13.0`, so a plain `make build` in the same tree path can rebuild nothing. The session of `epics-gateway-env` reported this on 2026-12-30, with 65 checks of ca-gateway `ccc4f84` and no failure on Debian 13 (EPICS Base 7.0.11, `pcas-4.13.4`) and on Rocky Linux 8.10 (EPICS Base 7.0.10, PCAS `v4.13.4` with the patch).
@@ -78,7 +78,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | M51 | Move PCAS to v4.13.4 and write its site patch again | Milestone | Complete | No | M49, D84, D86 | `SRC_TAG_PCAS` is `tags/v4.13.4`, the site patch applies to it and keeps its effect through a gateway, the upstream tests pass with it, and the module cycle and the whole loader suite pass on both test machines and the six OS workflows and the macOS checks (D86) pass; [detail](#m51---move-pcas-to-v4134-and-write-its-site-patch-again) |
 | M52 | Move measComp to 4.4-2 and ULDAQ to 1.2.2-4 | Milestone | Complete | No | M50, D85 | `SRC_TAG_MEASCOMP` is `tags/4.4-2` and `VENDOR_ULDAQ_TAG` is `1.2.2-4`, the installed library has the vendor record of that tag, and the module cycle, the reconnection check with 53 cases and the whole loader suite pass on both test machines and the six OS workflows pass; [detail](#m52---move-meascomp-to-44-2-and-uldaq-to-122-4) |
 | M53 | Move snmp3 to 0.2.1 and retire its site patch | Milestone | Complete | No | M45, D77, D87 | `SRC_TAG_SNMP3` is `tags/0.2.1`, the site patch and its targets are gone, `make patch` runs twice with 26 patches, and the module cycle, the whole loader suite and the tests of snmp3 on Rocky Linux 8.10 pass and the six OS workflows pass; [detail](#m53---move-snmp3-to-021-and-retire-its-site-patch) |
-| M54 | Move opcua to v0.12.0 | Milestone | In progress | No | M41, D88, D89 | `SRC_TAG_OPCUA` is `tags/v0.12.0`, the site patch of D89 and both build patches of opcua apply, `make patch` runs twice with 27 patches, and the module cycle, the repeated fixture runs, the check with a changed structure and the whole loader suite pass and the six OS workflows and the macOS check pass; [detail](#m54---move-opcua-to-v0120) |
+| M54 | Move opcua to v0.12.0 | Milestone | Complete | No | M41, D88, D89 | `SRC_TAG_OPCUA` is `tags/v0.12.0`, the site patch of D89 and both build patches of opcua apply, `make patch` runs twice with 27 patches, and the module cycle, the repeated fixture runs, the check with a changed structure and the whole loader suite pass and the six OS workflows and the macOS check pass; [detail](#m54---move-opcua-to-v0120) |
 | G1 | open62541-env changes committed | External gate | Complete | No | | The changes that `opcua-server-sim` needs in `open62541-env` (`CMAKE_EXTRA_OPTIONS` support and `patch/1.5.10.p0.patch`) are committed in that repository; [detail](#g1---open62541-env-changes-committed) |
 | G2 | uldaq-env and open62541-env pin tags | External gate | Complete | No | | Each of the two repositories has a tag that names the source of the vendor library version that EPICS-env pins, with the commit recorded by its owner; [detail](#g2---uldaq-env-and-open62541-env-pin-tags) |
 | G3 | recceiver test image available | External gate | Complete | No | | The image `jeonghanlee/debian13-epics-recceiver-test:1.5.0.1` holds the recsync server at `9834b94` with its packages pinned by version and is published on Docker Hub at the digest recorded in the detail; [detail](#g3---recceiver-test-image-available) |
@@ -87,7 +87,7 @@ This document carries unfinished work after release 1.5.0. Completed results rem
 | G6 | Second TC32 session and its permission | External gate | Complete | No | | The owner of the TC32 has given the permission and the time for a second session in the week of 2026-12-07 or later, with the list of items agreed; [detail](#g6---second-tc32-session-and-its-permission) |
 | G7 | measComp fork merges the fix of PollTimeMS | External gate | Complete | No | | The branch `site` of `jeonghanlee/measComp` holds the fix of issue 19 of the fork, and the fork has reported the commit; [detail](#g7---meascomp-fork-merges-the-fix-of-polltimems) |
 
-Tally: 61 items, 59 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48, M49, M50, M51, M52, M53 and the gates G1, G2, G3, G4, G5, G6 and G7), 1 In progress (M54) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is Complete since 2026-12-29. M50, added on 2026-12-29 (D82), is Complete since that day. M51 and M52, added on 2026-12-29 (D84 and D85), are Complete since 2026-12-30 (2026-12-29 PST). M53, added on 2026-12-30 (D87), is Complete since that day. M54 was added on that day (D88). M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
+Tally: 61 items, 60 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M35, M36, M37, M38, M39, M40, M41, M42, M43, M44, M45, M46, M47, M48, M49, M50, M51, M52, M53, M54 and the gates G1, G2, G3, G4, G5, G6 and G7) and 1 Deferred (M17). M36 returned to Not started on 2026-12-21 (D71) and is Complete since 2026-12-22. M49, added on 2026-12-28 (D81), is Complete since 2026-12-29. M50, added on 2026-12-29 (D82), is Complete since that day. M51 and M52, added on 2026-12-29 (D84 and D85), are Complete since 2026-12-30 (2026-12-29 PST). M53, added on 2026-12-30 (D87), is Complete since that day. M54, added on that day (D88), is Complete since 2026-12-31. No item is In progress or Not started. M7 and M8 returned to Not started on 2026-12-16 (D68): M7 and M8 are Complete since 2026-12-19, and M42 (move sequencer to R2-2-10), added on 2026-12-15, is Complete since 2026-12-22. M43, M44 and M45 were added on 2026-12-17 (D69): M43, In progress since 2026-12-21, is Complete since 2026-12-22 (2026-12-21 PST), M44 returned to Not started on 2026-12-23 (D76) and is Complete since 2026-12-24 (2026-12-23 PST), and M45 returned to Not started on 2026-12-25 (2026-12-24 PST) (D77) and is Complete since 2026-12-25. M46 and G7 were added on that day (D78), and both are Complete since 2026-12-26. G6, the permission and the time for the second TC32 session, is complete; M35, In progress since 2026-12-14, is Complete since 2026-12-25 (2026-12-24 PST): its session ran on the measComp pin of M44 (D76). The Backlog holds no item.
 
 ### Decisions
 
@@ -181,7 +181,8 @@ Tally: 61 items, 59 Complete (M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12,
 | D86 | The macOS criterion of M51 is met by a run on a local Mac in place of the GitHub workflow: the installation of `docs/src/procedures/install-macos.md`, `scripts/install-macos.bash verify` and the whole loader suite on a commit that holds the change. The run by hand on 2026-12-29 got no hosted runner, and the release procedure accepts a local Mac in the same way (step 7h, D83). | 2026-12-30 |
 | D87 | snmp3 moves to its release `0.2.1` before the release of this environment, and the site patch of the Base version check goes, as D77 provides. The tag builds on EPICS Base 7.0.11 without it, and snmp3 is new in that release of this environment. | 2026-12-30 |
 | D88 | opcua moves from the commit `1fe8fb6` to its release `v0.12.0` before the release of this environment, and is part of release 1.6.0. | 2026-12-30 |
-| D89 | opcua stays at `v0.12.0` and gets a site patch for structure members that the server no longer has. The run M54 / T4 showed that a record of such a member keeps reading its earlier position and shows the value found there without an alarm. The rule of K23, that a fault confirmed by a run goes to the upstream project and not into a site patch, does not apply to this fault: it is reported and patched. The patch goes when a release of opcua holds the fix. | 2026-12-31 |
+| D89 | opcua stays at `v0.12.0` and gets a site patch for structure members that the server no longer has. The run M54 / T4 showed that a record of such a member keeps reading its earlier position and shows the value found there without an alarm. The rule of K23, that a fault confirmed by a run goes to the upstream project and not into a site patch, does not apply to this fault: it is reported and patched. The patch goes when a release of opcua holds the fix. Partly replaced by D90. | 2026-12-31 |
+| D90 | M54 closes without the report of the missing structure member fault to the upstream project, which leaves the scope of that item. No report was written or sent, and no work item tracks it. The site patch of D89 stays until a release of opcua holds the fix. | 2026-12-31 |
 
 ### ID Migration
 
@@ -4750,7 +4751,7 @@ Each check runs once on each machine that it names. A check that fails is not ru
 Origin: 441e2e0 / M54
 Identity History: none
 GitHub Issue: none
-Status: In progress
+Status: Complete
 
 ##### Summary
 
@@ -4786,7 +4787,7 @@ Following `docs/procedures/module-bump-procedure.md`:
   - a completed write of another member does not clear its alarm.
 - With this patch 27 patches apply on Linux. `patch/README.md` gets a section for it, `docs/maintainer/concepts/upstream-patch-carry.md` a row and a place in the list of the apply targets, `docs/src/reference/make-targets.md` its name, and the opcua entry of `ChangeLog.md` a sentence.
 - `docs/CLOSED_DOORS.md`, K23: the result of T4, and that D89 decides otherwise for this fault.
-- A report of the fault for the upstream project, prepared as a draft; the owner posts it.
+- A report of the fault for the upstream project, prepared as a draft; the owner posts it. D90 takes this out of the item.
 
 Out of scope: any other change of opcua, a test of `opcuaMethod` and of the `bn` option, the Unified Automation SDK, a move of open62541, the simulator pin of the fixture, and the cases of K23 other than a removed and a renamed member.
 
@@ -4799,7 +4800,7 @@ Out of scope: any other change of opcua, a test of `opcuaMethod` and of the `bn`
 
 ##### Dependencies And Decisions
 
-D88 opens the item, and D89 adds the site patch. M41 set the present pin. K23 asks for a recheck when the pin moves past a change of the reconnection code; `v0.12.0` changes that code (`SessionOpen62541.cpp`), so T4 runs the two cases that K23 names as the cheapest check. The two test machines hold the whole tree of `edbc606` and are requested until 2027-01-06T22:00Z (14:00 PST).
+D88 opens the item, D89 adds the site patch, and D90 closes it without the upstream report. M41 set the present pin. K23 asks for a recheck when the pin moves past a change of the reconnection code; `v0.12.0` changes that code (`SessionOpen62541.cpp`), so T4 runs the two cases that K23 names as the cheapest check. The two test machines hold the whole tree of `edbc606` and are requested until 2027-01-06T22:00Z (14:00 PST).
 
 ##### Implementation Plan
 
@@ -4808,7 +4809,7 @@ Plan Acceptance: 2026-12-31, the owner in chat, for the changed plan and the che
 Implementation Authorization: 2026-12-31, the owner in chat, for steps 1 to 6; each commit and push needs its own delegation
 Superseded Plan Artifacts: the plan of commit `b03a153`, accepted on 2026-12-30, whose steps 1 to 3 are done and whose T3, T4 and T7 ran without the site patch
 
-The pin, the documents and the macOS patch are on `origin/master` since `4b896c7`. Steps 1 to 4 are done (2026-12-31). Of step 5 the macOS check is left, and of step 6 the report to the upstream project. The steps:
+The pin, the documents and the macOS patch are on `origin/master` since `4b896c7`. Steps 1 to 6 are done (2026-12-31), without the report of step 6 (D90); the owner chose a local Mac for the macOS check of step 5. The steps:
 
 1. Extend the trial files of T4 as the setup below says and run the control (T4, first part) on the Rocky Linux 8.10 test machine, which still has the library without the site patch.
 2. Add the rules and list entries of the patch. In a fresh clone under `work/opcua-bump-20261230/` with these edits laid over it, run `make init`, apply the draft `work/opcua-bump-20261230/opcua-missing-member.p0.patch`, which compiles on both test machines, to `opcua-src` with `patch --fuzz=0 -p0`, and run `make patch.opcua.missing-member.make`, as `add-module-site-patch.md` says. The file it writes holds the changes of the draft and becomes `patch/opcua-missing-member.p0.patch`. Then edit the documents of the Scope except K23, run `git diff --check` and `mdbook build docs`, and run T2 in another fresh clone.
@@ -4861,12 +4862,13 @@ Each check runs once on each machine that it names, unless the table gives a num
 | T6 | 2026-12-31T05:14Z (2026-12-30 21:14 PST) | local checkout at `edbc606` | Pass | The search finds only K23 in `docs/CLOSED_DOORS.md` for `1fe8fb6` and the two links to the archive file for `62e4918`, and the book builds without a warning. |
 | T7 without the site patch | 2026-12-31T02:15Z (2026-12-30 18:15 PST) | GitHub Actions, `b03a153` | Pass | Debian 12, Debian 13, Rocky 8, Rocky 10, Ubuntu 24.04, Ubuntu 26.04, Linter Run and Deploy Docs end with success. |
 | T7 | 2026-12-31T05:50Z (2026-12-30 21:50 PST) | GitHub Actions, `edbc606` | Pass | Debian 12, Debian 13, Rocky 8, Rocky 10, Ubuntu 24.04, Ubuntu 26.04, Linter Run and Deploy Docs end with success. |
-| T8 | - | - | Pending | - |
+| T8 | 2026-12-31T07:12Z to 07:43Z (2026-12-30 23:12 to 23:43 PST) | the Mac of the owner, macOS 26.7.3 on arm64, a fresh clone at `9aec81a` with a new install location | Pass | As the session on that Mac reported: the source preparation, the installation and `verify` end with status 0, with 144 Mach-O files and no finding. `make patch` applies 28 patches and says `Already applied` for all 28 at a second run, and the macOS patch of opcua applies with `--fuzz=0` without offset. The loader suite ends with status 0, `PASS=18 FAIL=0 SKIP=3` (`verify_snmp3`, `verify_dev_loader`, `observe_truncated_library`), and `verify_fixture_opcua` passes 31 of 31. In the tree moved to a path with a space, `verify` and `verify_elf_inspection` pass. The changed structure of T4 was not run there. |
 
 ##### Closure Evidence
 
 - Landing: `4b896c7` (the pin) and `2aab6be` (the site patch) are on `origin/master` (a fetch at 2026-12-31T05:14Z, 2026-12-30 21:14 PST).
-- Open: T8, and the report to the upstream project.
+- The checks T3 to T7 ran on `edbc606`, and T8 on `9aec81a`, which differs from it in documents only.
+- Not covered: `opcuaMethod`, the `bn` option, the behaviour of `opcua-missing-member` on macOS, and the report to the upstream project (D90).
 
 ## Backlog
 
