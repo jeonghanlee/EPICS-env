@@ -24,25 +24,11 @@
 #   version : 4.2.1
 #
 
-pushdd() { builtin pushd "$@" > /dev/null || exit; }
-popdd()  { builtin popd  > /dev/null || exit; }
-
-# Assign a literal string to a caller-named variable without printf -v.
-assign_var()
-{
-    case "$1" in
-        '' | [0-9]* | *[!A-Za-z0-9_]*)
-            printf '%s\n' "assign_var: invalid variable name: $1" >&2
-            return 1
-            ;;
-        *)
-            eval "$1=\$2"
-            ;;
-    esac
-}
+function pushdd { builtin pushd "$@" > /dev/null || exit; }
+function popdd  { builtin popd  > /dev/null || exit; }
 
 # Compare complete fields and preserve empty fields and literal path bytes.
-drop_from_path()
+function drop_from_path
 {
     local remaining="${1-}"
     local drop="${2-}"
@@ -50,9 +36,8 @@ drop_from_path()
     local more=""
     local retained=""
     local new_path=""
-    local keep=""
 
-    if [ $# -lt 2 ] || [ $# -gt 4 ]; then
+    if [[ $# -lt 2 || $# -gt 4 ]]; then
         printf '%s\n' 'drop_from_path: needs a path and removal fields' >&2
         return 1
     fi
@@ -61,26 +46,17 @@ drop_from_path()
             *:*) field="${remaining%%:*}"; remaining="${remaining#*:}"; more=x ;;
             *) field="${remaining}"; more="" ;;
         esac
-        keep=""
-        if [ -z "${drop}" ] || [ -z "${field}" ]; then
-            keep=x
-        else
-            case ":${drop}:" in
-                *":${field}:"*) ;;
-                *) keep=x ;;
-            esac
-        fi
-        if [ -n "${keep}" ]; then
-            [ -z "${retained}" ] || new_path="${new_path}:"
-            new_path="${new_path}${field}"
+        if [[ -z "${drop}" || -z "${field}" || ":${drop}:" != *":${field}:"* ]]; then
+            [[ -z "${retained}" ]] || new_path+=:
+            new_path+="${field}"
             retained=x
         fi
-        [ -n "${more}" ] || break
+        [[ -n "${more}" ]] || break
     done
-    if [ $# -ge 3 ]; then
-        assign_var "$3" "${new_path}" || return 1
-        if [ $# -eq 4 ]; then
-            assign_var "$4" "${retained}" || return 1
+    if [[ $# -ge 3 ]]; then
+        printf -v "$3" '%s' "${new_path}"
+        if [[ $# -eq 4 ]]; then
+            printf -v "$4" '%s' "${retained}"
         fi
     else
         printf '%s' "${new_path}"
@@ -88,7 +64,7 @@ drop_from_path()
 }
 
 # Prepend a directory list once, retaining every unrelated existing field.
-set_variable()
+function set_variable
 {
     local remaining="${1-}"
     local add_path="${2-}"
@@ -96,41 +72,31 @@ set_variable()
     local field=""
     local more=""
     local new_path="${2-}"
-    local append=""
 
-    if [ $# -lt 2 ] || [ $# -gt 4 ]; then
+    if [[ $# -lt 2 || $# -gt 4 ]]; then
         printf '%s\n' 'set_variable: needs a path and addition fields' >&2
         return 1
     fi
-    if [ -n "${old_present}" ]; then
+    if [[ -n "${old_present}" ]]; then
         while :; do
             case "${remaining}" in
                 *:*) field="${remaining%%:*}"; remaining="${remaining#*:}"; more=x ;;
                 *) field="${remaining}"; more="" ;;
             esac
-            append=""
-            if [ -z "${field}" ]; then
-                append=x
-            else
-                case ":${add_path}:" in
-                    *":${field}:"*) ;;
-                    *) append=x ;;
-                esac
+            if [[ -z "${field}" || ":${add_path}:" != *":${field}:"* ]]; then
+                new_path+=":${field}"
             fi
-            if [ -n "${append}" ]; then
-                new_path="${new_path}:${field}"
-            fi
-            [ -n "${more}" ] || break
+            [[ -n "${more}" ]] || break
         done
     fi
-    if [ $# -eq 4 ]; then
-        assign_var "$4" "${new_path}" || return 1
+    if [[ $# -eq 4 ]]; then
+        printf -v "$4" '%s' "${new_path}"
     else
         printf '%s' "${new_path}"
     fi
 }
 
-print_env()
+function print_env
 {
     local enable="$1";shift;
 
@@ -151,14 +117,14 @@ print_env()
 }
 
 # Resolve arguments, tree, and architecture before replacing the environment.
-set_epics_environment()
+function set_epics_environment
 {
     local fallback_arch=""
     local summary=""
-    local this_src=""
+    local this_src="${BASH_SOURCE[0]}"
     local source_dir=""
     local SRC_PATH=""
-    local SRC_NAME="setEpicsEnv.bash"
+    local SRC_NAME="${BASH_SOURCE[0]##*/}"
     local candidate_base=""
     local candidate_modules=""
     local candidate_arch=""
@@ -167,39 +133,14 @@ set_epics_environment()
     local path_present="${PATH+x}"
     local ld_present="${LD_LIBRARY_PATH+x}"
 
-    if [ -n "${BASH_VERSION-}" ]; then
-        eval 'this_src="${BASH_SOURCE[0]-}"'
-    elif [ -n "${ZSH_VERSION-}" ]; then
-        eval 'this_src="${(%):-%x}"'
-    elif [ -n "${EPICS_ENV_SCRIPT-}" ]; then
-        this_src="${EPICS_ENV_SCRIPT}"
-        unset EPICS_ENV_SCRIPT
-        if [ -d "${this_src}" ]; then
-            this_src="${this_src%/}/setEpicsEnv.bash"
-        fi
-    elif [ -n "${EPICS_PATH-}" ] && { [ -z "${EPICS_BASE-}" ] || [ "${EPICS_PATH%/}/base" != "${EPICS_BASE}" ]; }; then
-        this_src="${EPICS_PATH%/}/setEpicsEnv.bash"
-    else
-        case "${0-}" in
-            *setEpicsEnv*)
-                if [ -f "${0}" ]; then
-                    this_src="${0}"
-                fi
-                ;;
-        esac
-    fi
-    if [ -n "${this_src}" ]; then
-        SRC_NAME="${this_src##*/}"
-    fi
-
-    if [ $# -gt 2 ]; then
+    if [[ $# -gt 2 ]]; then
         printf 'Usage: source %s [<fallback_arch>] [disable]\n' "${SRC_NAME}" >&2
         return 2
     fi
-    while [ $# -gt 0 ]; do
+    while [[ $# -gt 0 ]]; do
         case "$1" in
             disable)
-                if [ $# -ne 1 ]; then
+                if [[ $# -ne 1 ]]; then
                     printf 'Usage: source %s [<fallback_arch>] [disable]\n' "${SRC_NAME}" >&2
                     return 2
                 fi
@@ -210,7 +151,7 @@ set_epics_environment()
                 return 2
                 ;;
             *)
-                if [ -n "${fallback_arch}" ]; then
+                if [[ -n "${fallback_arch}" ]]; then
                     printf 'Usage: source %s [<fallback_arch>] [disable]\n' "${SRC_NAME}" >&2
                     return 2
                 fi
@@ -219,22 +160,14 @@ set_epics_environment()
         esac
         shift
     done
-    if [ -z "${this_src}" ]; then
-        printf '%s: cannot resolve the setup script; set EPICS_ENV_SCRIPT=/path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
-        return 1
-    fi
-    if [ -L "${this_src}" ]; then
+    if [[ -L "${this_src}" ]]; then
         if ! this_src=$(readlink -f -- "${this_src}"); then
             printf '%s: cannot resolve the setup script\n' "${SRC_NAME}" >&2
             return 1
         fi
     fi
-    if [ ! -e "${this_src}" ] || [ -d "${this_src}" ]; then
-        printf '%s: cannot resolve the setup script\n' "${SRC_NAME}" >&2
-        return 1
-    fi
     source_dir="${this_src%/*}"
-    [ "${source_dir}" != "${this_src}" ] || source_dir=.
+    [[ "${source_dir}" != "${this_src}" ]] || source_dir=.
     if ! SRC_PATH=$(cd -P -- "${source_dir}" && pwd -P); then
         printf '%s: cannot resolve the installed tree\n' "${SRC_NAME}" >&2
         return 1
@@ -242,16 +175,16 @@ set_epics_environment()
     candidate_base="${SRC_PATH}/base"
     candidate_modules="${SRC_PATH}/modules"
     if command -v perl >/dev/null 2>&1; then
-        if [ -e "${candidate_base}/startup/EpicsHostArch.pl" ]; then
+        if [[ -e "${candidate_base}/startup/EpicsHostArch.pl" ]]; then
             arch_script="${candidate_base}/startup/EpicsHostArch.pl"
-        elif [ -e "${candidate_base}/lib/perl/EpicsHostArch.pl" ]; then
+        elif [[ -e "${candidate_base}/lib/perl/EpicsHostArch.pl" ]]; then
             arch_script="${candidate_base}/lib/perl/EpicsHostArch.pl"
-        elif [ -e "${candidate_base}/startup/EpicsHostArch" ]; then
+        elif [[ -e "${candidate_base}/startup/EpicsHostArch" ]]; then
             arch_script="${candidate_base}/startup/EpicsHostArch"
             arch_command="sh"
         fi
     fi
-    if [ -n "${arch_script}" ]; then
+    if [[ -n "${arch_script}" ]]; then
         if ! candidate_arch=$("${arch_command}" "${arch_script}"); then
             printf '%s: cannot determine EPICS_HOST_ARCH from %s\n' "${SRC_NAME}" "${arch_script}" >&2
             return 1
@@ -259,34 +192,34 @@ set_epics_environment()
     else
         candidate_arch="${fallback_arch}"
     fi
-    if [ -z "${candidate_arch}" ]; then
+    if [[ -z "${candidate_arch}" ]]; then
         printf '%s: cannot determine EPICS_HOST_ARCH; supply <fallback_arch>\n' "${SRC_NAME}" >&2
         return 1
     fi
 
-    if [ -n "${EPICS_BASE-}" ]; then
+    if [[ -n "${EPICS_BASE-}" ]]; then
         printf '\nEPICS_BASE is defined as %s\n\n' "${EPICS_BASE}"
     fi
-    if [ -n "${EPICS_HOST_ARCH-}" ]; then
-        if [ -n "${path_present}" ]; then
-            if [ -n "${EPICS_BASE-}" ]; then
+    if [[ -n "${EPICS_HOST_ARCH-}" ]]; then
+        if [[ -n "${path_present}" ]]; then
+            if [[ -n "${EPICS_BASE-}" ]]; then
                 drop_from_path "${PATH}" "${EPICS_BASE}/bin/${EPICS_HOST_ARCH}" PATH path_present
             fi
-            if [ -n "${EPICS_MODULES-}" ] && [ -n "${path_present}" ]; then
+            if [[ -n "${EPICS_MODULES-}" && -n "${path_present}" ]]; then
                 drop_from_path "${PATH}" "${EPICS_MODULES}/pvxs/bin/${EPICS_HOST_ARCH}" PATH path_present
-                if [ -n "${path_present}" ]; then
+                if [[ -n "${path_present}" ]]; then
                     drop_from_path "${PATH}" "${EPICS_MODULES}/pmac/bin/${EPICS_HOST_ARCH}" PATH path_present
                 fi
             fi
-            if [ -n "${EPICS_EXTENSIONS-}" ] && [ -n "${path_present}" ]; then
+            if [[ -n "${EPICS_EXTENSIONS-}" && -n "${path_present}" ]]; then
                 drop_from_path "${PATH}" "${EPICS_EXTENSIONS}/bin/${EPICS_HOST_ARCH}" PATH path_present
             fi
         fi
-        if [ -n "${EPICS_BASE-}" ] && [ -n "${ld_present}" ]; then
+        if [[ -n "${EPICS_BASE-}" && -n "${ld_present}" ]]; then
             drop_from_path "${LD_LIBRARY_PATH}" "${EPICS_BASE}/lib/${EPICS_HOST_ARCH}" LD_LIBRARY_PATH ld_present
         fi
     fi
-    if [ -n "${EPICS_EXTENSIONS-}" ]; then
+    if [[ -n "${EPICS_EXTENSIONS-}" ]]; then
         unset EPICS_EXTENSIONS
     fi
     EPICS_PATH="${SRC_PATH}"
@@ -300,10 +233,10 @@ set_epics_environment()
     set_variable "${PATH}" "${EPICS_MODULES}/pmac/bin/${EPICS_HOST_ARCH}" x PATH
     export PATH
     set_variable "${LD_LIBRARY_PATH-}" "${EPICS_BASE}/lib/${EPICS_HOST_ARCH}" "${ld_present}" LD_LIBRARY_PATH
-    if [ -f "${SRC_PATH}/.libera_epics_modules_lib_path" ]; then
+    if [[ -f "${SRC_PATH}/.libera_epics_modules_lib_path" ]]; then
         # shellcheck source=/dev/null
         . "${SRC_PATH}/.libera_epics_modules_lib_path"
-        if [ -n "${MOD_LD_LIBRARY_PATH-}" ]; then
+        if [[ -n "${MOD_LD_LIBRARY_PATH-}" ]]; then
             set_variable "${LD_LIBRARY_PATH}" "${MOD_LD_LIBRARY_PATH}" x LD_LIBRARY_PATH
         fi
     fi
