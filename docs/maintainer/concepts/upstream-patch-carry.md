@@ -62,11 +62,15 @@ two autosave carry patches for `6.0.0`, one linStat site patch for `df0f547`, on
 carry patch for `ce9660c`, one ADCore carry patch for `ee039d2`, two pyDevSup carry patches for `2.1.0`, and one StreamDevice carry patch for `2.8.26`. A site patch
 holds a fix for a bug in the module itself that no upstream release contains
 yet, and its name has no pull request number and no commit. An EPICS base site
-patch applies and reverts with the carry patches of EPICS base. The three EPICS
-base site patches are `7.0.11-site01-dbyacc-eof.p0.patch`, which keeps the database loader from ending with a segmentation fault or reading a freed buffer when a file ends inside an open construct, `7.0.11-site03-lsi-udf.p0.patch`, which clears
-the undefined flag `UDF` of a `lsi` record that reads a value from a link.
+patch applies and reverts with the carry patches of EPICS base. There are four
+EPICS base site patches. `7.0.11-site01-dbyacc-eof.p0.patch` keeps the database
+loader from ending with a segmentation fault or reading a freed buffer when a
+file ends inside an open construct. `7.0.11-site03-lsi-udf.p0.patch` clears the
+undefined flag `UDF` of a `lsi` record that reads a value from a link.
 `7.0.11-site04-makerpath-perl.p0.patch` replaces the one Python script of
 EPICS base, `makeRPath.py`, with a Perl script, so a build needs no Python.
+`darwin/7.0.11-site05-dylib-runpath.p0.patch` applies on macOS only and lets a
+moved tree load its own libraries.
 The module site patch
 `StreamDevice-dbd-tab.p0.patch` indents three recipe lines of StreamDevice
 with a tab. Without it the StreamDevice build leaves three dependency files
@@ -80,7 +84,7 @@ pinned version:
 
 | Target | Pattern |
 | --- | --- |
-| `patch.base.pr.apply` | `patch/$(SRC_VER_BASE)-*.p0.patch` |
+| `patch.base.pr.apply` | `patch/$(SRC_VER_BASE)-*.p0.patch`, on macOS also `patch/darwin/$(SRC_VER_BASE)-*.p0.patch` |
 | `patch.pvxs.commit.apply` | `patch/$(SRC_VER_PVXS)-*.p0.patch` |
 | `patch.autosave.commit.apply` | `patch/$(SRC_VER_AUTOSAVE)-*.p0.patch` |
 | `patch.linStat.commit.apply` | `patch/$(SRC_VER_LINSTAT)-*.p0.patch` |
@@ -258,3 +262,6 @@ pinned versions:
 | --- | --- |
 | `pvxs-1.3.1.p0.patch` | No active target names it, and the pvxs carry pattern does not match it |
 | `mca-libnet.p0.patch` | Its targets act only on macOS |
+| `darwin/7.0.11-site05-dylib-runpath.p0.patch` | The EPICS base pattern takes the files of `darwin/` only on macOS |
+| `darwin/opcua-version-header.p0.patch` | Its targets exist only on macOS |
+| `darwin/open62541-vendor-record.patch` | No make target names it; `scripts/install-macos.bash` applies it on macOS |

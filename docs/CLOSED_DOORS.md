@@ -44,6 +44,12 @@ guard together with that change, not before it.
 
 Examined at `11cbe64`; recorded in the commit that carries this file.
 
+**Recheck 2026-12-31.** The two unguarded helpers no longer exist: they were removed with
+the `<version>.base.p0.patch` rule family (K2). `base_pr_patch_src` and
+`base_pr_revert_patch_src` in `configure/RULES_FUNC` apply and revert the base patches, and
+each call in their loops ends the target on failure. Nothing is left to guard.
+Examined at `1f489b60293d05825dafe2eadec9610078f98d41`.
+
 ## 2026-09-24
 
 ### K2 - Four patch files with no row in the `patch/README.md` tables
@@ -374,6 +380,14 @@ wrapper installation with no-ops.
 Decision Date: 2026-10-02.
 Examined at `6aba72c28f1cf3a093e70e875223d6147463a8df`; recorded in the
 commit that carries this file.
+
+**Recheck 2026-12-31.** The reopen condition was met: macOS is a supported host.
+`iocsh_elf.bash` runs `iocsh_macho.pl` there, `install.iocsh` runs on Linux and Darwin, and
+the loader suite passed on a Mac on 2026-12-31 (M54 / T8 in `docs/milestone-441e2e0.md`).
+The metadata steps are meant to run on macOS, so no host condition is needed for it. The
+`linux-arm` cross-compilation build still runs the same steps and has not been verified;
+that check belongs to M17, which is Deferred.
+Examined at `1f489b60293d05825dafe2eadec9610078f98d41`.
 
 ## 2026-10-04
 

@@ -286,7 +286,7 @@ Observed on Debian 13, GCC 14.2.0 and installed Base 7.0.10, 2026-10-30:
 | Missing source | linStat apply fails at the first patch and does not continue |
 
 The component verifier is retained at
-[`tools/linstat-carry/verify.py`](../../tools/linstat-carry/verify.py), with
+[`tools/linstat-carry/verify.py`](https://github.com/jeonghanlee/EPICS-env/blob/1.5.0/tools/linstat-carry/verify.py), with
 [`table_probe.cpp`](../../tools/linstat-carry/table_probe.cpp). It exports the real
 pin and applies the actual patch files in new scratch trees. Native executables
 compile the shipped table, factory, Transaction, reactor and IOC-hook source and
@@ -294,7 +294,7 @@ link installed Base libraries. Only the outer filesystem input and OS wall clock
 are controlled; no internal implementation is mocked or replaced. The OS clock
 interposition is Linux-specific and does not alter the machine clock.
 
-From the repository root, set `base` to an existing Base 7.0.10 installation.
+From the repository root of a checkout of the tag `1.5.0`, set `base` to an existing Base 7.0.10 installation.
 The source must be clean at the recorded pin and the work directory must not
 exist. The tool requires Python with zoneinfo, timezone data, g++, GNU make,
 Git, tar, patch and the installation's msi; it installs nothing.

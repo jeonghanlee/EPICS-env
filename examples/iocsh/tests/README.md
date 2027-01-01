@@ -10,7 +10,7 @@ lists the prerequisites and the steps that build a candidate installation.
 ## Darwin coverage
 
 Run the same `run_all.bash` command after the
-[macOS prerequisites](../../../docs/src/procedures/run-loader-verification-suite.md#native-macos).
+[macOS prerequisites](../../../docs/maintainer/procedures/run-loader-verification-suite.md#native-macos).
 Use a dedicated checkout and install location. The default set contains
 the 32 active pins in the distribution. Each row describes the Darwin check.
 

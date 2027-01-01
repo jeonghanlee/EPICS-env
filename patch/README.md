@@ -216,13 +216,13 @@ Apply order is the file-name sort order, which puts the carry patches before the
 
 The site patch `7.0.11-site02-dbstatic-device-menu` is retired by the carry patch `7.0.11-03`, which guards the same pointer earlier. The site patch `7.0.11-site01-dbyacc-eof` stays beside `7.0.11-01`: `a25ba58` guards only the last `fprintf` of `yyerror`, and on a file that ends inside an open construct the earlier ` at or before` output still reads the freed scanner buffer and prints garbage bytes (run on 2026-12-21 on a build with the carry patches and without site01), which the early return of site01 avoids; site01 applies after `7.0.11-01` and, running first, makes its `-1` line unreachable. Scored and not carried: `5225007` (26, changes the link initialization of every CA link, no test in the commit), `473509a` (18, changes only the `LINKER_USE_RPATH=YES` branch; it edits `CONFIG.Common.linuxCommon`, which runs the `makeRPath` tool that site04 replaces, so the bump that brings it needs a test of the two together), and ten others of 19 or less (RTEMS and loongarch64 targets, the `casmatch` command, the version bump `bc9c95f`, and the submodule pointer commit `c277e97`, which no patch can apply). None was deferred at the applicability gate.
 
-## epics-base 7.0.11 site patches (3)
+## epics-base 7.0.11 site patches (4)
 
 A site patch holds a fix for a bug in the module itself, or a change that
 removes a build requirement, that no upstream release contains yet, and its name
 has no PR number and no commit. It applies and
 reverts with the carry patches and, like them, stops applying when the base
-pin moves.
+pin moves. A site patch that applies on macOS only lies under `darwin/`.
 
 ### 7.0.11-site01-dbyacc-eof
 
@@ -287,6 +287,22 @@ Where `makeRPath.pl` differs from `makeRPath.py`, and why:
 | Its messages say what follows. The warning that the final directory is outside every root says that every entry is absolute and that the result does not move with the tree, and each error line is followed by the command line of the call. | A build log names a failing call only by its command, and a warning that does not name its consequence is passed over. Text and exit status of the reference are otherwise kept. | The make log block of `compare_makeRPath.pl`, which calls the script as the build does |
 
 A directory name that starts with `..` is the only case of the table in which the printed entries differ from those of `makeRPath.py` for a line that `makeRPath.py` handles without error.
+
+### 7.0.11-site05-dylib-runpath
+
+`darwin/7.0.11-site05-dylib-runpath.p0.patch` changes
+`configure/os/CONFIG.darwinCommon.darwinCommon`. It applies on macOS only:
+`base_patches` in [`configure/RULES_FUNC`](../configure/RULES_FUNC) adds
+`darwin/$(SRC_VER_BASE)-*.p0.patch` on a Darwin host.
+
+| Item | Content |
+| :-- | :-- |
+| Case | A tree built on macOS is moved, or loaded from a path other than the one it was built for. |
+| Effect without the patch | Base gives each dynamic library its absolute install path as the install name and links without run paths relative to the image, so a moved tree does not load its own module and vendor libraries. |
+| Change | With `LINKER_USE_RPATH=ORIGIN` the install name is `@rpath/<name>`, and libraries and programs get `@loader_path` run paths from `makeRPath`. With `LINKER_USE_RPATH=YES` they get the dependency directories as run paths. |
+| Result with the patch | The installed tree loads its libraries from where it lies. |
+| Tested | 2026-12-31 (2026-12-30 PST), macOS 26.7.3 on arm64, a fresh clone at `9aec81a`: `make patch` applied 28 patches, the installation and `verify` ended with status 0, and in the tree moved to a path with a space `verify` and `verify_elf_inspection` passed. |
+| Upstream | No upstream submission is claimed. |
 
 ## lua 01aa7a1 site patches (1)
 
@@ -375,6 +391,8 @@ The patch is applied by its own rule, `patch.opcua.missing-member.apply`.
 | `opcua-CONFIG_OPCUA` | opcua | in the installed cfg (`CONFIG_OPCUA@`), derive the open62541 lib and include paths from `OPEN62541` instead of separate placeholders | `patch.opcua.apply` |
 | `StreamDevice-no-vxi11` | StreamDevice | asyn R4-46 gates vxi11 behind `DRV_VXI11`; drop the vxi11 registrar from the example `asynRegistrars.dbd` | `patch.StreamDevice.apply` |
 | `mca-libnet` | mca | macOS only: build the Canberra (libnet) targets only when `DARWIN_NET_INSTALLED` is `YES` | `patch.mca.apply` (Darwin) |
+| `darwin/opcua-version-header` | opcua | macOS only: keep an identical version header, so a repeat installation preserves the recorded dylib | `patch.opcua.apply` (Darwin) |
+| `darwin/open62541-vendor-record.patch` | open62541-env | macOS only: write the vendor record with Mach-O UUIDs; applied to a copy of `scripts/vendor-record.bash`, not to a source tree | `scripts/install-macos.bash install` |
 
 Dormant history, not applied on the current pins: `pvxs-1.3.1` (its rule
 block is commented out in [`configure/RULES_PATCH`](../configure/RULES_PATCH)).

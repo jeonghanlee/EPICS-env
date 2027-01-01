@@ -18,7 +18,7 @@ lists every script, the expected counts, and the refusal cases.
 ## Native macOS
 
 Use a dedicated build checkout and its writable candidate installation. Follow
-the [native build procedure](install-macos.md) first.
+the [native build procedure](../../src/procedures/install-macos.md) first.
 The suite repeats the module and Base installs into the location configured
 in that checkout. Use an absolute log directory on an APFS volume outside the
 candidate tree and build checkout, with no whitespace in its name.
