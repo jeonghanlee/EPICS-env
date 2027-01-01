@@ -1,4 +1,5 @@
 #!/bin/sh
+# shellcheck shell=dash
 #
 #  Copyright (c) 2017 -       Jeong Han Lee
 #  Copyright (c) 2024 -       Lawrence Berkeley National Laboratory

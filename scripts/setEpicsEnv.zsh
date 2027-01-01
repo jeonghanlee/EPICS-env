@@ -202,7 +202,7 @@ set_epics_environment()
     fi
     source_dir="${this_src%/*}"
     [ "${source_dir}" != "${this_src}" ] || source_dir=.
-    if ! SRC_PATH=$(cd -P -- "${source_dir}" && pwd -P); then
+    if ! SRC_PATH=$(cd -q -P -- "${source_dir}" && pwd -P); then
         printf '%s: cannot resolve the installed tree\n' "${SRC_NAME}" >&2
         return 1
     fi
