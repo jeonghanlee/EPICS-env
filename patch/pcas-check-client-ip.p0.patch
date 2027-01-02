@@ -63,15 +63,18 @@ index bdabdf0c1..0e019b308 100644
      /*
       * user name will not change if there isnt enough memory
 diff --git src/pcas/generic/casdef.h src/pcas/generic/casdef.h
-index e223dee3c..afc5e6f53 100644
+index e223dee3c..215b0f79e 100644
 --- src/pcas/generic/casdef.h
 +++ src/pcas/generic/casdef.h
-@@ -38,6 +38,10 @@
+@@ -38,6 +38,13 @@
  #include "caNetAddr.h"
  #include "casEventMask.h"   // EPICS event select class 
  
-+// The server library obeys asCheckClientIP of libCom: when it is set, the host
-+// passed to casPV::createChannel() is the numeric address of the client.
++// The server library obeys asCheckClientIP of libCom: for a client that
++// connects while it is set, the host passed to casPV::createChannel() is the
++// numeric address of the client. Set it before creating the caServer: a
++// client that connected earlier keeps the host name it had sent, or an
++// empty one.
 +#define CAS_HAS_CHECK_CLIENT_IP
 +
  typedef aitUint32 caStatus;
