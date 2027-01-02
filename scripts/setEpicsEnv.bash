@@ -233,13 +233,6 @@ function set_epics_environment
     set_variable "${PATH}" "${EPICS_MODULES}/pmac/bin/${EPICS_HOST_ARCH}" x PATH
     export PATH
     set_variable "${LD_LIBRARY_PATH-}" "${EPICS_BASE}/lib/${EPICS_HOST_ARCH}" "${ld_present}" LD_LIBRARY_PATH
-    if [[ -f "${SRC_PATH}/.libera_epics_modules_lib_path" ]]; then
-        # shellcheck source=/dev/null
-        . "${SRC_PATH}/.libera_epics_modules_lib_path"
-        if [[ -n "${MOD_LD_LIBRARY_PATH-}" ]]; then
-            set_variable "${LD_LIBRARY_PATH}" "${MOD_LD_LIBRARY_PATH}" x LD_LIBRARY_PATH
-        fi
-    fi
     export LD_LIBRARY_PATH
     print_env "${summary}"
     return 0
