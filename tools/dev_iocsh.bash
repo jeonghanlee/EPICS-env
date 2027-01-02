@@ -202,15 +202,29 @@ function walk {
     ORDER+=("${name}")
 }
 
+# The six directive forms are those of parse_directive in iocsh.bash. Any other
+# line stays in the startup file, where iocsh.bash accepts or refuses it.
 function read_startup {
     local line=""
     local body=""
+    local head='^(m|mod|module)'
+    local tail='[[:space:]]*(#.*)?$'
+    local open="${head}[[:space:]]*\\([[:space:]]*"
+    local name="(${NAME_PATTERN})"
+    local version="(${VERSION_PATTERN})"
 
     while IFS= read -r line || [[ -n "${line:-}" ]]; do
         line="${line//$'\r'/}"
         body="${line#"${line%%[![:space:]]*}"}"
-        if [[ "${body}" =~ ^(module|mod|m)([[:space:]]+|[[:space:]]*\([[:space:]]*)\"?(${NAME_PATTERN})\"?[[:space:]]*,?[[:space:]]*\"?(${VERSION_PATTERN})?\"?[[:space:]]*\)?[[:space:]]*(#.*)?$ ]]; then
-            REQUESTS+=("${BASH_REMATCH[3]}|${BASH_REMATCH[4]:-}")
+        if [[ "${body}" =~ ${head}[[:space:]]+${name}${tail} ]] ||
+            [[ "${body}" =~ ${head}[[:space:]]+\"${name}\"${tail} ]] ||
+            [[ "${body}" =~ ${open}\"${name}\"[[:space:]]*\)${tail} ]]; then
+            REQUESTS+=("${BASH_REMATCH[2]}|")
+            BODY_LINES+=("# ${SCRIPT_NAME}: ${line}")
+        elif [[ "${body}" =~ ${head}[[:space:]]+${name}[[:space:]]+${version}${tail} ]] ||
+            [[ "${body}" =~ ${head}[[:space:]]+\"${name}\"[[:space:]]+\"${version}\"${tail} ]] ||
+            [[ "${body}" =~ ${open}\"${name}\"[[:space:]]*,[[:space:]]*\"${version}\"[[:space:]]*\)${tail} ]]; then
+            REQUESTS+=("${BASH_REMATCH[2]}|${BASH_REMATCH[3]}")
             BODY_LINES+=("# ${SCRIPT_NAME}: ${line}")
         else
             BODY_LINES+=("${line}")

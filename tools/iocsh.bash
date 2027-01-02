@@ -524,6 +524,7 @@ function read_build_record {
 
     [[ -z "${RECORD_FORMAT[${owner}]:-}" ]] || return 0
     [[ -s "${record}" ]] || die "Module ${name} ${version} has no build record: ${record}. ${remedy}"
+    [[ -r "${record}" ]] || die "Cannot read the build record of ${name} ${version}: ${record}"
     while IFS= read -r line || [[ -n "${line:-}" ]]; do
         line="${line//$'\r'/}"
         if [[ "${line}" == format=* ]]; then
@@ -679,6 +680,7 @@ function read_vendor_records {
 
     for record in "${vendor}/${VENDOR_RECORD_DIR}"/*/"${VENDOR_RECORD_NAME}"; do
         [[ -f "${record}" ]] || continue
+        [[ -r "${record}" ]] || die "Cannot read the vendor record ${record}"
         digest_file="${record}.sha256"
         current="${record}"
         format=""
