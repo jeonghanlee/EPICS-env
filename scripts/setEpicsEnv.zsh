@@ -26,6 +26,11 @@
 #  Usage:
 #    source /path/to/setEpicsEnv.zsh [<fallback_arch>] [disable]
 #
+#  Sourced without an argument, the script reads the positional parameters of
+#  its caller. A caller that has arguments of its own sources it in a function:
+#    epics_setup() { source /path/to/setEpicsEnv.zsh; }
+#    epics_setup [<fallback_arch>] [disable]
+#
 
 # Assign a literal string to a caller-named variable without printf -v.
 assign_var()
