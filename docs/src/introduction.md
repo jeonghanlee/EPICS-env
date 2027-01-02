@@ -39,7 +39,9 @@ installation procedures, introductory examples, and core references.
 
 ## Supported operating systems
 
-The environment builds on six Linux OSs, each with one continuous integration
+The environment also builds on macOS with Apple Silicon; see
+[Install EPICS on macOS](procedures/install-macos.md).
+On Linux it builds on six OSs, each with one continuous integration
 (CI) workflow: Debian 12, Debian 13, Rocky Linux 8, Rocky Linux 10, Ubuntu
 24.04, and Ubuntu 26.04. Every workflow builds and installs the environment,
 then runs `check.env` and `check.deps` on the installed tree. Every workflow

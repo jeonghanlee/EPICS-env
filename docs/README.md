@@ -34,7 +34,7 @@ and verification suite guides kept outside the published mdBook site; see
 
 `procedures/` holds the procedures of the work on this repository. Each
 carries the roles, judgment stages, and record rules of one kind of work; the
-book pages under `src/` cover the commands of the same work.
+pages under `src/` and `maintainer/` cover the commands of the same work.
 
 - `release-procedure.md`: the entry; the order of a release of EPICS-env,
   naming at each step the file that holds the rule; Maintainer and Executor

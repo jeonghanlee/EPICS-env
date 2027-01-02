@@ -187,7 +187,8 @@ independently configured CA settings and operate with Bash nounset enabled.
 `install.iocsh` copies `tools/iocsh.bash`, `tools/iocsh_elf.bash`, and
 `tools/dev_iocsh.bash` into `base/bin/<arch>` with mode 0755, so the loader
 and its development front end are on `PATH` wherever the setup script has
-been sourced and need no entry of their own.
+been sourced and need no entry of their own. On macOS it copies
+`tools/iocsh_macho.pl` in place of `tools/dev_iocsh.bash`.
 
 `src_version` writes `.versions` at the top of the tree. It records when the
 install ran and which EPICS-env commit it used. The `.versions` file of one

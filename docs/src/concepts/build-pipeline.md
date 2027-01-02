@@ -57,7 +57,7 @@ Most configuration targets rewrite their files from the first line, so a
 later `make conf` or `make build` replaces the earlier content. Some targets
 change files in other ways:
 
-- `conf.base.site` adds its two lines to the EPICS base file
+- On Linux, `conf.base.site` adds its two lines to the EPICS base file
   `configure/os/CONFIG_SITE.<host_arch>.<host_arch>` only when each line is
   absent. `<host_arch>` is the host architecture: `EPICS_HOST_ARCH` when set,
   otherwise the output of `src/tools/EpicsHostArch.pl` of EPICS base.
@@ -118,7 +118,8 @@ files. `install` adds them:
   `modules/commonIocsh/iocsh`.
 - `install.iocsh` copies the loader `tools/iocsh.bash`, its ELF inspection
   tool `tools/iocsh_elf.bash`, and the development loader
-  `tools/dev_iocsh.bash` to `base/bin/<arch>`.
+  `tools/dev_iocsh.bash` to `base/bin/<arch>`. On macOS it copies
+  `tools/iocsh_macho.pl` in place of the development loader.
 - `src_version` writes the time it runs and the EPICS-env commit to
   `.versions` and copies that file to the top of the installed tree.
 

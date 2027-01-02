@@ -383,7 +383,7 @@ commit that carries this file.
 
 **Recheck 2026-12-31.** The reopen condition was met: macOS is a supported host.
 `iocsh_elf.bash` runs `iocsh_macho.pl` there, `install.iocsh` runs on Linux and Darwin, and
-the loader suite passed on a Mac on 2026-12-31 (M54 / T8 in `docs/milestone-441e2e0.md`).
+the loader suite passed on a Mac on 2026-12-31 (2026-12-30 PST) (M54 / T8 in `docs/milestone-441e2e0.md`).
 The metadata steps are meant to run on macOS, so no host condition is needed for it. The
 `linux-arm` cross-compilation build still runs the same steps and has not been verified;
 that check belongs to M17, which is Deferred.

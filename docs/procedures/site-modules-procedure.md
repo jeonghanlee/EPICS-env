@@ -72,14 +72,14 @@ make symlinks
 
 There are no vendor libraries; the modules install into `<tree>/modules/<module>-<version>`. `make check.module-deps` exits 2 with `Strict dependency check failed` when it has findings: a finding that names a file of a module source goes into the report, and the build goes on; any other finding is corrected in `configure/` of the repository first. On a Debian 13 host with 8 cores the site modules take about 1 minute.
 
-The build is good when, in the clone, `LC_ALL=C make exist.modules LEVEL=1 | grep -e siteApps -e unidrv` prints the four lines of the book page, the `<module>-<version>` directory and the link of each site module, `make check.deps` and `make check.env` exit 0, and `git -C <sandbox>/<repository_name> rev-parse HEAD` prints the commit. Record that commit, the commit of EPICS-env that built the tree, the facts of the baseline as Test machines lists them, taken from the record of the baseline, and the findings of `make check.module-deps` in `<sandbox>/EPICS-env/work/site-modules/report.md` (`work/` is gitignored); that file is the report to the maintainer of the site module repository.
+The build is good when, in the clone, `LC_ALL=C make exist.modules LEVEL=1 | grep -e siteApps -e unidrv` prints the four lines of the Verification section of `docs/maintainer/procedures/add-site-modules.md`, the `<module>-<version>` directory and the link of each site module, `make check.deps` and `make check.env` exit 0, and `git -C <sandbox>/<repository_name> rev-parse HEAD` prints the commit. Record that commit, the commit of EPICS-env that built the tree, the facts of the baseline as Test machines lists them, taken from the record of the baseline, and the findings of `make check.module-deps` in `<sandbox>/EPICS-env/work/site-modules/report.md` (`work/` is gitignored); that file is the report to the maintainer of the site module repository.
 
 ## Cycle evidence
 
 Every site module has the same plan, decision, issue, results, and closure as
 an EPICS-env module. Keep their status in the release record and detailed local
 logs in `work/`; a standalone site report does not replace the release record.
-Use the selected pins when interpreting the book's example version strings.
+Use the selected pins when interpreting the example version strings of `docs/maintainer/procedures/add-site-modules.md`.
 Keep private repository URLs and access details in the local report.
 
 Before using `tools/module-check/` for a site cycle, verify its targets and
@@ -99,7 +99,7 @@ must finish with no tracked or untracked changes. Do not build, install, or
 configure module sources in this checkout; those actions can change the
 source status independently of the patches.
 
-Use the book's Verification section for the site IOC. Run the EPICS-env loader
+Use the Verification section of `docs/maintainer/procedures/add-site-modules.md` for the site IOC. Run the EPICS-env loader
 suite against the shared tree, with the site checkout as the third argument of
 `guest-suite.bash` so that the metadata test counts the site modules.
 

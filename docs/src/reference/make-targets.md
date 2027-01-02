@@ -77,7 +77,7 @@ platform-inactive targets succeed without changes.
 | Target | Effect |
 | --- | --- |
 | `conf.base` | `conf.base.site` and `conf.base.env` |
-| `conf.base.site` | Removes `epics-base-src/configure/CONFIG_SITE_ENV`, which `conf.base.env` writes again, adds two linker lines to `configure/os/CONFIG_SITE.<host_arch>.<host_arch>` when absent, where `<host_arch>` is `EPICS_HOST_ARCH` when set, otherwise the output of `epics-base-src/src/tools/EpicsHostArch.pl`, and writes `epics-base-src/configure/CONFIG_SITE.local`: install location, linking with a run-time library search path (RUNPATH) relative to `$ORIGIN`, site version, and `PYTHON = python3` |
+| `conf.base.site` | Removes `epics-base-src/configure/CONFIG_SITE_ENV`, which `conf.base.env` writes again, on Linux adds two linker lines to `configure/os/CONFIG_SITE.<host_arch>.<host_arch>` when absent, where `<host_arch>` is `EPICS_HOST_ARCH` when set, otherwise the output of `epics-base-src/src/tools/EpicsHostArch.pl`, and writes `epics-base-src/configure/CONFIG_SITE.local`: install location, linking with a run-time library search path (RUNPATH) relative to `$ORIGIN`, site version, and `PYTHON = python3` |
 | `conf.base.env` | Writes `epics-base-src/configure/CONFIG_SITE_ENV`: time zone, Network Time Protocol (NTP) server, iocsh prompt and history, and input/output controller (IOC) log settings |
 | `conf.modules` | `conf.release.modules`, `conf.modules.zero`, and `conf.modules.one` |
 | `conf.release.modules` | Writes the `RELEASE.local` and `CONFIG_SITE.local` files that every module reads from the repository top |
@@ -111,7 +111,7 @@ and avoids duplicate assignments on repetition or installation-root changes.
 | `install.base` | Installs EPICS base and copies `scripts/setEpicsEnv.bash` and `scripts/resetEpicsEnv.bash` to the top of the installed tree with mode 0644, backing up existing files |
 | `install.modules`, `install.<module>` | Installs every module, or one module, and writes the loader metadata of each again from its build record |
 | `install.commoniocsh` | Copies `commonIocsh/iocsh/*.iocsh` to `modules/commonIocsh/iocsh` in the installed tree |
-| `install.iocsh` | Copies `tools/iocsh.bash`, `tools/iocsh_elf.bash`, and `tools/dev_iocsh.bash` to `base/bin/<arch>` in the installed tree |
+| `install.iocsh` | Copies `tools/iocsh.bash`, `tools/iocsh_elf.bash`, and `tools/dev_iocsh.bash` to `base/bin/<arch>` in the installed tree; on macOS `tools/iocsh_macho.pl` in place of `tools/dev_iocsh.bash` |
 | `src_version` | Writes the time it runs and the EPICS-env commit to `.versions` and installs that file at the top of the installed tree |
 | `symlinks.modules` | Creates every module link, then deletes dangling links under `modules` on Linux |
 | `symlink.<module>`, `cleansymlink.<module>` | Creates or removes the unversioned link of one module; `symlink.<module>` first removes the link, then checks the loader metadata of an installed module and stops on a mismatch; an empty module directory, as after `uninstall.<module>`, gets a notice and no link |

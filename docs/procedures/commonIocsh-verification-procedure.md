@@ -26,6 +26,11 @@ required; and the community module implementations themselves.
   `$(IOCSH_TOP)/iocsh/<fragment>.iocsh`.
 - Host tools: `socat`, `ss`, `timeout`, `perl`, and the EPICS Base
   `iocLogServer`; free TCP ports 7011 and 7013.
+- For `verify_caputlog.sh`: `ioc-runner` and `procServ` on `PATH`, and a user
+  systemd session. Set `IOC_RUNNER` to the `ioc-runner` path when it is not on
+  `PATH`. Install `ioc-runner` by the guides of
+  <https://github.com/jeonghanlee/epics-ioc-runner>, which also name the
+  `procServ` version it needs.
 
 ## Common Setup
 

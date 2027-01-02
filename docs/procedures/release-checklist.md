@@ -118,7 +118,7 @@ Rule: `release-procedure.md`, step 7; `commonIocsh-verification-procedure.md`.
 - [ ] macOS passed at the same tip, by a manual run of `macOS installed IOC` on the release branch or by `bash scripts/install-macos.bash verify` with exit status 0 on a local Mac after the installation of `docs/src/procedures/install-macos.md`; the record names which, with the run URL or the commit, macOS version, and output.
 - [ ] `ENV_RELEASE_VERS` in `configure/CONFIG_SITE` equals the release number, and `make -s print-ENV_RELEASE_VERS` prints it.
 - [ ] The change log entry is in the form of this repository and dated to the day planned for the merge and tag; if they fall on another day, the date is corrected under the candidate rule.
-- [ ] The README and book paths that name the release read the release.
+- [ ] The paths in `README.md`, `docs/src`, and `docs/maintainer` that name the release read the release.
 - [ ] The production environment tests passed on the test machines of step 7 prepared as in 6a, for the default operating systems of the module checks or the set the maintainer extended: the tree installed at that tip, `make exist`, `make check.deps`, and `make check.env` exit 0, and `softIocPVX`, on the path after `setEpicsEnv.bash` of the installed tree is sourced, started and exited 0; the other operating systems pass the CI workflows.
 - [ ] The commit that carries the release readiness evidence is the release candidate, the tests at the tested tip stand for it under the candidate rule of `release-procedure.md`, and a later commit leaves it valid only under that rule.
 - [ ] Site modules are installed and their representative IOC checks pass before the final whole-tree checks; both repository commits are recorded and covered by the candidate comparison.

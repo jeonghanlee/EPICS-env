@@ -87,7 +87,7 @@ the last line of the show mode end with `; on error break added at line
 <line>`:
 
 ```
-iocsh.bash: st.cmd runs as /dev/fd/4; generated startup runs as /dev/fd/3; on error break added at line 2
+iocsh.bash: <directory>/st.cmd runs as /dev/fd/4; generated startup runs as /dev/fd/3; on error break added at line 2
 ```
 
 A file that has an `on error` line is not changed. Write `on error continue`

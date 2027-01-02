@@ -93,7 +93,7 @@ to a TCP simulator, temperature updates, and a PVA group.
    It prints the generated startup: the `dlload` and `dbLoadDatabase`
    commands in dependency order, one `epicsEnvSet` per module, and the
    registration call. The same step of the shell setup page shows the output
-   for the minimal example. Each `# elf:` line of a module file or of a vendor
+   for the minimal example. Each `# elf:` line (`# mach-o:` on macOS) of a module file or of a vendor
    file ends with the build-id of that file, followed by `not recorded` for a
    module that was built with the tools of release 1.5.0 and for a vendor file
    that no vendor record names
@@ -122,7 +122,8 @@ to a TCP simulator, temperature updates, and a PVA group.
    number and no line number: find the command from its message.
 
 6. To run a complete application, use one of the example fixtures. Each
-   fixture directory under `examples/iocsh` holds a `prepare.bash` that checks
+   fixture directory under `examples/iocsh` that runs an application (`tc32sim`,
+   `EPICS-IOC-Demo`, `opcua-IOC-demo`) holds a `prepare.bash` that checks
    out the application at a recorded revision and a `README.md` with the
    preparation, the commands, and the expected results. The directories of
    `tc32sim` and `EPICS-IOC-Demo` also hold a startup file adapted to the
@@ -213,5 +214,5 @@ names the target to run after the correction:
    ```
 
    The output starts with loader header comments and the static inspection
-   report, whose library lines begin with `# elf:`. It then loads `linStat`
+   report, whose library lines begin with `# elf:`, on macOS with `# mach-o:`. It then loads `linStat`
    and ends with a comment naming the startup copy as `/dev/fd/4`.

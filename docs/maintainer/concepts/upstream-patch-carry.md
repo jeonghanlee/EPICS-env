@@ -40,11 +40,12 @@ The file name decides which target applies a patch and to which source tree:
 The placeholders in the names mean:
 
 - `<base_version>`, `<pvxs_version>`, `<autosave_version>`, `<linstat_version>`,
-  `<modbus_version>`, `<sscan_version>`, `<adcore_version>`,
+  `<lua_version>`, `<modbus_version>`, `<sscan_version>`, `<adcore_version>`,
   `<pydevsup_version>` and `<stream_version>` are the values of `SRC_VER_BASE`,
-  `SRC_VER_PVXS`, `SRC_VER_AUTOSAVE`, `SRC_VER_LINSTAT`, `SRC_VER_MODBUS`,
+  `SRC_VER_PVXS`, `SRC_VER_AUTOSAVE`, `SRC_VER_LINSTAT`, `SRC_VER_LUA`,
+  `SRC_VER_MODBUS`,
   `SRC_VER_SSCAN`, `SRC_VER_ADCORE`, `SRC_VER_PYDEVSUP` and `SRC_VER_STREAM`,
-  such as `7.0.11`, `1.5.4`, `6.0.0`, `df0f547`, `3.5.0`, `ce9660c`, `ee039d2`,
+  such as `7.0.11`, `1.5.4`, `6.0.0`, `df0f547`, `01aa7a1`, `3.5.0`, `ce9660c`, `ee039d2`,
   `2.1.0` and `2.8.26`.
 - `<NNNN>` is the number of the upstream pull request (PR) that merged the
   fix, written with four digits.
@@ -58,7 +59,8 @@ patches for `7.0.11`, which fix a crash of the database loader, a stack overflow
 It also holds three pvxs carry patches for `1.5.4`, which skip a name server
 that does not resolve, accept an address list without a valid entry with a warning,
 and guard a pva link whose initialization did not complete. It also holds
-two autosave carry patches for `6.0.0`, one linStat site patch for `df0f547`, one sscan
+two autosave carry patches for `6.0.0`, one linStat site patch for `df0f547`, one lua
+site patch for `01aa7a1`, one sscan
 carry patch for `ce9660c`, one ADCore carry patch for `ee039d2`, two pyDevSup carry patches for `2.1.0`, and one StreamDevice carry patch for `2.8.26`. A site patch
 holds a fix for a bug in the module itself that no upstream release contains
 yet, and its name has no pull request number and no commit. An EPICS base site
@@ -95,7 +97,7 @@ pinned version:
 | `patch.pyDevSup.commit.apply` | `patch/$(SRC_VER_PYDEVSUP)-*.p0.patch` |
 | `patch.StreamDevice.commit.apply` | `patch/$(SRC_VER_STREAM)-*.p0.patch` |
 
-When the pin of EPICS base, pvxs, autosave, linStat, modbus, sscan, ADCore, pyDevSup or StreamDevice moves to another version, its pattern
+When the pin of EPICS base, pvxs, autosave, linStat, lua, modbus, sscan, ADCore, pyDevSup or StreamDevice moves to another version, its pattern
 matches no file, and the whole set for that source, carry patches and site
 patches, stops applying without a message. The two local StreamDevice patches
 are the exception: they have their own rules, keep applying after a pin change
@@ -248,7 +250,7 @@ The `.make` targets write a patch from the current changes in a source tree:
   the files that patch covers.
 
 No make target writes the carry patch files of EPICS base, pvxs, autosave,
-linStat, modbus, sscan, ADCore, pyDevSup or StreamDevice, or an EPICS base site patch. An EPICS base site patch is written by hand as the
+linStat, lua, modbus, sscan, ADCore, pyDevSup or StreamDevice, or an EPICS base site patch. An EPICS base site patch is written by hand as the
 `git diff --no-prefix` output for the files of the fix alone. When a patch that applies earlier changes one
 of those files, take the difference against the file with that patch
 applied.

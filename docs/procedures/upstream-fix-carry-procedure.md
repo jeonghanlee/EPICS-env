@@ -555,7 +555,7 @@ onto it, the track retires: the version-anchored glob matches nothing, which
 is confirmed by a real run of the apply and revert legs with the new version
 on the make command line (`make patch.<leg>.apply SRC_VER_<KEY>=<new>` and the
 revert), both exiting 0 with no iteration; the files, their `patch/README.md`
-section, and every book sentence that names them go, and a book example that
+section, and every sentence of the book and of `docs/maintainer` that names them go, and an example there that
 regenerated one of them is separated from `patch/`: it names the release that
 shipped the file and compares its result with the file of that release's tag
 (`git show <tag>:patch/<file>`), so that the example still runs. It is not moved

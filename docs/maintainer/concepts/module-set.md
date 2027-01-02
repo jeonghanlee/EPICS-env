@@ -139,7 +139,7 @@ set to the module's install directory. Three optional variables extend it:
 | `<module>_CONF_PLATFORM` | Runs the target only when `uname -s` prints this value | `MCoreUtils` |
 
 The `auto` modules are `MCoreUtils`, `autosave`, `caPutLog`, `ether_ip`,
-`iocStats`, `pcas`, `pscdrv`, `retools`, `snmp`, and `snmp3`. A `custom` module has a
+`iocStats`, `pcas`, `pscdrv`, `reccaster`, `retools`, `snmp`, and `snmp3`. A `custom` module has a
 hand-written `conf.<module>` target in `configure/RULES_MODS_CONFIG`, which
 can write any site setting the module needs.
 

@@ -16,7 +16,10 @@ what each fragment does.
 - An EPICS-env clone, which holds the verifiers and the IOC startup file in
   `examples/commonIocsh`. No IOC has to be built.
 - Perl on `PATH`.
-- `ioc-runner` and `procServ` on `PATH`, and a user systemd session. The
+- `ioc-runner` and `procServ` on `PATH`, and a user systemd session. Install
+  `ioc-runner` by the guides of
+  <https://github.com/jeonghanlee/epics-ioc-runner>, which also name the
+  `procServ` version it needs. The
   verifiers start and stop each IOC with `ioc-runner --local`. Set
   `IOC_RUNNER` to the `ioc-runner` path when it is not on `PATH`. Each IOC
   is installed under a name that starts with `caputlog-` and is removed at the
