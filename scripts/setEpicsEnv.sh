@@ -33,6 +33,10 @@
 #      unsets it after reading it.
 #    - In dash, `. setEpicsEnv.sh disable` does not pass `disable` to the
 #      sourced script; use `set -- [<fallback_arch>] [disable]` before `.`.
+#    - The script reads the positional parameters of its caller. A caller that
+#      has arguments of its own sources it in a function:
+#        epics_setup() { EPICS_ENV_SCRIPT=/path/to/setEpicsEnv.sh . /path/to/setEpicsEnv.sh; }
+#        epics_setup [<fallback_arch>] [disable]
 #
 
 # Assign a literal string to a caller-named variable without printf -v.
@@ -175,37 +179,37 @@ set_epics_environment()
     local path_present="${PATH+x}"
     local ld_present="${LD_LIBRARY_PATH+x}"
 
-    if [ -n "${EPICS_ENV_SCRIPT-}" ]; then
-        this_src="${EPICS_ENV_SCRIPT}"
-        unset EPICS_ENV_SCRIPT
-        if [ -d "${this_src}" ]; then
-            this_src="${this_src%/}/setEpicsEnv.sh"
-        fi
+    if [ -z "${EPICS_ENV_SCRIPT-}" ]; then
+        printf '%s: cannot resolve the setup script; set EPICS_ENV_SCRIPT=/path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
+        return 1
     fi
-    if [ -n "${this_src}" ]; then
-        SRC_NAME="${this_src##*/}"
+    this_src="${EPICS_ENV_SCRIPT}"
+    unset EPICS_ENV_SCRIPT
+    if [ -d "${this_src}" ]; then
+        this_src="${this_src%/}/setEpicsEnv.sh"
     fi
+    SRC_NAME="${this_src##*/}"
 
     if [ $# -gt 2 ]; then
-        printf 'Usage: EPICS_ENV_SCRIPT=/path/to/%s . /path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
+        printf 'Usage: set -- [<fallback_arch>] [disable]; EPICS_ENV_SCRIPT=/path/to/%s . /path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
         return 2
     fi
     while [ $# -gt 0 ]; do
         case "$1" in
             disable)
                 if [ $# -ne 1 ]; then
-                    printf 'Usage: EPICS_ENV_SCRIPT=/path/to/%s . /path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
+                    printf 'Usage: set -- [<fallback_arch>] [disable]; EPICS_ENV_SCRIPT=/path/to/%s . /path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
                     return 2
                 fi
                 summary=disable
                 ;;
             '')
-                printf 'Usage: EPICS_ENV_SCRIPT=/path/to/%s . /path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
+                printf 'Usage: set -- [<fallback_arch>] [disable]; EPICS_ENV_SCRIPT=/path/to/%s . /path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
                 return 2
                 ;;
             *)
                 if [ -n "${fallback_arch}" ]; then
-                    printf 'Usage: EPICS_ENV_SCRIPT=/path/to/%s . /path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
+                    printf 'Usage: set -- [<fallback_arch>] [disable]; EPICS_ENV_SCRIPT=/path/to/%s . /path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
                     return 2
                 fi
                 fallback_arch="$1"
@@ -213,10 +217,6 @@ set_epics_environment()
         esac
         shift
     done
-    if [ -z "${this_src}" ]; then
-        printf '%s: cannot resolve the setup script; set EPICS_ENV_SCRIPT=/path/to/%s\n' "${SRC_NAME}" "${SRC_NAME}" >&2
-        return 1
-    fi
     if [ -L "${this_src}" ]; then
         if ! this_src=$(readlink -f -- "${this_src}"); then
             printf '%s: cannot resolve the setup script\n' "${SRC_NAME}" >&2
@@ -294,13 +294,6 @@ set_epics_environment()
     set_variable "${PATH}" "${EPICS_MODULES}/pmac/bin/${EPICS_HOST_ARCH}" x PATH
     export PATH
     set_variable "${LD_LIBRARY_PATH-}" "${EPICS_BASE}/lib/${EPICS_HOST_ARCH}" "${ld_present}" LD_LIBRARY_PATH
-    if [ -f "${SRC_PATH}/.libera_epics_modules_lib_path" ]; then
-        # shellcheck source=/dev/null
-        . "${SRC_PATH}/.libera_epics_modules_lib_path"
-        if [ -n "${MOD_LD_LIBRARY_PATH-}" ]; then
-            set_variable "${LD_LIBRARY_PATH}" "${MOD_LD_LIBRARY_PATH}" x LD_LIBRARY_PATH
-        fi
-    fi
     export LD_LIBRARY_PATH
     print_env "${summary}"
     return 0

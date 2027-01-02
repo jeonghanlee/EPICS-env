@@ -31,6 +31,8 @@ One tree has this layout, shown for two of its modules:
 ```
 <install_location_epics>/
 |-- setEpicsEnv.bash
+|-- setEpicsEnv.sh
+|-- setEpicsEnv.zsh
 |-- resetEpicsEnv.bash
 |-- .versions
 |-- base/
@@ -155,9 +157,12 @@ record of that module again in format 2.
 
 ## Environment script and version record
 
-`install.base` copies `scripts/setEpicsEnv.bash` and
-`scripts/resetEpicsEnv.bash` to the top of the tree with mode 0644. It backs
-up files it replaces. You source setup in a Bash shell. The script finds the tree from its own location,
+`install.base` copies `scripts/setEpicsEnv.bash`, `scripts/setEpicsEnv.sh`,
+`scripts/setEpicsEnv.zsh`, and `scripts/resetEpicsEnv.bash` to the top of the
+tree with mode 0644. It backs up files it replaces. `setEpicsEnv.sh` is for a
+POSIX `sh` such as `dash`, and `setEpicsEnv.zsh` is for `zsh`; each sets the same
+environment as `setEpicsEnv.bash`, and its header shows how to source it. You
+source `setEpicsEnv.bash` in a Bash shell. The script finds the tree from its own location,
 and follows a symbolic link to the script when there is one. It then sets
 the shell environment in four ways:
 

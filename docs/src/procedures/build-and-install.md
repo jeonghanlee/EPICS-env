@@ -153,8 +153,8 @@ These targets install Base and the environment scripts.
    prints.
 
 10. Complete the install of base and the modules, and add the `commonIocsh`
-    fragments, `setEpicsEnv.bash`, `resetEpicsEnv.bash`, and the `.versions`
-    file:
+    fragments, `setEpicsEnv.bash`, `setEpicsEnv.sh`, `setEpicsEnv.zsh`,
+    `resetEpicsEnv.bash`, and the `.versions` file:
 
     ```bash
     make install
@@ -222,7 +222,7 @@ into that same tree, following their dependency order.
    LC_ALL=C make exist LEVEL=1
    ```
 
-   The tree holds base, the modules, the vendor libraries, both environment
+   The tree holds base, the modules, the vendor libraries, the environment
    scripts, and the version file. `<release>` is the EPICS-env release number,
    for example `1.5.0`:
 
@@ -233,6 +233,8 @@ into that same tree, following their dependency order.
    |-- modules
    |-- resetEpicsEnv.bash
    |-- setEpicsEnv.bash
+   |-- setEpicsEnv.sh
+   |-- setEpicsEnv.zsh
    `-- vendor
    ```
 

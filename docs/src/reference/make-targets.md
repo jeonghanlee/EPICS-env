@@ -108,7 +108,7 @@ and avoids duplicate assignments on repetition or installation-root changes.
 | `build.modules` | Builds every module in dependency order, then runs `install.modules` |
 | `build.<module>` | Builds one module after the modules it depends on, then writes its build record and loader metadata under `cfg/` |
 | `build.gz` | Same as `build`, with the `conf.gz.*` configuration |
-| `install.base` | Installs EPICS base and copies `scripts/setEpicsEnv.bash` and `scripts/resetEpicsEnv.bash` to the top of the installed tree with mode 0644, backing up existing files |
+| `install.base` | Installs EPICS base and copies `scripts/setEpicsEnv.bash`, `scripts/setEpicsEnv.sh`, `scripts/setEpicsEnv.zsh`, and `scripts/resetEpicsEnv.bash` to the top of the installed tree with mode 0644, backing up existing files |
 | `install.modules`, `install.<module>` | Installs every module, or one module, and writes the loader metadata of each again from its build record |
 | `install.commoniocsh` | Copies `commonIocsh/iocsh/*.iocsh` to `modules/commonIocsh/iocsh` in the installed tree |
 | `install.iocsh` | Copies `tools/iocsh.bash`, `tools/iocsh_elf.bash`, and `tools/dev_iocsh.bash` to `base/bin/<arch>` in the installed tree; on macOS `tools/iocsh_macho.pl` in place of `tools/dev_iocsh.bash` |

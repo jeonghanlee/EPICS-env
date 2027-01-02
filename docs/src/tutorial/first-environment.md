@@ -308,6 +308,8 @@ directory of the installed tree.
    |-- modules
    |-- resetEpicsEnv.bash
    |-- setEpicsEnv.bash
+   |-- setEpicsEnv.sh
+   |-- setEpicsEnv.zsh
    `-- vendor
    ```
 

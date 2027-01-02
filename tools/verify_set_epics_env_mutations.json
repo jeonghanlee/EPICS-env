@@ -1,0 +1,116 @@
+{
+  "mutations": [
+    {
+      "id": "sh-no-epics-export",
+      "file": "setEpicsEnv.sh",
+      "old": "    export EPICS_PATH EPICS_BASE EPICS_MODULES EPICS_HOST_ARCH\n",
+      "new": "",
+      "intended": [
+        "fresh setup (+u): bash == dash (setEpicsEnv.sh)"
+      ],
+      "also": [
+        "fresh setup (+u): bash == bash --posix (setEpicsEnv.sh)",
+        "fresh setup (-u): bash == dash (setEpicsEnv.sh)",
+        "fresh setup (-u): bash == bash --posix (setEpicsEnv.sh)",
+        "fresh setup (+u): dash sets and exports expected values and unsets EPICS_ENV_SCRIPT",
+        "fresh setup (-u): dash sets and exports expected values and unsets EPICS_ENV_SCRIPT",
+        "dash: EPICS_ENV_SCRIPT as tree directory matches bash",
+        "disable mode (fresh + repeat): bash == dash",
+        "fallback arch + disable: bash == dash",
+        "symlinked script: bash == dash",
+        "leftover .libera_epics_modules_lib_path is ignored: bash == dash",
+        "failing EpicsHostArch.pl preserves previous env (rc=1): bash == dash",
+        "tree switching + preservation (-u): bash == dash"
+      ]
+    },
+    {
+      "id": "sh-no-library-path-export",
+      "file": "setEpicsEnv.sh",
+      "old": "    export LD_LIBRARY_PATH\n",
+      "new": "",
+      "intended": [
+        "fresh setup (+u): bash == dash (setEpicsEnv.sh)"
+      ],
+      "also": [
+        "fresh setup (+u): bash == bash --posix (setEpicsEnv.sh)",
+        "fresh setup (-u): bash == dash (setEpicsEnv.sh)",
+        "fresh setup (-u): bash == bash --posix (setEpicsEnv.sh)",
+        "fresh setup (+u): dash sets and exports expected values and unsets EPICS_ENV_SCRIPT",
+        "fresh setup (-u): dash sets and exports expected values and unsets EPICS_ENV_SCRIPT",
+        "dash: EPICS_ENV_SCRIPT as tree directory matches bash",
+        "disable mode (fresh + repeat): bash == dash",
+        "fallback arch + disable: bash == dash",
+        "symlinked script: bash == dash",
+        "leftover .libera_epics_modules_lib_path is ignored: bash == dash",
+        "failing EpicsHostArch.pl preserves previous env (rc=1): bash == dash"
+      ]
+    },
+    {
+      "id": "zsh-no-epics-export",
+      "file": "setEpicsEnv.zsh",
+      "old": "    export EPICS_PATH EPICS_BASE EPICS_MODULES EPICS_HOST_ARCH\n",
+      "new": "",
+      "intended": [
+        "fresh setup (+u): bash == zsh (setEpicsEnv.zsh)"
+      ],
+      "also": [
+        "fresh setup (-u): bash == zsh (setEpicsEnv.zsh)",
+        "zsh: a chpwd hook that prints does not change the setup",
+        "tree path with non-ASCII bytes in the C locale: bash == zsh",
+        "disable mode (fresh + repeat): bash == zsh",
+        "fallback arch + disable: bash == zsh",
+        "symlinked script: bash == zsh",
+        "leftover .libera_epics_modules_lib_path is ignored: bash == zsh",
+        "failing EpicsHostArch.pl preserves previous env (rc=1): bash == zsh",
+        "tree switching + preservation (-u): bash == zsh"
+      ]
+    },
+    {
+      "id": "zsh-no-library-path-export",
+      "file": "setEpicsEnv.zsh",
+      "old": "    export LD_LIBRARY_PATH\n",
+      "new": "",
+      "intended": [
+        "fresh setup (+u): bash == zsh (setEpicsEnv.zsh)"
+      ],
+      "also": [
+        "fresh setup (-u): bash == zsh (setEpicsEnv.zsh)",
+        "zsh: a chpwd hook that prints does not change the setup",
+        "tree path with non-ASCII bytes in the C locale: bash == zsh",
+        "disable mode (fresh + repeat): bash == zsh",
+        "fallback arch + disable: bash == zsh",
+        "symlinked script: bash == zsh",
+        "leftover .libera_epics_modules_lib_path is ignored: bash == zsh",
+        "failing EpicsHostArch.pl preserves previous env (rc=1): bash == zsh"
+      ]
+    },
+    {
+      "id": "zsh-cd-runs-chpwd",
+      "file": "setEpicsEnv.zsh",
+      "old": "cd -q -P --",
+      "new": "cd -P --",
+      "intended": [
+        "zsh: a chpwd hook that prints does not change the setup"
+      ],
+      "also": []
+    },
+    {
+      "id": "sh-arguments-dropped",
+      "file": "setEpicsEnv.sh",
+      "old": "\nset_epics_environment \"$@\"\n",
+      "new": "\nset_epics_environment\n",
+      "intended": [
+        "dash: sourced in a function, the script takes the arguments of the function"
+      ],
+      "also": [
+        "disable mode (fresh + repeat): bash == dash",
+        "fallback arch + disable: bash == dash",
+        "tree switching + preservation (-u): bash == dash",
+        "leftover .libera_epics_modules_lib_path is ignored: bash == dash",
+        "failing EpicsHostArch.pl preserves previous env (rc=1): bash == dash",
+        "invalid args returns 2 in dash",
+        "invalid args: the usage in dash names the arguments"
+      ]
+    }
+  ]
+}
