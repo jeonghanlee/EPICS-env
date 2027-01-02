@@ -105,7 +105,7 @@ scripts check the loader itself and run once per release, on the final tree.
 | `verify_resolved_paths.bash` | A default link changed after resolution does not change the running startup |
 | `verify_failure_diagnostics.bash` | The 35 refusal cases below |
 | `verify_build_ids.bash` | The build-id comparison before a start, in a copy of the tree: the record, each injected fault, the exit statuses, the loader option and the vendor libraries |
-| `verify_dev_loader.bash` | The development loader `dev_iocsh.bash` with builds outside the tree that the script makes under `<log_dir>` from the module sources of the checkout and from `devloaderDemo`: five starts, the show mode, the kept startup, the refusals, a library of another build in a copy of the tree, and the usage errors |
+| `verify_dev_loader.bash` | The development loader `dev_iocsh.bash` with builds outside the tree that the script makes under `<log_dir>` from the module sources of the checkout and from `devloaderDemo`: six starts, a load that fails inside the IOC, the show mode, the kept startup, the refusals, a library of another build in a copy of the tree, and the usage errors |
 | `verify_elf_inspection.bash` | ELF classes, environment candidates, injected faults, a damaged DBD, truncated libraries, generator rejections |
 | `verify_docs_and_tools.bash` | Syntax and ShellCheck of the tools and the documented examples |
 | `verify_shell_lifecycle.bash` | Environment switching, reset, signals, terminal input, native errors |
@@ -142,7 +142,7 @@ installed. Historical run logs retain the counts of the suite revision used.
 | `verify_resolved_paths.bash` | 11 | 11 |
 | `verify_failure_diagnostics.bash` | 37 | 37 |
 | `verify_build_ids.bash` | 44 | 44 |
-| `verify_dev_loader.bash` | 139 | 139 |
+| `verify_dev_loader.bash` | 151 | 151 |
 | `verify_elf_inspection.bash` | 31 | 31 |
 | `verify_docs_and_tools.bash` | 6 | 6 |
 | `verify_shell_lifecycle.bash` | 45 | 45 |

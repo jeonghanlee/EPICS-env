@@ -576,7 +576,9 @@ function write_startup {
         [[ ! "${line}" =~ ${ONERROR_PATTERN} ]] || has_onerror="YES"
     done
     {
-        [[ "${has_onerror}" == "YES" ]] || printf 'on error break\n'
+        # The loads below run in the scope of the startup copy, which starts
+        # with "on error continue", so they need their own setting.
+        printf 'on error break\n'
         for name in "${ORDER[@]}"; do
             [[ "${M_AFFECTED[${name}]}" == "NO" ]] || continue
             printf 'module %s %s\n' "${name}" "${M_VERSION[${name}]}"
@@ -621,6 +623,8 @@ function write_startup {
             printf 'epicsEnvSet("%s", %s)\n' "${M_MACRO[${name}]}" "${quoted}"
         done
         printf 'registerAllRecordDeviceDrivers(pdbbase)\n'
+        # A startup with its own setting starts as it does under iocsh.bash.
+        [[ "${has_onerror}" == "NO" ]] || printf 'on error continue\n'
         printf '%s\n' "${BODY_LINES[@]}"
     } > "${out}"
 }

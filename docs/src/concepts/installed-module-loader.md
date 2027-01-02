@@ -212,6 +212,11 @@ does and sorts each module into one of two groups:
 - Every other module. It stays a `module <name> <version>` line, which
   `iocsh.bash` resolves, checks, and loads.
 
+The written startup sets `on error break` before its own loads, so a load
+that fails stops the IOC. When your startup file has an `on error` line, the
+written startup sets `on error continue` again after the loads, so your lines
+start as they do under `iocsh.bash`.
+
 The checks of `iocsh.bash` cover only the second group, because `iocsh.bash`
 does not see the modules of the first group. For the first group,
 `dev_iocsh.bash` runs its own checks before it writes the startup, and ends

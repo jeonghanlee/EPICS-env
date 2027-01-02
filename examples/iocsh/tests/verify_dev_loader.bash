@@ -5,11 +5,14 @@
 # clone of a module source directory of the checkout with the working state
 # of that directory applied, and the support module devloaderDemo of this
 # directory is the module that the tree lacks. The checkout must be the one
-# that built the tree. Every start serves a record through Channel Access
-# with the outside library in the memory map of the IOC; every refusal ends
-# with status 78 before an IOC starts. After each case the tree and the
-# outside directories are compared with their content before the cases, and
-# the directory for the written startup file must be empty.
+# that built the tree. Apart from the failed load named below,
+# every start serves a record through Channel Access with the outside
+# library in the memory map of the IOC; every refusal ends with status 78
+# before an IOC starts. One more case is a library whose load fails inside
+# the IOC, which must end with a failure before the rest of the startup
+# runs. After each case the tree and the outside directories are compared
+# with their content before the cases, and the directory for the written
+# startup file must be empty.
 # shellcheck source=common.bash disable=SC1091
 source "$(dirname "${BASH_SOURCE[0]}")/common.bash"
 iocsh_test_require
@@ -131,6 +134,14 @@ if [[ "${IOCSH_TEST_FAIL}" -ne 0 ]]; then
 fi
 
 iocsh_test_section "content before the cases"
+# An outside module whose library needs a library that no longer exists, so
+# its load fails in the IOC although every check of the tool passes.
+mkdir -p "${D}/out/broken/lib/${A}" "${D}/out/broken/cfg"
+gcc -shared -Wl,-soname,libmissing.so -o "${D}/out/broken/libmissing.so" -x c /dev/null &&
+    gcc -shared -o "${D}/out/broken/lib/${A}/libbroken.so" -x c /dev/null -Wl,--no-as-needed -L"${D}/out/broken" -lmissing
+printf 'broken library status %s\n' $?
+iocsh_test_trash "${D}/out/broken/libmissing.so"
+printf 'format=1\nlib=lib/%s/libbroken.so\nmacro=BROKEN\n' "${A}" > "${D}/out/broken/cfg/iocsh.conf"
 OUT_STATE=$(content "${D}/out" "${D}/vendor"); printf 'outside %s\n' "${OUT_STATE}"
 iocsh_test_check "the outside builds left the tree unchanged" iocsh_test_eq "$(content "${T}")" "${TREE_STATE}"
 iocsh_test_check "the outside builds left the module sources of the checkout unchanged" iocsh_test_eq "$(git -C "${R}/asyn-src" status --short | sha256sum; git -C "${R}/StreamDevice-src" status --short | sha256sum)" "${SOURCES_BEFORE}"
@@ -248,6 +259,17 @@ started "an outside StreamDevice on an outside asyn" DEVLOADER:ai 7 "${LIB_ASYN}
 started "a module that the tree lacks" DEVLOADER:demo 42 "${LIB_DEMO}" -o "devloaderDemo=${D}/out/demo" "${ST_DEMO}"
 started "an outside vendor library under the installed measComp" DEVLOADER:ai 7 "${VENDOR_COPY}" -V "${VENDOR_COPY}" "${ST_MEASCOMP}"
 iocsh_test_check "the installed vendor library is not in the memory map" bash -c "! grep -q -x -F -- '${VENDOR_INSTALLED}' '${D}/an outside vendor library under the installed measComp.maps'"
+
+iocsh_test_section "a failed load of an outside module"
+ST_BROKEN="${D}/run/st-broken.cmd"; printf '%s\n' 'on error break' 'module broken' 'echo USER-LINE-RAN' > "${ST_BROKEN}"
+s=0; TMPDIR="${TOOL_TMP}" "${TOOL[@]}" -o "broken=${D}/out/broken" "${ST_BROKEN}" < /dev/null > "${D}/broken.out" 2>&1 || s=$?
+printf 'status %s\n' "${s}"
+iocsh_test_check "a failed outside load ends the start with a failure under a startup that sets on error" test "${s}" -ne 0
+iocsh_test_check "no line of the startup runs after the failed load" bash -c "grep -q 'libmissing.so' '${D}/broken.out' && ! grep -q '^USER-LINE-RAN' '${D}/broken.out'"
+after_case "a failed outside load"
+# The lines of the startup still start with on error continue, as under iocsh.bash.
+ST_LATE="${D}/run/st-late.cmd"; printf '%s\n' 'module devloaderDemo' "dbLoadRecords(\"${D}/run/no-such.db\")" 'on error break' "dbLoadRecords(\"${D}/run/demo.db\")" 'iocInit()' > "${ST_LATE}"
+started "a startup that goes on before its own on error" DEVLOADER:demo 42 "${LIB_DEMO}" -o "devloaderDemo=${D}/out/demo" "${ST_LATE}"
 
 iocsh_test_section "show mode and kept startup"
 TMPDIR="${TOOL_TMP}" dev_iocsh.bash -n -o "asyn=${D}/out/asyn" "${ST_STREAM}" > "${D}/show.out" 2> "${D}/show.err"; s=$?; printf 'show status %s\n' "${s}"
