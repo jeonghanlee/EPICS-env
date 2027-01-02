@@ -28,6 +28,10 @@ my $PL     = $ENV{MAKERPATH_PL} or die "set MAKERPATH_PL\n";
 $_ = Cwd::abs_path($_) // $_ for ($PY, $PL);
 my $PYTHON = $ENV{MAKERPATH_PYTHON} // 'python3';
 my @PERLS  = split ' ', ($ENV{MAKERPATH_PERLS} // $^X);
+unless (@PERLS) {
+    print STDERR "MAKERPATH_PERLS names no interpreter\n";
+    exit 1;
+}
 @ARGV == 1 or die "usage: replay_makeRPath.pl <calls.nul>\n";
 
 open(my $fh, '<:raw', $ARGV[0]) or die "$ARGV[0]: $!\n";
@@ -43,6 +47,10 @@ while (@fields) {
     my @args = splice(@fields, 0, $count);
     @args == $count or die "short record for cwd $cwd\n";
     push @calls, { cwd => $cwd, args => \@args };
+}
+unless (@calls) {
+    print STDERR "$ARGV[0]: no recorded call\n";
+    exit 1;
 }
 
 sub run_command {

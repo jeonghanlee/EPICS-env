@@ -32,6 +32,10 @@ my $PL     = $ENV{MAKERPATH_PL} // "$HERE/../../epics-base-src/src/tools/makeRPa
 my $PY     = $ENV{MAKERPATH_PY};
 my $PYTHON = $ENV{MAKERPATH_PYTHON} // 'python3';
 my @PERLS  = split ' ', ($ENV{MAKERPATH_PERLS} // $^X);
+unless (@PERLS) {
+    print STDERR "MAKERPATH_PERLS names no interpreter\n";
+    exit 3;
+}
 my $tree;
 Getopt::Long::GetOptions('tree=s' => \$tree) or die "usage: scenario_makeRPath.pl [--tree <installed tree>]\n";
 $PL = Cwd::abs_path($PL) // $PL;
@@ -243,16 +247,17 @@ if (!defined $tree) {
 } else {
     my $root = Cwd::abs_path($tree);
     my @elf;
+    my @unread;
     my @stack = ($root);
     while (defined(my $dir = pop @stack)) {
-        opendir(my $dh, $dir) or next;
+        opendir(my $dh, $dir) or do { push @unread, $dir; next };
         for my $name (sort readdir($dh)) {
             next if $name eq '.' || $name eq '..';
             my $path = "$dir/$name";
             next if -l $path;
             if (-d _) { push @stack, $path; next }
             -f _ or next;
-            open(my $fh, '<:raw', $path) or next;
+            open(my $fh, '<:raw', $path) or do { push @unread, $path; next };
             my $magic = '';
             read($fh, $magic, 4);
             close($fh);
@@ -261,13 +266,13 @@ if (!defined $tree) {
         closedir($dh);
     }
     my ($tested, $skipped, $mismatch) = (0, 0, 0);
-    for my $file (sort @elf) {
+    FILE: for my $file (sort @elf) {
         my $text = '';
         {
-            open(my $pipe, '-|', 'readelf', '-d', $file) or next;
+            open(my $pipe, '-|', 'readelf', '-d', $file) or do { push @unread, $file; next FILE };
             local $/;
             $text = <$pipe>;
-            close($pipe);
+            close($pipe) or do { push @unread, $file; next FILE };
         }
         my ($runpath) = $text =~ /\((?:RUNPATH|RPATH)\)\s+Library (?:runpath|rpath): \[(.*?)\]/;
         if (!defined $runpath) { $skipped++; next }
@@ -303,6 +308,10 @@ if (!defined $tree) {
     }
     check($tested > 0 && $mismatch == 0, "the run path of each of $tested ELF files of the installed tree is reproduced under every Perl ($skipped files have no run path)",
         "tree $root");
+    if (@unread) {
+        $incomplete++;
+        printf "[ INCOMPLETE ] installed tree: %d paths could not be read, the first is %s\n", scalar(@unread), $unread[0];
+    }
 }
 
 printf "checks=%d fail=%d skipped=%d incomplete=%d\n", $checks, $failed, $skipped, $incomplete;

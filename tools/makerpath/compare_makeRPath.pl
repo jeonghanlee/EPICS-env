@@ -40,6 +40,10 @@ my $PY     = $ENV{MAKERPATH_PY} // "$HERE/../../epics-base-src/src/tools/makeRPa
 my $PL     = $ENV{MAKERPATH_PL} // "$HERE/../../epics-base-src/src/tools/makeRPath.pl";
 my $PYTHON = $ENV{MAKERPATH_PYTHON} // 'python3';
 my @PERLS  = split ' ', ($ENV{MAKERPATH_PERLS} // $^X);
+unless (@PERLS) {
+    print STDERR "MAKERPATH_PERLS names no interpreter\n";
+    exit 1;
+}
 my $FUZZ   = $ENV{MAKERPATH_FUZZ} // 1500;
 my $SEED   = $ENV{MAKERPATH_SEED} // 20261112;
 my $SHOW   = $ENV{MAKERPATH_SHOW} // 8;

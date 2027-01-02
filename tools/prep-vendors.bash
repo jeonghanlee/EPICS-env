@@ -236,6 +236,8 @@ function _prep_vendor()
     local name="${folder##*/}"
     _fill_env;
     echo "--- Preparing vendor library: ${name} ---"
+    # A checkout of an earlier pin must not be built.
+    bash "${SC_TOP}/vendor-checkout.bash" "${name}" "${folder}" || exit
     pushdd "$folder"
     _write_local_config configure/CONFIG_SITE.local "INSTALL_LOCATION=${VENDOR_LIB_PATH}" || exit 1
     make distclean || exit

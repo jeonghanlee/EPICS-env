@@ -32,6 +32,10 @@ my $PY     = $ENV{MAKERPATH_PY} // "$HERE/../../epics-base-src/src/tools/makeRPa
 my $PL     = $ENV{MAKERPATH_PL} // "$HERE/../../epics-base-src/src/tools/makeRPath.pl";
 my $PYTHON = $ENV{MAKERPATH_PYTHON} // 'python3';
 my @PERLS  = split ' ', ($ENV{MAKERPATH_PERLS} // $^X);
+unless (@PERLS) {
+    print STDERR "MAKERPATH_PERLS names no interpreter\n";
+    exit 1;
+}
 my $CC     = $ENV{CC} // 'gcc';
 $_ = Cwd::abs_path($_) // $_ for ($PY, $PL);
 

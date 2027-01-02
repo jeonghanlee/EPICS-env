@@ -254,6 +254,10 @@ if [[ ${commit} != "${expected}"* ]]; then
     printf 'the commit %s of the fork is not the pin %s\n' "${commit}" "${pin}" >&2
     exit 1
 fi
+if ! git -C "${repo}" diff --quiet HEAD; then
+    printf 'a tracked file of %s is changed\n' "${repo}" >&2
+    exit 1
+fi
 
 test_move_to_trash "${root}/trash" "${run}" || exit 1
 mkdir -- "${run}" || exit 1

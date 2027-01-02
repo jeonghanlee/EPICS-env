@@ -94,6 +94,23 @@ sub apply_targets {
     return grep { /^patch\.\Q$module\E\.[A-Za-z0-9.-]*apply$/ } split ' ', $patch_line;
 }
 
+# The number of pins of a configure/RELEASE file.
+sub pin_count {
+    my ($path) = @_;
+    my %seen;
+    $seen{$_} = 1 for read_file($path) =~ /^SRC_NAME_([A-Za-z0-9_]+)/mg;
+    return scalar keys %seen;
+}
+
+# The module count that verify_install_metadata.bash expects: every pin but
+# Base, plus the pins of the site checkout when one is given.
+sub suite_modules {
+    my ($site) = @_;
+    my $count = pin_count("$CHECKOUT/$RELEASE_FILE") - 1;
+    return "<$count plus the site modules>" unless defined $site;
+    return $count + pin_count("$site/$RELEASE_FILE");
+}
+
 # The modules whose _DEPS line lists build.<module>, in file order.
 sub dependents_of {
     my ($module) = @_;
@@ -266,7 +283,7 @@ sub plan_block {
         . 'scripts of The checks, item 3), `make check.deps` and `make check.env` on both, and '
         . "the search for the reverse dependencies of $m in the installed tree over "
         . "`\$(make -s print-INSTALL_LOCATION_EPICS)/modules` $by, as Stage 3 sets out, with the result "
-        . "in `work/$m-bump/reverse-deps.md`; $good The 39 count of the suite is read on each machine with "
+        . "in `work/$m-bump/reverse-deps.md`; $good The module count of the suite is read on each machine with "
         . "`grep -a \"modules inspected\\|modules agree\" ~/sandbox/iocsh-tests/$m/verify_install_metadata.log` "
         . "(label `metadata-lines`). The checks are run by `tools/module-check/cycle.bash $m $key <candidate> "
         . '~/sandbox/alsu-site-modules`, which runs every command through `tools/module-check/guest-run.bash` with '
@@ -295,8 +312,8 @@ sub plan_block {
     push @lines, "| `patch-round-trip`: `init rc=0`, `patch rc=0`, `Patching $m-src lines: $count`, "
         . '`revert rc=0`, `status lines in all trees: 0` | not run | Debian 13 | pending | none |';
     push @lines, '| `consumers` with the site checkout: `minimal IOC exit=0`, `iocRun lines: 1`, `FAIL lines: 0`, '
-        . "`run_all rc=0` over $scripts, `records listed: 322`; `metadata-lines`: `OK 39 modules inspected`, "
-        . "`OK 39 modules agree with the effective configuration` | not run | $both | pending | none |";
+        . "`run_all rc=0` over $scripts, `records listed: 322`; `metadata-lines`: `OK $f->{modules} modules inspected`, "
+        . "`OK $f->{modules} modules agree with the effective configuration` | not run | $both | pending | none |";
     my $names = @deps ? 'names no module outside ' . join(', ', @deps) : 'names no module';
     push @lines, '| `installed-tree-deps` and `installed-tree-env` end with `rc=0`; `reverse-deps` '
         . "$names | not run | $both | pending | none |";
@@ -307,8 +324,9 @@ sub plan_block {
 
 sub main {
     my (@args) = @_;
-    my ($inventory, $record, $help);
-    GetOptionsFromArray(\@args, 'libs=s' => \$inventory, 'record=s' => \$record, 'help' => \$help)
+    my ($inventory, $record, $site, $help);
+    GetOptionsFromArray(\@args, 'libs=s' => \$inventory, 'record=s' => \$record, 'site=s' => \$site,
+        'help' => \$help)
         or pod2usage(-exitval => 2, -verbose => 0);
     pod2usage(-exitval => 0, -verbose => 1) if $help;
     @args == 1 or pod2usage(-exitval => 2, -verbose => 0, -message => 'one module name is required');
@@ -354,6 +372,7 @@ sub main {
         dependents => \@dependents, unsafe => unsafe_distclean($module),
         unsafe_deps => [ grep { unsafe_distclean($_) } @dependents ],
         libs => [ library_stems($inventory, $installed) ], issue => $issue,
+        modules => suite_modules($site),
     };
     print plan_block($facts);
     return 0;
@@ -379,7 +398,7 @@ plan-facts.pl - print the cycle plan block of a module from the repository facts
 
 =head1 SYNOPSIS
 
-plan-facts.pl --libs <inventory> [--record <file>] <module>
+plan-facts.pl --libs <inventory> [--record <file>] [--site <dir>] <module>
 
 =head1 OPTIONS
 
@@ -395,6 +414,12 @@ of the first cycle); the stems of the module name its shared libraries.
 
 The release record whose Modules table gives the outcome text; default the
 one C<docs/milestone-*.md> of the checkout.
+
+=item B<--site> <dir>
+
+Local copy of the site checkout; its pins are added to the module count of the
+expected results. Without it the block names the count without the site
+modules.
 
 =item B<--help>
 
