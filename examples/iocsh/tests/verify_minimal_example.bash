@@ -12,6 +12,8 @@ LOG="${IOCSH_TEST_OUT}/minimal_example-ioc.log"
 RUN="${IOCSH_TEST_OUT}/minimal_example-run"
 INVENTORY="${IOCSH_TEST_OUT}/minimal_example-dbl.txt"
 mkdir -p "${RUN}"; cd "${RUN}" || exit 2
+# An inventory of an earlier run must not stand in for the one of this run.
+iocsh_test_trash "${INVENTORY}"
 
 iocsh_test_section "context"
 date -u +'%Y-%m-%dT%H:%M:%SZ'
@@ -22,7 +24,9 @@ iocsh_test_section "show mode"
 iocsh.bash -n "${ST}"; printf 'show status %s\n' $?
 
 iocsh_test_section "start (verbose)"
-iocsh_test_ioc_start minimal_example "${LOG}" -v "${ST}"; printf 'start status %s pid %s\n' $? "${IOCSH_TEST_IOC_PID[minimal_example]}"
+iocsh_test_ioc_start minimal_example "${LOG}" -v "${ST}"; started=$?
+printf 'start status %s pid %s\n' "${started}" "${IOCSH_TEST_IOC_PID[minimal_example]}"
+iocsh_test_check "the IOC reaches iocInit" iocsh_test_eq "${started}" 0
 printf 'exe %s\ncwd %s\n' "$(readlink "/proc/${IOCSH_TEST_IOC_PID[minimal_example]}/exe")" "$(readlink "/proc/${IOCSH_TEST_IOC_PID[minimal_example]}/cwd")"
 
 iocsh_test_section "module libraries mapped"
@@ -44,7 +48,10 @@ iocsh_test_section "record inventory"
 # The second command writes the same listing to its own file, so the count below is the number of records and
 # never includes diagnostic lines of the IOC log that share the record name prefix.
 iocsh_test_ioc_cmd minimal_example "dbl" "dbl > ${INVENTORY}"
-iocsh_test_ioc_stop minimal_example
+iocsh_test_ioc_stop minimal_example > "${IOCSH_TEST_OUT}/minimal_example-stop.txt"
+cat "${IOCSH_TEST_OUT}/minimal_example-stop.txt"
+iocsh_test_check "the IOC ends with status 0" grep -q -x 'ioc minimal_example exit status 0' "${IOCSH_TEST_OUT}/minimal_example-stop.txt"
+iocsh_test_check "dbl writes the record list" test -s "${INVENTORY}"
 iocsh_test_section "IOC log"
 cat "${LOG}"
 iocsh_test_section "counts"
@@ -56,3 +63,4 @@ printf 'dbLoadDatabase lines: %s unique: %s\n' "$(grep -c '^dbLoadDatabase' "${P
 printf 'records listed: %s\n' "$(wc -l < "${INVENTORY}")"
 iocsh_test_section "suspicious lines"
 iocsh_test_suspicious "${LOG}"
+iocsh_test_summary

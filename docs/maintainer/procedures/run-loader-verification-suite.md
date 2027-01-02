@@ -3,7 +3,7 @@
 Check the `iocsh.bash` loader of an installed tree against real input/output
 controllers (IOCs). The suite is the set of scripts under
 `examples/iocsh/tests`. It runs the loader through the show mode and in real
-starts, injects faults into a copy of the tree, and starts the three example
+starts, injects faults into a copy of the tree, and starts the four example
 fixtures against their simulators; the opcua fixture builds its simulator server
 from source. On Linux, `verify_dev_loader.bash` builds `asyn`, StreamDevice, and a small
 support module outside the tree, under the log directory, to check the
@@ -36,7 +36,7 @@ export IOCSH_TEST_OUT=/absolute/path/to/loader-logs
 bash "$IOCSH_TEST_REPO/examples/iocsh/tests/run_all.bash"
 ```
 
-The runner prints Darwin script totals and stores a log for each of the 19
+The runner prints Darwin script totals and stores a log for each of the 21
 entries. Read the [Darwin coverage table](https://github.com/jeonghanlee/EPICS-env/blob/master/examples/iocsh/tests/README.md#darwin-coverage)
 for the platform-specific assertions. A nonzero exit or a positive failure
 count fails the run. The per-check counts in the Linux procedure below apply
@@ -77,7 +77,7 @@ only to the corresponding Linux release.
 - These Transmission Control Protocol (TCP) and User Datagram Protocol (UDP)
   ports free on the local host: 55064, 55065, 55075, and 55076 for Channel
   Access (CA) and pvAccess (PVA) on the loopback interface, 9400 for the
-  tc32sim simulator, 9399 for the EPICS-IOC-Demo simulator, 4840 for the opcua
+  tc32sim simulator, 9399 for the EPICS-IOC-Demo simulator, 16161 for the agent of `verify_snmp3.bash`, 4840 for the opcua
   simulator server, and 7004 for the log server of the caPutLog fragment.
 
 ## Linux steps
@@ -168,8 +168,8 @@ only to the corresponding Linux release.
    On the recorded runs it took about eleven minutes on Debian 13 and ten on
    Rocky Linux 8.10. The log contains one line per script, such as
    `verify_directives exit 0, SUMMARY ok=15 fail=0`, and ends with
-   `run done <time>`. `verify_minimal_example`,
-   `verify_readme_update_command`, and `observe_truncated_library` print no
+   `run done <time>`. `verify_readme_update_command` and
+   `observe_truncated_library` print no
    `SUMMARY` line, because they count no checks.
 
    The command can run again on the same installation: each script restores

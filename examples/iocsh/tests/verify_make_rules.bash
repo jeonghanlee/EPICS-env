@@ -88,7 +88,7 @@ iocsh_test_check "every source tree has the same difference as before" cmp -s "$
 mk patch-again patch; s=$?
 snap > "${D}/snap.again"
 iocsh_test_check "a second make patch ends with status 0 and changes no source tree" bash -c "[[ '${s}' == 0 ]] && cmp -s '${D}/snap.before' '${D}/snap.again'"
-iocsh_test_check "the second make patch names each patch as already applied and applies none" bash -c "[[ \$(grep -c '^Patching ' '${D}/make-patch-again.out') == \$(grep -c '^Already applied: ' '${D}/make-patch-again.out') ]] && ! grep -q '^Applying patch: ' '${D}/make-patch-again.out'"
+iocsh_test_check "the second make patch names each patch as already applied and applies none" bash -c "n=\$(grep -c '^Patching ' '${D}/make-patch.out'); [[ \${n} -gt 0 && \$(grep -c '^Already applied: ' '${D}/make-patch-again.out') == \${n} ]] && ! grep -q '^Applying patch: ' '${D}/make-patch-again.out'"
 iocsh_test_check "the second make patch leaves no .rej file in a source tree" iocsh_test_eq "$(find "${S}"/*-src -name '*.rej' | wc -l)" 0
 mk pr-revert patch.base.pr.revert; s=$?
 iocsh_test_check "make patch.base.pr.revert ends with status 0 and reverts dbYacc.y and dbLexRoutines.c" bash -c "[[ '${s}' == 0 ]] && ! git -C '${S}/epics-base-src' status --short | grep -q -e dbYacc -e dbLexRoutines"

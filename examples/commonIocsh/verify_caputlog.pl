@@ -292,14 +292,15 @@ sub ioc_start {
     return;
 }
 
-# Stops and removes the IOC, keeping its log at the given path first. It never fails: what cannot be
-# stopped or removed is left to the next run of ioc-runner by its own name.
+# Stops and removes the IOC, keeping its log at the given path first. It does not die: it returns
+# undef on success, else a message that names the IOC left behind.
 sub ioc_teardown {
     my ($args, $ioc, $evidence) = @_;
-    run_runner($args, 'stop', $ioc->{name});
+    my ($stop) = run_runner($args, 'stop', $ioc->{name});
     File::Copy::copy($ioc->{log}, $evidence) if defined $ioc->{log} && -f $ioc->{log};
-    run_runner($args, 'remove', $ioc->{name});
-    return;
+    my ($remove) = run_runner($args, 'remove', $ioc->{name});
+    return if $stop == 0 && $remove == 0;
+    return "ioc-runner left $ioc->{name}: stop status $stop, remove status $remove";
 }
 
 sub random_hex {
@@ -390,7 +391,8 @@ sub run_case {
             };
             my $failure = $@;
             die $failure if $attempt >= START_ATTEMPTS || index(read_text($ioc_file), CA_PORT_TAKEN) < 0;
-            ioc_teardown($args, $ioc, "$ioc_evidence.attempt$attempt");
+            my $left = ioc_teardown($args, $ioc, "$ioc_evidence.attempt$attempt");
+            die "$left\n" if defined $left;
             $ioc = undef;
             $env{EPICS_CA_SERVER_PORT} = free_port() . '';
             $write_inputs->();
@@ -440,13 +442,15 @@ sub run_case {
         1;
     };
     my $error = $@;
-    ioc_teardown($args, $ioc, $ioc_evidence) if $ioc;
+    my $left;
+    $left = ioc_teardown($args, $ioc, $ioc_evidence) if $ioc;
     stop_process($server);
     die $error if !$ok && $error =~ /\Ainterrupted\n/;
     if (!$ok) {
         $error =~ s/\n\z//;
-        die "$error\n";
+        die defined $left ? "$error; $left\n" : "$error\n";
     }
+    die "$left\n" if defined $left;
     return $result;
 }
 

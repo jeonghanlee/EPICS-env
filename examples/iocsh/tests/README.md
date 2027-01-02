@@ -142,25 +142,33 @@ installed. Historical run logs retain the counts of the suite revision used.
 | `verify_resolved_paths.bash` | 11 | 11 |
 | `verify_failure_diagnostics.bash` | 37 | 37 |
 | `verify_build_ids.bash` | 44 | 44 |
-| `verify_dev_loader.bash` | 138 | 138 |
+| `verify_dev_loader.bash` | 139 | 139 |
 | `verify_elf_inspection.bash` | 31 | 31 |
 | `verify_docs_and_tools.bash` | 6 | 6 |
 | `verify_shell_lifecycle.bash` | 45 | 45 |
 | `verify_make_rules.bash` | 40 | 40 |
+| `verify_minimal_example.bash` | 3 | 3 |
 
 `verify_docs_and_tools.bash` has six checks; a host without ShellCheck gives
-one check fewer. Three scripts count no checks and are
+one check fewer. Two scripts count no checks and are
 judged by their output, which each log holds:
 
 | Script | Expected output |
 | --- | --- |
-| `verify_minimal_example.bash` | The line `records listed: 322` for the pins of release 1.5.0 (317 at the pins of 2026-10-05, when the suite was added), the same on every machine because the verifier counts the lines of the file that the `dbl` command of the IOC writes, and `none` under `suspicious lines` on a machine with hwmon devices; on a machine without `/sys/class/hwmon` that section lists six linStat error lines, which are not records |
 | `verify_readme_update_command.bash` | The line `32` before `ioc tc exit status 0` |
 | `observe_truncated_library.bash` | Three lines `cut at <n>: softIocPVX status <s>`, in the order of a cut inside the last loadable segment, a cut behind it, and a cut near the end of the file; Debian 13 with glibc 2.41 gives 135, 0, 0 and Rocky Linux 8.10 with glibc 2.28 gives 0, 0, 0 |
 
 The checks and the counts apply to the pins of the tree they were recorded
 on, Base 7.0.11 with the versions of `configure/RELEASE`; a pin change adjusts
 the scripts.
+
+The log of `verify_minimal_example.bash` also holds the line
+`records listed: 322` for the pins of release 1.5.0 (317 at the pins of
+2026-10-05, when the suite was added). It is the same on every machine,
+because the verifier counts the lines of the file that the `dbl` command of
+the IOC writes. Under `suspicious lines` it holds `none` on a machine with
+hwmon devices; on a machine without `/sys/class/hwmon` that section lists six
+linStat error lines, which are not records.
 
 ## Refusal cases
 

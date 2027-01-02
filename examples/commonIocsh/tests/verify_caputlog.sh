@@ -69,14 +69,22 @@ function ioc_start {
     return 0
 }
 
-# Stop and remove the IOC, keeping its log at the given path first. It never fails.
+# Stop and remove the IOC, keeping its log at the given path first. An IOC that
+# is left behind counts as a failed check.
 function ioc_teardown {
-    local keep="$1"
-    run_runner stop "${ioc_name}" || true
+    local keep="$1" left=0
+    run_runner stop "${ioc_name}" || left=1
     if [[ -n "${ioc_log}" && -f "${ioc_log}" ]]; then cp -- "${ioc_log}" "${keep}" || true; fi
-    run_runner remove "${ioc_name}" || true
+    run_runner remove "${ioc_name}" || left=1
+    if [[ ${left} -ne 0 ]]; then log_fail "ioc-runner did not stop and remove ${ioc_name}"; fi
     ioc_name=""
     ioc_log=""
+}
+
+# End the IOC before the totals are printed, so a failed teardown is counted.
+function finish {
+    if [[ -n "${ioc_name}" ]]; then ioc_teardown "${WORK}/ioc.log"; fi
+    summary
 }
 
 # Poll a file for a pattern in real time (1 s steps, up to 30 s).
@@ -132,7 +140,7 @@ function main {
     export EPICS_IOC_LOG_INET="127.0.0.1" EPICS_IOC_LOG_PORT="${log_port}"
     for attempt in 1 2 3; do
         ioc_name="caputlog-$(od -An -N6 -tx1 /dev/urandom | tr -d ' \n')-sh"
-        ioc_start || { summary; return; }
+        ioc_start || { finish; return; }
         if wait_file "${ioc_log}" "caPutLog: successfully initialized"; then
             break
         fi
@@ -143,7 +151,7 @@ function main {
             continue
         fi
         log_fail "caPutLog did not initialize"
-        summary
+        finish
         return
     done
 
@@ -174,7 +182,7 @@ function main {
         log_fail "caPutLog OPTION 0 count unexpected (baseline=${baseline} after=${after})"
     fi
 
-    summary
+    finish
 }
 
 main "$@"

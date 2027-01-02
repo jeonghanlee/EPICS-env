@@ -24,6 +24,7 @@ readonly USAGE=64
 JOBS=$(nproc 2>/dev/null || printf '2')
 TOOL=(dev_iocsh.bash)
 N=0
+IOC_PROCESSES=()
 
 iocsh_test_section "context"
 date -u +'%Y-%m-%dT%H:%M:%SZ'
@@ -34,7 +35,10 @@ iocsh_test_check "the installed tool equals the source" cmp "${R}/tools/dev_iocs
 
 # Prints one digest of every file and link below the given directories.
 function content {
-    find "$@" \( -type f -o -type l \) -print0 2>/dev/null | LC_ALL=C sort -z | xargs -0 sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1
+    {
+        find "$@" -type f -print0 2>/dev/null | LC_ALL=C sort -z | xargs -0 -r sha256sum 2>/dev/null
+        find "$@" -type l -printf '%p %l\n' 2>/dev/null | LC_ALL=C sort
+    } | sha256sum | cut -d' ' -f1
 }
 
 # clone_source LABEL SOURCE  clones a module source directory of the
@@ -199,6 +203,7 @@ function started {
         iocsh_test_sleep 0.25
     done
     pid=$(ioc_process "${IOCSH_TEST_IOC_PID[${label}]}")
+    [[ -z "${pid}" ]] || IOC_PROCESSES+=("${pid}")
     value=$(caget -t "${pv}" 2>&1)
     iocsh_test_maps "${pid}" > "${D}/${label}.maps" 2>/dev/null
     for library in ${libraries}; do
@@ -305,5 +310,15 @@ iocsh_test_check "a usage error ends with status ${USAGE}" bash -c "[[ ${s1} -eq
 after_case "usage errors"
 
 iocsh_test_section "no IOC left"
-pgrep -x softIocPVX || printf 'none\n'
+function none_left {
+    local pid=""
+    local left=0
+
+    [[ ${#IOC_PROCESSES[@]} -gt 0 ]] || { printf '      no IOC process was recorded\n'; return 1; }
+    for pid in "${IOC_PROCESSES[@]}"; do
+        if kill -0 "${pid}" 2>/dev/null; then printf '      left: %s\n' "${pid}"; left=1; fi
+    done
+    return "${left}"
+}
+iocsh_test_check "every IOC that the cases started has ended" none_left
 iocsh_test_summary

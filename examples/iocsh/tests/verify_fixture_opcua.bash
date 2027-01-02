@@ -49,6 +49,7 @@ function server_stop {
     for ((i = 0; i < 40; i++)); do kill -0 "${SERVER}" 2>/dev/null || break; iocsh_test_sleep 0.25; done
     kill -0 "${SERVER}" 2>/dev/null && kill -KILL "${SERVER}" 2>/dev/null
     wait "${SERVER}" 2>/dev/null
+    SERVER=""
 }
 function cleanup { [[ -z "${SERVER:-}" ]] || kill -KILL "${SERVER}" 2>/dev/null; }
 trap cleanup EXIT

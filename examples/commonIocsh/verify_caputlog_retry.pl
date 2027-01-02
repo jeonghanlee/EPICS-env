@@ -131,7 +131,9 @@ ok(defined $recorded && $recorded != $port, 'the inputs record the port of the s
 
 # Neither verifier leaves an IOC of its own behind in ioc-runner: no configuration file and no unit.
 {
-    my @confs = glob("$ENV{HOME}/.config/procServ.d/caputlog-*.conf");
+    my $confdir = $ENV{IOC_RUNNER_CONF_DIR} || $ENV{IOC_RUNNER_LOCAL_CONF_DIR}
+        || "$ENV{HOME}/.config/procServ.d";
+    my @confs = glob("$confdir/caputlog-*.conf");
     is(scalar(@confs), 0, 'no caputlog IOC configuration is left in ioc-runner') or diag("@confs");
     my $units = qx{systemctl --user list-units --all --no-legend 'epics-\@caputlog-*' 2>&1};
     is($units, '', 'no caputlog IOC unit is left in the user systemd session') or diag($units);
