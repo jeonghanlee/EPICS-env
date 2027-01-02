@@ -174,6 +174,21 @@ function read_entries {
     M_MACRO["${name}"]="${macro}"
 }
 
+# Refuses a request for another version of a module that is already selected,
+# as iocsh.bash does. A request without a version means the default link.
+function require_same_version {
+    local name="$1"
+    local version="$2"
+    local directory=""
+
+    if [[ -z "${version}" ]]; then
+        directory=$(readlink -e -- "${EPICS_MODULES}/${name}") || die "Module ${name} default is not installed under ${EPICS_MODULES}"
+        version="${directory##*/"${name}"-}"
+    fi
+    [[ "${version}" == "${M_VERSION[${name}]}" ]] ||
+        die "Module version conflict: ${name} ${version} is requested and ${M_VERSION[${name}]} is selected. Use one version of ${name} in this IOC."
+}
+
 # Walks one module and its dependencies, dependencies first. A module is
 # affected when it is outside or when a dependency of it is affected.
 function walk {
@@ -184,7 +199,11 @@ function walk {
 
     case "${M_STATE[${name}]:-}" in
         loading) die "Dependency cycle at ${name}" ;;
-        loaded) return 0 ;;
+        loaded)
+            # An outside module is chosen by its name only.
+            [[ -n "${OUTSIDE[${name}]:-}" ]] || require_same_version "${name}" "${version}"
+            return 0
+            ;;
     esac
     M_STATE["${name}"]=loading
     locate_module "${name}" "${version}"

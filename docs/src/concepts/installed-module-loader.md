@@ -237,6 +237,8 @@ with exit status 78 without starting an IOC in these cases:
   another build-id than `cfg/build-record` of that module names. For a build
   record of format 1, which holds no build-id, `dev_iocsh.bash` prints one
   line that names the module and goes on.
+- Two versions of a module that is not from outside the tree are requested,
+  by the directives or by the recorded dependencies.
 - `readelf` is missing or cannot read a library.
 
 These limits apply to a start through `dev_iocsh.bash`:

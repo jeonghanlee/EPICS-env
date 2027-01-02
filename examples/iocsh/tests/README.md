@@ -142,7 +142,7 @@ installed. Historical run logs retain the counts of the suite revision used.
 | `verify_resolved_paths.bash` | 11 | 11 |
 | `verify_failure_diagnostics.bash` | 37 | 37 |
 | `verify_build_ids.bash` | 44 | 44 |
-| `verify_dev_loader.bash` | 151 | 151 |
+| `verify_dev_loader.bash` | 157 | 157 |
 | `verify_elf_inspection.bash` | 31 | 31 |
 | `verify_docs_and_tools.bash` | 6 | 6 |
 | `verify_shell_lifecycle.bash` | 45 | 45 |
