@@ -136,7 +136,7 @@ only to the corresponding Linux release.
    their selected revisions match. Use the resolved paths, not symbolic-link
    spellings, because verification compares them with resolved library paths.
    Stop if any resolved value is empty or names the wrong directory.
-   Require at least 6 GiB free on the log volume before running the suite.
+   Require at least 12 GiB free on the log volume before running the suite.
    Keep `TMPDIR` exported in every test shell so temporary copies use that
    volume too; the default `/tmp` may be a small tmpfs.
    When the site modules are installed, also select their checkout:

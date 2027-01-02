@@ -74,7 +74,7 @@ what it changed, and the counts below hold on every run. Earlier selected
 script logs, scratch directories, and files displaced for a test move into
 `<log_dir>/trash`. Six scripts copy the tree under `<log_dir>/copies`. One
 whole run, with every script, lowered the free space of the volume of the log
-directory by about 6.8 GB on Debian 13 and 8.7 GB on Rocky Linux 8.10 (the tree
+directory by about 7.7 GB on Debian 13 and 9.9 GB on Rocky Linux 8.10 (the tree
 copies, the run directory of the opcua fixture, the outside builds of
 `verify_dev_loader.bash`, the logs and the trash), so the volume needs that
 space free; the runner moves the copies into trash when the run ends,

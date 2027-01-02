@@ -41,7 +41,7 @@
 # Environment:
 #   GUEST_SUITE_MIN_FREE_KB  free space the volume of the log directory must
 #                            hold before the run, in 1024-byte blocks; default
-#                            6291456 (6 GB). The script refuses to start with
+#                            12582912 (12 GiB). The script refuses to start with
 #                            status 2 below it, and prints the free space as
 #                            "free before:" and "free after:".
 
@@ -49,7 +49,7 @@ set -uo pipefail
 # shellcheck source=../test-trash.bash disable=SC1091
 source "$(dirname "${BASH_SOURCE[0]}")/../test-trash.bash" || exit 1
 
-min_free_kb=${GUEST_SUITE_MIN_FREE_KB:-6291456}
+min_free_kb=${GUEST_SUITE_MIN_FREE_KB:-12582912}
 readonly min_free_kb
 
 usage() {
